@@ -58,6 +58,10 @@ Scripts must run in PowerShell and on the CI's Ubuntu runner.
 
 3. **Turborepo only as a task orchestrator** (`typecheck`, `lint`, `test`, `dev`), with a
    local cache. No remote cache. `dev` is persistent and uncached.
+   The root `pnpm dev` script runs `pnpm --filter app dev` instead of `turbo run dev`:
+   under Turborepo the Expo CLI does not get an interactive terminal, so it skips the
+   QR code and keyboard shortcuts needed for Expo Go. `turbo run dev` is still available
+   if a second persistent dev task appears.
 
 4. **`packages/shared` consumed as TypeScript source** (`main` pointing to `src/index.ts`),
    with no build step. Metro and Vitest read TS directly. *Alternative:* compile with tsup.

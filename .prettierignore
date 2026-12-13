@@ -7,3 +7,4 @@ pnpm-lock.yaml
 packages/shared/src/database.types.ts
 supabase/.temp
 openspec
+apps/app/expo-env.d.ts

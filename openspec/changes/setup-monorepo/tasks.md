@@ -25,7 +25,7 @@
 - [x] 4.1 Create `apps/app` with `create-expo-app` (Expo Router template) and remove example screens, components and assets; verify that `pnpm --filter app typecheck` passes
 - [x] 4.2 Configure `app.json` (name "You & Me", slug `you-and-me`, scheme `youandme`, `ios.bundleIdentifier` and `android.package` `com.rodrigo.youandme`); verify with `pnpm --filter app exec expo config --type public`
 - [x] 4.3 Create the placeholder screen `app/index.tsx` ("You & Me") that validates the variables with the `env` schema from `shared`, plus `.env.example`; verify that the app imports `shared` without resolution errors
-- [ ] 4.4 Run the app on web (`pnpm dev` and open it in the browser) and on Android or iOS through Expo Go; verify that the placeholder screen shows on both. If Metro fails to resolve packages, apply `node-linker=hoisted` (design, Risks) and record it in the proposal
+- [x] 4.4 Run the app on web (`pnpm dev` and open it in the browser) and on Android or iOS through Expo Go; verify that the placeholder screen shows on both. If Metro fails to resolve packages, apply `node-linker=hoisted` (design, Risks) and record it in the proposal
 
 ## 5. Lint and formatting
 
