@@ -48,7 +48,8 @@ context: |
     signed upload URL; Drive: resumable session URL), so file bytes never pass through
     Edge Functions and no Google token ever reaches a device. media records who uploaded
     it (uploaded_by) separately from where it is stored.
-  - Sign-in: Google (profile and e-mail only) or e-mail and password with confirmation.
+  - Sign-in: Google (profile and e-mail only) or a passwordless e-mail link that also carries
+    a 6-digit code (for e-mails read on another device). No passwords.
     Google sign-in uses the browser OAuth flow (supabase signInWithOAuth with PKCE, opened
     with expo-web-browser, returning through the app's deep link), never a native Google
     SDK, so it works in Expo Go on Android and iPhone without a development build or an

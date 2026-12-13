@@ -25,6 +25,54 @@ pnpm supabase status -o env      # copy API_URL and PUBLISHABLE_KEY into apps/ap
 pnpm dev                         # Expo dev server: press w for web, or scan the QR code with Expo Go
 ```
 
+## Environments: local and cloud
+
+The app talks to one Supabase project at a time. These files decide which one, and give the
+local stack its Google credentials:
+
+| File                  | Points to            | Use it for                               |
+| --------------------- | -------------------- | ---------------------------------------- |
+| `apps/app/.env`       | Local stack (Docker) | Web development and database tests       |
+| `apps/app/.env.local` | Cloud project        | Phone (Expo Go) and Google sign-in tests |
+| `supabase/.env`       | Google OAuth client  | Google sign-in on the local stack        |
+
+All three are ignored by git. Expo loads `.env.local` with priority over `.env`, so while
+`.env.local` exists the app uses the cloud project; delete or rename it to go back to local,
+then restart `pnpm dev`.
+
+**Local stack.** Sign-in e-mails are not sent: they land in Mailpit at
+<http://127.0.0.1:54324>, where you can open the link or copy the 6-digit code. Open the
+app on web at <http://localhost:8081>. For Google sign-in, copy `supabase/.env.example` to
+`supabase/.env`, fill in the Web OAuth client ID and secret (see
+[`docs/external-services.md`](docs/external-services.md)), then run
+`pnpm supabase stop && pnpm supabase start`.
+
+**Phone tests use the cloud project.** A phone cannot reach `127.0.0.1` on your computer,
+and Google does not accept a LAN address as a redirect URL. Create `apps/app/.env.local`
+with the cloud values from the dashboard (Project Settings → API Keys; both are public and
+bundled into the app):
+
+```sh
+EXPO_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+EXPO_PUBLIC_SUPABASE_ANON_KEY=<publishable key>
+```
+
+**Applying migrations to the cloud.** Link the project once (it asks for the database
+password), then push the migrations that are not there yet:
+
+```sh
+pnpm supabase link --project-ref <project-ref>
+pnpm supabase db push --remote   # without --remote, CLI 3.x pushes to the local stack
+```
+
+`link` also pins the cloud's service versions in `supabase/.temp/*-version`. If
+`pnpm supabase start` then fails to pull an image, delete those four files (they are a
+git-ignored cache) and start again; the link itself is kept in `supabase/.temp/project-ref`.
+
+Auth settings and e-mail templates are not migrations. `supabase/config.jsonc` and
+`supabase/templates/` configure the local stack; the cloud project gets the same values in
+the dashboard (Authentication → Emails, and Sign In / Providers → Email).
+
 ## Structure
 
 | Path              | What it is                                                    |

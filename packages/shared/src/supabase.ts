@@ -7,6 +7,7 @@ import {
 import type { Database } from './database.types';
 
 export type TypedSupabaseClient = SupabaseClient<Database>;
+export type { AuthError, Session, User } from '@supabase/supabase-js';
 
 /**
  * Creates a Supabase client typed with the generated database schema.

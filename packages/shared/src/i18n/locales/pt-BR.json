@@ -13,5 +13,53 @@
       "title": "Idioma",
       "useDevice": "Usar o idioma do aparelho"
     }
+  },
+  "auth": {
+    "signIn": {
+      "title": "Entrar",
+      "subtitle": "Digite seu e-mail e enviaremos um link para você entrar. Sem senha.",
+      "emailLabel": "E-mail",
+      "emailPlaceholder": "voce@exemplo.com",
+      "sendLink": "Enviar link",
+      "or": "ou",
+      "continueWithGoogle": "Continuar com o Google",
+      "language": "Idioma"
+    },
+    "checkInbox": {
+      "title": "Confira seu e-mail",
+      "body": "Enviamos um link de acesso e um código de 6 dígitos para {{email}}. Abra o link neste aparelho, ou digite o código aqui se você lê e-mails em outro lugar.",
+      "codeLabel": "Código de 6 dígitos",
+      "verify": "Entrar com o código",
+      "resend": "Enviar outro e-mail",
+      "resendIn": "Enviar outro e-mail ({{seconds}}s)",
+      "changeEmail": "Usar outro e-mail"
+    },
+    "callback": {
+      "signingIn": "Entrando…",
+      "invalidTitle": "Este link não pode ser usado",
+      "backToSignIn": "Voltar para o login"
+    },
+    "completeProfile": {
+      "title": "Qual é o seu nome?",
+      "subtitle": "É assim que seu par vai ver você.",
+      "nameLabel": "Seu nome",
+      "save": "Continuar"
+    },
+    "errors": {
+      "invalidEmail": "Digite um e-mail válido.",
+      "invalidCode": "O código tem 6 dígitos.",
+      "nameRequired": "Digite seu nome.",
+      "nameTooLong": "Use no máximo 80 caracteres.",
+      "linkExpired": "Este link ou código expirou ou já foi usado. Peça um novo e-mail.",
+      "linkOtherDevice": "Este link foi aberto em um aparelho ou navegador diferente daquele onde você pediu. Digite no app o código de 6 dígitos do e-mail, ou peça um novo e-mail.",
+      "tooManyRequests": "Muitas tentativas. Espere um minuto e tente de novo.",
+      "emailNotAllowed": "Este e-mail não pode ser usado.",
+      "generic": "Algo deu errado. Tente de novo."
+    }
+  },
+  "account": {
+    "title": "Conta",
+    "signedInAs": "Conectado como {{email}}",
+    "signOut": "Sair"
   }
 }

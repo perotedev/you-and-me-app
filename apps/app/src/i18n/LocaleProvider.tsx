@@ -1,6 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getLocales, useLocales } from 'expo-localization';
-import * as SplashScreen from 'expo-splash-screen';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Platform } from 'react-native';
 import {
@@ -27,8 +26,6 @@ interface LocaleContextValue {
 }
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
-
-void SplashScreen.preventAutoHideAsync();
 
 export function LocaleProvider({ children }: { children: React.ReactNode }) {
   // Re-renders when the system language changes, keeping "device language" mode current.
@@ -66,10 +63,6 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
       document.documentElement.lang = locale;
     }
   }, [locale, ready]);
-
-  useEffect(() => {
-    if (ready) void SplashScreen.hideAsync();
-  }, [ready]);
 
   const setLocale = useCallback((next: LocaleChoice) => {
     setChoice(next);

@@ -13,5 +13,53 @@
       "title": "Idioma",
       "useDevice": "Usar el idioma del dispositivo"
     }
+  },
+  "auth": {
+    "signIn": {
+      "title": "Iniciar sesión",
+      "subtitle": "Escribe tu correo y te enviaremos un enlace para entrar. Sin contraseña.",
+      "emailLabel": "Correo electrónico",
+      "emailPlaceholder": "tu@ejemplo.com",
+      "sendLink": "Enviar enlace",
+      "or": "o",
+      "continueWithGoogle": "Continuar con Google",
+      "language": "Idioma"
+    },
+    "checkInbox": {
+      "title": "Revisa tu correo",
+      "body": "Enviamos un enlace de acceso y un código de 6 dígitos a {{email}}. Abre el enlace en este dispositivo, o escribe el código aquí si lees el correo en otro lugar.",
+      "codeLabel": "Código de 6 dígitos",
+      "verify": "Entrar con el código",
+      "resend": "Enviar otro correo",
+      "resendIn": "Enviar otro correo ({{seconds}}s)",
+      "changeEmail": "Usar otro correo"
+    },
+    "callback": {
+      "signingIn": "Iniciando sesión…",
+      "invalidTitle": "Este enlace no se puede usar",
+      "backToSignIn": "Volver al inicio de sesión"
+    },
+    "completeProfile": {
+      "title": "¿Cómo te llamas?",
+      "subtitle": "Así te verá tu pareja.",
+      "nameLabel": "Tu nombre",
+      "save": "Continuar"
+    },
+    "errors": {
+      "invalidEmail": "Escribe un correo válido.",
+      "invalidCode": "El código tiene 6 dígitos.",
+      "nameRequired": "Escribe tu nombre.",
+      "nameTooLong": "Usa como máximo 80 caracteres.",
+      "linkExpired": "Este enlace o código caducó o ya se usó. Pide un correo nuevo.",
+      "linkOtherDevice": "Este enlace se abrió en un dispositivo o navegador distinto de donde lo pediste. Escribe en la app el código de 6 dígitos del correo, o pide un correo nuevo.",
+      "tooManyRequests": "Demasiados intentos. Espera un minuto y vuelve a intentarlo.",
+      "emailNotAllowed": "Este correo no se puede usar.",
+      "generic": "Algo salió mal. Inténtalo de nuevo."
+    }
+  },
+  "account": {
+    "title": "Cuenta",
+    "signedInAs": "Sesión iniciada como {{email}}",
+    "signOut": "Cerrar sesión"
   }
 }

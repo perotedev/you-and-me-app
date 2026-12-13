@@ -13,5 +13,53 @@
       "title": "Language",
       "useDevice": "Use device language"
     }
+  },
+  "auth": {
+    "signIn": {
+      "title": "Sign in",
+      "subtitle": "Enter your e-mail and we'll send you a link to sign in. No password needed.",
+      "emailLabel": "E-mail",
+      "emailPlaceholder": "you@example.com",
+      "sendLink": "Send link",
+      "or": "or",
+      "continueWithGoogle": "Continue with Google",
+      "language": "Language"
+    },
+    "checkInbox": {
+      "title": "Check your inbox",
+      "body": "We sent a sign-in link and a 6-digit code to {{email}}. Open the link on this device, or type the code here if you read e-mail somewhere else.",
+      "codeLabel": "6-digit code",
+      "verify": "Sign in with code",
+      "resend": "Send a new e-mail",
+      "resendIn": "Send a new e-mail ({{seconds}}s)",
+      "changeEmail": "Use another e-mail"
+    },
+    "callback": {
+      "signingIn": "Signing you in…",
+      "invalidTitle": "This link can't be used",
+      "backToSignIn": "Back to sign-in"
+    },
+    "completeProfile": {
+      "title": "What's your name?",
+      "subtitle": "This is how your partner will see you.",
+      "nameLabel": "Your name",
+      "save": "Continue"
+    },
+    "errors": {
+      "invalidEmail": "Enter a valid e-mail address.",
+      "invalidCode": "The code has 6 digits.",
+      "nameRequired": "Enter your name.",
+      "nameTooLong": "Use at most 80 characters.",
+      "linkExpired": "This link or code has expired or was already used. Ask for a new e-mail.",
+      "linkOtherDevice": "This link was opened on a different device or browser than the one where you asked for it. Type the 6-digit code from the e-mail in the app, or ask for a new e-mail.",
+      "tooManyRequests": "Too many attempts. Wait a minute and try again.",
+      "emailNotAllowed": "This e-mail address can't be used.",
+      "generic": "Something went wrong. Try again."
+    }
+  },
+  "account": {
+    "title": "Account",
+    "signedInAs": "Signed in as {{email}}",
+    "signOut": "Sign out"
   }
 }

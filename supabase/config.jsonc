@@ -186,11 +186,11 @@
     "enabled": true,
     // The base URL of your website. Used as an allow-list for redirects and for constructing URLs used
     // in emails.
-    "site_url": "http://127.0.0.1:3000",
+    "site_url": "http://localhost:8081",
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-    "additional_redirect_urls": ["https://127.0.0.1:3000"],
+    "additional_redirect_urls": ["youandme://**", "exp://**", "http://localhost:8081/**"],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
     // JWT issuer URL. If not set, defaults to auth.external_url.
@@ -258,14 +258,14 @@
       // addresses. If disabled, only the new email is required to confirm.
       "double_confirm_changes": true,
       // If enabled, users need to confirm their email address before signing in.
-      "enable_confirmations": false,
+      "enable_confirmations": true,
       // If enabled, users will need to reauthenticate or have logged in recently to change their password.
       "secure_password_change": false,
       // If enabled, users will need to provide their current password to change their password, unless
       // they signed in with a one-time password, magic link, or recovery link.
       // "require_current_password": true,
       // Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
-      "max_frequency": "1s",
+      "max_frequency": "60s",
       // Number of characters used in the email OTP.
       "otp_length": 6,
       // Number of seconds before the email OTP expires (defaults to 1 hour).
@@ -281,6 +281,18 @@
       //   "admin_email": "admin@email.com",
       //   "sender_name": "Admin"
       // },
+
+      // Sign-in e-mails: "confirmation" goes to a new address, "magic_link" afterwards.
+      "template": {
+        "confirmation": {
+          "subject": "{{ if eq .Data.locale \"pt-BR\" }}Boas-vindas ao You & Me: seu link de acesso{{ else if eq .Data.locale \"es\" }}Te damos la bienvenida a You & Me: tu enlace de acceso{{ else }}Welcome to You & Me: your sign-in link{{ end }}",
+          "content_path": "./supabase/templates/confirmation.html",
+        },
+        "magic_link": {
+          "subject": "{{ if eq .Data.locale \"pt-BR\" }}Seu link de acesso ao You & Me{{ else if eq .Data.locale \"es\" }}Tu enlace de acceso a You & Me{{ else }}Your You & Me sign-in link{{ end }}",
+          "content_path": "./supabase/templates/magic_link.html",
+        },
+      },
 
       // Uncomment to customize email template
       // "template": {
@@ -379,6 +391,18 @@
     // `discord`, `facebook`, `github`, `gitlab`, `google`, `keycloak`, `linkedin_oidc`, `notion`, `twitch`,
     // `twitter`, `x`, `slack_oidc`, `spotify`, `workos`, `zoom`.
     "external": {
+      // Google sign-in (browser OAuth). Values come from supabase/.env (git-ignored); see
+      // supabase/.env.example. Without them Supabase still starts, with Google unusable locally.
+      "google": {
+        "enabled": true,
+        "client_id": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)",
+        "secret": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)",
+        "redirect_uri": "",
+        "url": "",
+        // Required for local sign in with Google.
+        "skip_nonce_check": true,
+        "email_optional": false,
+      },
       "apple": {
         "enabled": false,
         "client_id": "",

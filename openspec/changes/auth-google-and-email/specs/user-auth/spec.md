@@ -1,0 +1,113 @@
+# Spec Delta: user-auth
+
+## Purpose
+
+Let each partner have their own account, created and used with an e-mail link or with
+Google, so every later feature knows who is acting.
+
+## ADDED Requirements
+
+### Requirement: Sign-in with an e-mail link
+The app SHALL sign a person in with only their e-mail address: it sends an e-mail with a sign-in link and a 6-digit code, and either one signs them in. An address with no account MUST get an account created on first use. The app MUST give the same answer for any valid address, so it never reveals whether an address has an account. A link or code MUST work only once and only for 1 hour, and a new e-mail MAY be requested after 60 seconds.
+
+#### Scenario: Existing account by link
+- **GIVEN** a person with an account, on the sign-in screen of the app on their phone
+- **WHEN** they enter their e-mail and open the link from the e-mail on the same phone
+- **THEN** the app opens signed in on the home screen
+
+#### Scenario: New address creates the account
+- **GIVEN** an e-mail address with no account
+- **WHEN** the person enters it and opens the link from the e-mail
+- **THEN** an account is created for that address and the app opens signed in
+
+#### Scenario: Code typed on the app's device
+- **GIVEN** a person who asked for a sign-in e-mail in the app on their phone but reads e-mail on a computer
+- **WHEN** they type the 6-digit code from the e-mail into the app
+- **THEN** the app opens signed in
+
+#### Scenario: Invalid e-mail
+- **GIVEN** the sign-in screen
+- **WHEN** the person submits something that is not a valid e-mail address
+- **THEN** the app says the address is invalid, in the active language, and sends nothing
+
+#### Scenario: Expired or used link or code
+- **GIVEN** a link or code that is older than 1 hour or was already used
+- **WHEN** the person opens the link or types the code
+- **THEN** the app says it is no longer valid and offers to send a new e-mail
+
+#### Scenario: Wrong code
+- **GIVEN** a person waiting for a code
+- **WHEN** they type a code that does not match
+- **THEN** the app says the code is not valid and they stay signed out
+
+#### Scenario: Same answer for every address
+- **GIVEN** one address with an account and one without
+- **WHEN** someone asks for a sign-in e-mail for each
+- **THEN** the app shows the same "check your inbox" message for both
+
+### Requirement: Name on first sign-in
+After signing in, a person whose account has no name SHALL be asked for one (1 to 80 characters) before reaching the home screen. A person whose account already has a name MUST NOT see this step.
+
+#### Scenario: First e-mail sign-in
+- **GIVEN** a person signs in by e-mail link for the first time
+- **WHEN** sign-in completes
+- **THEN** the app asks for their name, and after they enter it the home screen opens
+
+#### Scenario: Name already known
+- **GIVEN** a person signs in with a Google account that has a name, or an e-mail account that already has one
+- **WHEN** sign-in completes
+- **THEN** the home screen opens directly
+
+#### Scenario: Empty name
+- **GIVEN** the name step
+- **WHEN** the person submits an empty name or one longer than 80 characters
+- **THEN** the app says what is wrong and stays on the name step
+
+### Requirement: Sign-in with Google
+The app SHALL let a person sign in with their Google account through the browser, on Android and iPhone (including Expo Go) and on web, requesting only the profile and e-mail scopes. The first Google sign-in creates the account with no separate confirmation step.
+
+#### Scenario: First Google sign-in
+- **GIVEN** a signed-out person on a phone or in the browser
+- **WHEN** they choose "Continue with Google" and approve in the Google page
+- **THEN** they return to the app signed in, and an account with their Google name and e-mail exists
+
+#### Scenario: Cancelled Google sign-in
+- **GIVEN** the Google page is open
+- **WHEN** the person closes it without approving
+- **THEN** they return to the sign-in screen still signed out, with no error shown
+
+#### Scenario: Only basic scopes
+- **GIVEN** the Google consent page opened by the app
+- **WHEN** the person reads what the app asks for
+- **THEN** it asks only for name, e-mail and profile picture, not for Drive or other data
+
+### Requirement: Session lifetime and sign-out
+A signed-in session SHALL survive closing and reopening the app and SHALL renew itself while the app is in use. Signing out MUST end the session on that device.
+
+#### Scenario: Reopening the app
+- **GIVEN** a signed-in person
+- **WHEN** they close the app completely and open it again
+- **THEN** it opens signed in, without asking for credentials
+
+#### Scenario: Signing out
+- **GIVEN** a signed-in person
+- **WHEN** they choose "Sign out" in Settings
+- **THEN** the app returns to the sign-in screen, and reopening it still shows the sign-in screen
+
+### Requirement: Access by sign-in state
+Signed-out people SHALL only reach the sign-in screens (e-mail, code) and language Settings. Signed-in people SHALL NOT see the sign-in screens. Nothing private to an account MUST be reachable without signing in.
+
+#### Scenario: Signed-out person opens a private screen
+- **GIVEN** a signed-out person
+- **WHEN** they open the app or a link to the home screen
+- **THEN** the sign-in screen is shown instead
+
+#### Scenario: Signed-in person opens the sign-in screen
+- **GIVEN** a signed-in person
+- **WHEN** they open a link to the sign-in screen
+- **THEN** the home screen is shown instead
+
+#### Scenario: Language before signing in
+- **GIVEN** a signed-out person
+- **WHEN** they open Settings from the sign-in screen
+- **THEN** they can change the app language, and the sign-in screen follows it

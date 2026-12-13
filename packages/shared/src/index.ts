@@ -1,4 +1,5 @@
+export * from './auth';
 export * from './i18n';
 export * from './schemas/env';
 export * from './supabase';
-export type { Database, Json } from './database.types';
+export type { Database, Json, Tables } from './database.types';

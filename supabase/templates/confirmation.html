@@ -1,0 +1,26 @@
+<!-- Sent by Supabase Auth. Language follows the account metadata (.Data.locale); anything
+     other than pt-BR or es gets English. -->
+<div style="font-family:Arial,Helvetica,sans-serif;color:#222;max-width:480px;margin:0 auto;padding:24px">
+{{ if eq .Data.locale "pt-BR" }}
+  <h1 style="font-size:22px;margin:0 0 16px">Boas-vindas ao You & Me!</h1>
+  <p style="margin:0 0 24px">Toque no botão para entrar no aparelho onde você pediu este e-mail.</p>
+  <p style="margin:0 0 24px"><a href="{{ .ConfirmationURL }}" style="background:#1a5fb4;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block">Entrar</a></p>
+  <p style="margin:0 0 8px">Ou digite este código no app:</p>
+  <p style="font-size:28px;letter-spacing:6px;font-weight:600;margin:0 0 24px">{{ .Token }}</p>
+  <p style="color:#666;font-size:13px;margin:0">O link e o código funcionam uma vez e expiram em 1 hora. Se você não pediu este e-mail, pode ignorá-lo.</p>
+{{ else if eq .Data.locale "es" }}
+  <h1 style="font-size:22px;margin:0 0 16px">¡Te damos la bienvenida a You & Me!</h1>
+  <p style="margin:0 0 24px">Toca el botón para entrar en el dispositivo donde pediste este correo.</p>
+  <p style="margin:0 0 24px"><a href="{{ .ConfirmationURL }}" style="background:#1a5fb4;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block">Entrar</a></p>
+  <p style="margin:0 0 8px">O escribe este código en la app:</p>
+  <p style="font-size:28px;letter-spacing:6px;font-weight:600;margin:0 0 24px">{{ .Token }}</p>
+  <p style="color:#666;font-size:13px;margin:0">El enlace y el código funcionan una vez y caducan en 1 hora. Si no pediste este correo, puedes ignorarlo.</p>
+{{ else }}
+  <h1 style="font-size:22px;margin:0 0 16px">Welcome to You & Me!</h1>
+  <p style="margin:0 0 24px">Tap the button to sign in on the device where you asked for this e-mail.</p>
+  <p style="margin:0 0 24px"><a href="{{ .ConfirmationURL }}" style="background:#1a5fb4;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block">Sign in</a></p>
+  <p style="margin:0 0 8px">Or type this code in the app:</p>
+  <p style="font-size:28px;letter-spacing:6px;font-weight:600;margin:0 0 24px">{{ .Token }}</p>
+  <p style="color:#666;font-size:13px;margin:0">The link and the code work once and expire in 1 hour. If you did not ask for this e-mail, you can ignore it.</p>
+{{ end }}
+</div>

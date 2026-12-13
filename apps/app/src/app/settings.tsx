@@ -1,13 +1,31 @@
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LOCALE_NAMES, SUPPORTED_LOCALES, type LocaleChoice } from 'shared';
 
+import { useAuth } from '@/auth';
+import { Button } from '@/components/form';
 import { useLocale } from '@/i18n';
+import { supabase } from '@/lib/supabase';
+
+const SIGN_IN = '/sign-in';
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
   const { choice, setLocale } = useLocale();
+  const { user } = useAuth();
+  const router = useRouter();
+  const [signingOut, setSigningOut] = useState(false);
+
+  async function onSignOut() {
+    if (!supabase) return;
+    setSigningOut(true);
+    // Ends only this device's session.
+    await supabase.auth.signOut({ scope: 'local' });
+    setSigningOut(false);
+    router.replace(SIGN_IN);
+  }
 
   const options: { value: LocaleChoice; label: string; lang?: string }[] = [
     { value: 'device', label: t('settings.language.useDevice') },
@@ -44,6 +62,23 @@ export default function SettingsScreen() {
           );
         })}
       </View>
+      {user ? (
+        <>
+          <Text style={[styles.sectionTitle, styles.spaced]} accessibilityRole="header">
+            {t('account.title')}
+          </Text>
+          <Text style={styles.optionLabel} testID="signed-in-as">
+            {t('account.signedInAs', { email: user.email ?? '' })}
+          </Text>
+          <Button
+            title={t('account.signOut')}
+            onPress={() => void onSignOut()}
+            loading={signingOut}
+            variant="secondary"
+            testID="sign-out"
+          />
+        </>
+      ) : null}
     </ScrollView>
   );
 }
@@ -58,6 +93,9 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textTransform: 'uppercase',
     color: '#555',
+  },
+  spaced: {
+    marginTop: 16,
   },
   group: {
     gap: 8,
