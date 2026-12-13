@@ -1,0 +1,120 @@
+# couple-space Specification
+
+## Purpose
+
+Give the two partners one private, shared space that everything else in You & Me belongs
+to: created once, joined by exactly one partner, visible only to its members, editable by
+both, and left or deleted without exposing it to anyone else.
+
+## Requirements
+
+### Requirement: Onboarding into a couple
+A signed-in person who has a name and belongs to no couple SHALL see an onboarding step that offers to create the couple's space or to join one with an invite, and MUST NOT reach the couple's screens until they belong to a couple. Creating a space SHALL ask for a couple name (1 to 80 characters after trimming) and the date the relationship started, which MUST NOT be in the future. The person who creates it becomes its first member.
+
+#### Scenario: New person creates the space
+- **GIVEN** a signed-in person with a name and no couple
+- **WHEN** they open the app
+- **THEN** they see the onboarding step, not the home screen
+- **AND WHEN** they create a space named "Ana & Bia" that started on 2023-02-14
+- **THEN** the space exists with that name and date, they are its only member, and the home screen opens
+
+#### Scenario: Invalid couple details
+- **GIVEN** the create-space form
+- **WHEN** the name is empty, only spaces or longer than 80 characters, or the start date is later than today
+- **THEN** the space is not created and the form says what to fix, in the app language
+
+#### Scenario: Member skips onboarding
+- **GIVEN** a person who already belongs to a couple
+- **WHEN** they open the app
+- **THEN** the home screen opens directly
+
+### Requirement: One couple per person, two members per couple
+A person SHALL belong to at most one couple, and a couple SHALL have at most two members. Both members have the same rights. Any attempt that would break these limits MUST be refused without changing anything.
+
+#### Scenario: Member tries to create a second space
+- **GIVEN** a person who already belongs to a couple
+- **WHEN** they try to create another space
+- **THEN** the request is refused and they still belong only to their couple
+
+#### Scenario: Third person tries to join
+- **GIVEN** a couple that already has two members
+- **WHEN** a third person tries to join it by any means
+- **THEN** the request is refused and the couple still has the same two members
+
+### Requirement: Member-only access
+A couple, its member list and its invites SHALL be readable only by the couple's members. People who are not members, and callers who are not signed in, MUST NOT read, create, change or delete any of them. Clients MUST NOT change membership directly; it changes only through creating a space, accepting an invite and leaving.
+
+#### Scenario: Member reads their couple
+- **GIVEN** a member of a couple
+- **WHEN** they request their couple and its members
+- **THEN** they get the couple and both members
+
+#### Scenario: Non-member reads another couple
+- **GIVEN** a signed-in person who is not a member of a couple
+- **WHEN** they request that couple, its members or its invites
+- **THEN** nothing is returned
+
+#### Scenario: Non-member changes another couple
+- **GIVEN** a signed-in person who is not a member of a couple
+- **WHEN** they try to rename it, change its date, add themselves as a member, remove a member or delete it
+- **THEN** the request is refused and the couple is unchanged
+
+#### Scenario: Signed-out caller
+- **GIVEN** a caller with no session
+- **WHEN** it requests or changes any couple, member or invite
+- **THEN** nothing is returned and nothing changes
+
+#### Scenario: Member edits membership directly
+- **GIVEN** a member of a couple
+- **WHEN** they try to insert, update or delete membership records directly instead of using the app's actions
+- **THEN** the request is refused
+
+### Requirement: Editing the couple
+Either member SHALL be able to change the couple name and the relationship start date in Settings, with the same rules as at creation. The other member sees the change the next time the app loads the couple.
+
+#### Scenario: Partner renames the couple
+- **GIVEN** a couple with two members
+- **WHEN** one member changes the name to "A & B" and the start date to 2022-12-01
+- **THEN** both members see the new name and date
+
+#### Scenario: Invalid edit
+- **GIVEN** a member editing the couple
+- **WHEN** the name is empty or longer than 80 characters, or the date is in the future
+- **THEN** nothing changes and Settings says what to fix
+
+### Requirement: Partner and home summary
+The home screen SHALL show the couple name, the partner's name and photo when there is a partner, and how many days the couple has been together counted from the start date, using the app language's plural rules. Settings SHALL show the couple details and the partner. A member without a partner SHALL see that the partner has not joined yet and how to invite them.
+
+#### Scenario: Couple with a partner
+- **GIVEN** a couple "Ana & Bia" that started 100 days ago, with both members
+- **WHEN** Ana opens the home screen
+- **THEN** she sees "Ana & Bia", Bia's name and photo, and that they have been together for 100 days
+
+#### Scenario: Waiting for the partner
+- **GIVEN** a couple with only its creator
+- **WHEN** the creator opens the home screen
+- **THEN** they see that their partner has not joined yet and a way to invite them
+
+### Requirement: Leaving the couple
+Either member SHALL be able to leave the couple from Settings after confirming. The person who leaves MUST lose access to the couple and everything in it at once and returns to onboarding. If the other member stays, the space stays with them, and from then on the space MUST NOT accept a new partner. If the person leaving is the last member, the space and everything in it SHALL be deleted, and the confirmation MUST say that this cannot be undone.
+
+#### Scenario: Partner leaves
+- **GIVEN** a couple with Ana and Bia
+- **WHEN** Bia leaves after confirming
+- **THEN** Bia sees the onboarding step and can no longer read the couple, its members or its invites
+- **AND** Ana still has the space, now without a partner, and cannot invite anyone new to it
+
+#### Scenario: Last member leaves
+- **GIVEN** a couple whose only member is Ana
+- **WHEN** Ana leaves after confirming that the space will be deleted and this cannot be undone
+- **THEN** the space and its invites no longer exist and Ana sees the onboarding step
+
+#### Scenario: Leaving is cancelled
+- **GIVEN** a member on the leave confirmation
+- **WHEN** they cancel
+- **THEN** nothing changes
+
+#### Scenario: Non-member removes someone
+- **GIVEN** a signed-in person who is not a member of a couple
+- **WHEN** they try to make a member of that couple leave
+- **THEN** the request is refused and the couple is unchanged
