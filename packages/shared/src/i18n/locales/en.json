@@ -158,5 +158,70 @@
       "expires": "The code works once and is valid until {{date}}.",
       "ignore": "If you weren't expecting this invite, you can ignore this e-mail."
     }
+  },
+  "story": {
+    "title": "Our story",
+    "open": "Our story",
+    "currentChapter": "{{name}} since {{date}}",
+    "since": "Since {{date}}",
+    "range": "{{from}} – {{to}}",
+    "now": "Now",
+    "before": "Before the first chapter",
+    "empty": "No chapters yet. Add the first one to start your story.",
+    "addChapter": "Add chapter",
+    "addMilestone": "Add milestone",
+    "back": "Back",
+    "chapterKinds": {
+      "dating": "Dating",
+      "living_together": "Living together",
+      "engaged": "Engaged",
+      "married": "Married",
+      "custom": "Something else"
+    },
+    "milestoneKinds": {
+      "first_date": "First date",
+      "first_kiss": "First kiss",
+      "first_trip": "First trip",
+      "moved_in": "Moved in together",
+      "proposal": "Proposal",
+      "wedding": "Wedding",
+      "custom": "Something else"
+    },
+    "chapterForm": {
+      "newTitle": "New chapter",
+      "editTitle": "Edit chapter",
+      "kindLabel": "Chapter",
+      "startedOnLabel": "Started on",
+      "delete": "Delete chapter",
+      "deleteTitle": "Delete this chapter?",
+      "deleteBody": "Its milestones stay and move to the chapter before it."
+    },
+    "milestoneForm": {
+      "newTitle": "New milestone",
+      "editTitle": "Edit milestone",
+      "kindLabel": "Milestone",
+      "dateLabel": "Date",
+      "noteLabel": "Note (optional)",
+      "delete": "Delete milestone",
+      "deleteTitle": "Delete this milestone?",
+      "deleteBody": "This cannot be undone."
+    },
+    "form": {
+      "nameLabel": "Name",
+      "nameOptionalLabel": "Name (optional)",
+      "save": "Save",
+      "cancel": "Cancel",
+      "confirmDelete": "Delete"
+    },
+    "errors": {
+      "nameRequired": "Give it a name.",
+      "nameTooLong": "Use at most 60 characters.",
+      "noteTooLong": "Use at most 280 characters.",
+      "invalidDate": "Choose a valid date.",
+      "futureDate": "The date cannot be in the future.",
+      "dateTaken": "Another chapter already starts on this date.",
+      "kindTaken": "You already have this milestone.",
+      "generic": "Something went wrong. Try again."
+    }
   }
 }

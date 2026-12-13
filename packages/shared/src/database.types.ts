@@ -23,7 +23,27 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "couple_invites": {
+            "chapters": {
+                  Row: {
+                    "couple_id": string,"created_at": string,"created_by": string | null,"id": string,"kind": string,"started_on": string,"title": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "couple_id": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind": string,"started_on": string,"title"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "couple_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind"?: string,"started_on"?: string,"title"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "chapters_couple_id_fkey"
+      columns: ["couple_id"]
+isOneToOne: false
+      referencedRelation: "couples"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"couple_invites": {
                   Row: {
                     "accepted_at": string | null,"accepted_by": string | null,"code_hash": string,"couple_id": string,"created_at": string,"created_by": string | null,"email": string | null,"expires_at": string,"id": string,"revoked_at": string | null
                   }
@@ -90,6 +110,26 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"milestones": {
+                  Row: {
+                    "couple_id": string,"created_at": string,"created_by": string | null,"happened_on": string,"id": string,"kind": string,"note": string | null,"title": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "couple_id": string,"created_at"?: string,"created_by"?: string | null,"happened_on": string,"id"?: string,"kind": string,"note"?: string | null,"title"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "couple_id"?: string,"created_at"?: string,"created_by"?: string | null,"happened_on"?: string,"id"?: string,"kind"?: string,"note"?: string | null,"title"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "milestones_couple_id_fkey"
+      columns: ["couple_id"]
+isOneToOne: false
+      referencedRelation: "couples"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"profiles": {
                   Row: {

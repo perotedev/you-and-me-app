@@ -1,22 +1,34 @@
 import { Link } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { daysTogether } from 'shared';
+import { daysTogether, formatDate } from 'shared';
 
 import { useAuth } from '@/auth';
+import { dateFromIso } from '@/components/dates';
 import { colors } from '@/components/form';
 import { canInvite, InvitePanel, partnerOf } from '@/couple';
+import { useLocale } from '@/i18n';
 import { envResult } from '@/lib/env';
+import { chapterName, STORY, useStory } from '@/story';
 
 export default function HomeScreen() {
   const { t } = useTranslation();
   const { couple, user } = useAuth();
+  const { formattingLocale } = useLocale();
+  const { story } = useStory();
 
   // The guards only show this screen with a couple.
   if (!couple) return null;
 
   const partner = partnerOf(couple, user?.id);
   const days = daysTogether(couple.startedOn);
+  const current = story.current;
+  const currentChapter = current
+    ? t('story.currentChapter', {
+        name: chapterName(current, t),
+        date: formatDate(dateFromIso(current.startedOn), 'long', formattingLocale),
+      })
+    : null;
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -26,6 +38,15 @@ export default function HomeScreen() {
       <Text style={styles.days} testID="days-together">
         {days === 0 ? t('home.firstDay') : t('home.daysTogether', { count: days })}
       </Text>
+
+      {currentChapter ? (
+        <Text style={styles.chapter} testID="current-chapter">
+          {currentChapter}
+        </Text>
+      ) : null}
+      <Link href={STORY} style={styles.link} testID="open-story">
+        {t('story.open')}
+      </Link>
 
       {partner ? (
         <View style={styles.partner} testID="partner">
@@ -79,6 +100,7 @@ const styles = StyleSheet.create({
   },
   title: { fontSize: 32, fontWeight: '600', color: colors.text, textAlign: 'center' },
   days: { fontSize: 20, color: colors.primary },
+  chapter: { fontSize: 16, color: colors.text, textAlign: 'center' },
   partner: { alignItems: 'center', gap: 8 },
   avatar: { width: 72, height: 72, borderRadius: 36 },
   avatarEmpty: { backgroundColor: '#e8eef7', alignItems: 'center', justifyContent: 'center' },

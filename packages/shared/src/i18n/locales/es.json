@@ -158,5 +158,70 @@
       "expires": "El código funciona una vez y es válido hasta el {{date}}.",
       "ignore": "Si no esperabas esta invitación, puedes ignorar este correo."
     }
+  },
+  "story": {
+    "title": "Nuestra historia",
+    "open": "Nuestra historia",
+    "currentChapter": "{{name}} desde el {{date}}",
+    "since": "Desde el {{date}}",
+    "range": "{{from}} – {{to}}",
+    "now": "Ahora",
+    "before": "Antes del primer capítulo",
+    "empty": "Todavía no hay capítulos. Añade el primero para empezar su historia.",
+    "addChapter": "Añadir capítulo",
+    "addMilestone": "Añadir hito",
+    "back": "Volver",
+    "chapterKinds": {
+      "dating": "Noviazgo",
+      "living_together": "Viviendo juntos",
+      "engaged": "Compromiso",
+      "married": "Matrimonio",
+      "custom": "Otro"
+    },
+    "milestoneKinds": {
+      "first_date": "Primera cita",
+      "first_kiss": "Primer beso",
+      "first_trip": "Primer viaje",
+      "moved_in": "Nos fuimos a vivir juntos",
+      "proposal": "Pedida de mano",
+      "wedding": "Boda",
+      "custom": "Otro"
+    },
+    "chapterForm": {
+      "newTitle": "Nuevo capítulo",
+      "editTitle": "Editar capítulo",
+      "kindLabel": "Capítulo",
+      "startedOnLabel": "Empezó el",
+      "delete": "Eliminar capítulo",
+      "deleteTitle": "¿Eliminar este capítulo?",
+      "deleteBody": "Sus hitos se mantienen y pasan al capítulo anterior."
+    },
+    "milestoneForm": {
+      "newTitle": "Nuevo hito",
+      "editTitle": "Editar hito",
+      "kindLabel": "Hito",
+      "dateLabel": "Fecha",
+      "noteLabel": "Nota (opcional)",
+      "delete": "Eliminar hito",
+      "deleteTitle": "¿Eliminar este hito?",
+      "deleteBody": "Esto no se puede deshacer."
+    },
+    "form": {
+      "nameLabel": "Nombre",
+      "nameOptionalLabel": "Nombre (opcional)",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "confirmDelete": "Eliminar"
+    },
+    "errors": {
+      "nameRequired": "Ponle un nombre.",
+      "nameTooLong": "Usa como máximo 60 caracteres.",
+      "noteTooLong": "Usa como máximo 280 caracteres.",
+      "invalidDate": "Elige una fecha válida.",
+      "futureDate": "La fecha no puede estar en el futuro.",
+      "dateTaken": "Otro capítulo ya empieza en esta fecha.",
+      "kindTaken": "Ya tienen este hito.",
+      "generic": "Algo salió mal. Inténtalo de nuevo."
+    }
   }
 }

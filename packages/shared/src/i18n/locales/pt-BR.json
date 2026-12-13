@@ -158,5 +158,70 @@
       "expires": "O código funciona uma vez e vale até {{date}}.",
       "ignore": "Se você não esperava este convite, pode ignorar este e-mail."
     }
+  },
+  "story": {
+    "title": "Nossa história",
+    "open": "Nossa história",
+    "currentChapter": "{{name}} desde {{date}}",
+    "since": "Desde {{date}}",
+    "range": "{{from}} – {{to}}",
+    "now": "Agora",
+    "before": "Antes do primeiro capítulo",
+    "empty": "Ainda não há capítulos. Adicione o primeiro para começar a sua história.",
+    "addChapter": "Adicionar capítulo",
+    "addMilestone": "Adicionar marco",
+    "back": "Voltar",
+    "chapterKinds": {
+      "dating": "Namoro",
+      "living_together": "Morando juntos",
+      "engaged": "Noivado",
+      "married": "Casamento",
+      "custom": "Outro"
+    },
+    "milestoneKinds": {
+      "first_date": "Primeiro encontro",
+      "first_kiss": "Primeiro beijo",
+      "first_trip": "Primeira viagem",
+      "moved_in": "Fomos morar juntos",
+      "proposal": "Pedido de casamento",
+      "wedding": "Casamento",
+      "custom": "Outro"
+    },
+    "chapterForm": {
+      "newTitle": "Novo capítulo",
+      "editTitle": "Editar capítulo",
+      "kindLabel": "Capítulo",
+      "startedOnLabel": "Começou em",
+      "delete": "Apagar capítulo",
+      "deleteTitle": "Apagar este capítulo?",
+      "deleteBody": "Os marcos dele continuam e passam para o capítulo anterior."
+    },
+    "milestoneForm": {
+      "newTitle": "Novo marco",
+      "editTitle": "Editar marco",
+      "kindLabel": "Marco",
+      "dateLabel": "Data",
+      "noteLabel": "Nota (opcional)",
+      "delete": "Apagar marco",
+      "deleteTitle": "Apagar este marco?",
+      "deleteBody": "Isso não pode ser desfeito."
+    },
+    "form": {
+      "nameLabel": "Nome",
+      "nameOptionalLabel": "Nome (opcional)",
+      "save": "Salvar",
+      "cancel": "Cancelar",
+      "confirmDelete": "Apagar"
+    },
+    "errors": {
+      "nameRequired": "Dê um nome.",
+      "nameTooLong": "Use no máximo 60 caracteres.",
+      "noteTooLong": "Use no máximo 280 caracteres.",
+      "invalidDate": "Escolha uma data válida.",
+      "futureDate": "A data não pode estar no futuro.",
+      "dateTaken": "Outro capítulo já começa nesta data.",
+      "kindTaken": "Vocês já têm este marco.",
+      "generic": "Algo deu errado. Tente novamente."
+    }
   }
 }
