@@ -104,6 +104,7 @@
     "partner": "Partner",
     "noPartner": "Your partner hasn't joined yet.",
     "partnerLeft": "Your partner left this space. It stays with you, but no one new can join it.",
+    "partnerLeftReinvite": "Your partner left. You can invite them back.",
     "leave": {
       "button": "Leave the couple",
       "title": "Leave the couple?",
@@ -120,6 +121,7 @@
       "invalidCode": "The code has 8 letters and numbers.",
       "invalidEmail": "Enter a valid e-mail address.",
       "invalidInvite": "This invite cannot be used. It may have expired, been cancelled or replaced, or already been used. Ask your partner for a new one.",
+      "inviteReserved": "This invite is meant for the partner who left this space. Ask them for your own invite, or create your own space.",
       "alreadyInCouple": "You are already in a couple. Leave it in Settings before joining another.",
       "notMember": "You are not a member of this couple.",
       "partnerAlready": "This space already has a partner, so no new invites can be created.",
@@ -132,6 +134,7 @@
   "invite": {
     "title": "Invite your partner",
     "subtitle": "Create an invite and send the code to your partner. It works once and for 7 days.",
+    "reservedNote": "This invite only works for the partner who left.",
     "create": "Create invite",
     "createNew": "Create a new invite",
     "replaceNote": "Creating a new invite cancels the current one.",
@@ -228,5 +231,13 @@
       "kindTaken": "You already have this milestone.",
       "generic": "Something went wrong. Try again."
     }
+  },
+  "appearance": {
+    "title": "Appearance",
+    "hint": "Your gender sets the app colors you see. Tap it again to clear it.",
+    "optionalLabel": "Gender (optional, sets the app colors)",
+    "male": "Male",
+    "female": "Female",
+    "other": "Other"
   }
 }

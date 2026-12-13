@@ -104,6 +104,7 @@
     "partner": "Pareja",
     "noPartner": "Tu pareja todavía no se ha unido.",
     "partnerLeft": "Tu pareja salió de este espacio. Sigue siendo tuyo, pero nadie nuevo puede unirse.",
+    "partnerLeftReinvite": "Tu pareja salió. Puedes invitarla de nuevo.",
     "leave": {
       "button": "Salir de la pareja",
       "title": "¿Salir de la pareja?",
@@ -120,6 +121,7 @@
       "invalidCode": "El código tiene 8 letras y números.",
       "invalidEmail": "Escribe un correo electrónico válido.",
       "invalidInvite": "Esta invitación no se puede usar. Puede que haya caducado, se haya cancelado o reemplazado, o ya se haya usado. Pide una nueva a tu pareja.",
+      "inviteReserved": "Esta invitación es para la pareja que salió de este espacio. Pide tu propia invitación o crea tu espacio.",
       "alreadyInCouple": "Ya estás en una pareja. Sal de ella en Ajustes antes de unirte a otra.",
       "notMember": "No eres miembro de esta pareja.",
       "partnerAlready": "Este espacio ya tiene pareja, así que no se pueden crear invitaciones nuevas.",
@@ -132,6 +134,7 @@
   "invite": {
     "title": "Invita a tu pareja",
     "subtitle": "Crea una invitación y envía el código a tu pareja. Funciona una vez y durante 7 días.",
+    "reservedNote": "Esta invitación solo funciona para la pareja que salió.",
     "create": "Crear invitación",
     "createNew": "Crear una invitación nueva",
     "replaceNote": "Crear una invitación nueva cancela la actual.",
@@ -228,5 +231,13 @@
       "kindTaken": "Ya tienen este hito.",
       "generic": "Algo salió mal. Inténtalo de nuevo."
     }
+  },
+  "appearance": {
+    "title": "Apariencia",
+    "hint": "Tu género define los colores de la app que ves. Tócalo de nuevo para quitarlo.",
+    "optionalLabel": "Género (opcional, define los colores de la app)",
+    "male": "Masculino",
+    "female": "Femenino",
+    "other": "Otro"
   }
 }

@@ -9,7 +9,8 @@ import {
   View,
 } from 'react-native';
 
-import { colors } from '@/components/form';
+import {} from '@/components/form';
+import { type Palette, useThemedStyles } from '@/theme';
 
 const FADE = 'fade';
 const HIDDEN = 'no-hide-descendants';
@@ -25,6 +26,7 @@ interface Props {
 
 /** A centered modal card over a dimmed backdrop; the same on iOS, Android and web. */
 export function Dialog({ visible, title, onClose, children, testID }: Props) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <Modal visible={visible} transparent animationType={FADE} onRequestClose={onClose}>
       <KeyboardAvoidingView
@@ -60,22 +62,23 @@ export function Dialog({ visible, title, onClose, children, testID }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  backdrop: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
-  },
-  card: {
-    width: '100%',
-    maxWidth: 420,
-    maxHeight: '90%',
-    borderRadius: 16,
-    backgroundColor: colors.white,
-  },
-  content: { gap: 12, padding: 20 },
-  title: { fontSize: 20, fontWeight: '600', color: colors.text },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    backdrop: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: 24,
+      backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    },
+    card: {
+      width: '100%',
+      maxWidth: 420,
+      maxHeight: '90%',
+      borderRadius: 16,
+      backgroundColor: colors.white,
+    },
+    content: { gap: 12, padding: 20 },
+    title: { fontSize: 20, fontWeight: '600', color: colors.text },
+  });

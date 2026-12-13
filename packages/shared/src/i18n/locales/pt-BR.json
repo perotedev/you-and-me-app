@@ -104,6 +104,7 @@
     "partner": "Par",
     "noPartner": "Seu par ainda não entrou.",
     "partnerLeft": "Seu par saiu deste espaço. Ele continua com você, mas ninguém novo pode entrar.",
+    "partnerLeftReinvite": "Seu par saiu. Você pode convidá-lo de novo.",
     "leave": {
       "button": "Sair do casal",
       "title": "Sair do casal?",
@@ -120,6 +121,7 @@
       "invalidCode": "O código tem 8 letras e números.",
       "invalidEmail": "Digite um e-mail válido.",
       "invalidInvite": "Este convite não pode ser usado. Ele pode ter expirado, sido cancelado ou substituído, ou já ter sido usado. Peça um novo ao seu par.",
+      "inviteReserved": "Este convite é para o par que saiu deste espaço. Peça um convite próprio ou crie o seu espaço.",
       "alreadyInCouple": "Você já está em um casal. Saia dele em Configurações antes de entrar em outro.",
       "notMember": "Você não é membro deste casal.",
       "partnerAlready": "Este espaço já tem um par, então não é possível criar novos convites.",
@@ -132,6 +134,7 @@
   "invite": {
     "title": "Convide seu par",
     "subtitle": "Crie um convite e envie o código ao seu par. Ele funciona uma vez e por 7 dias.",
+    "reservedNote": "Este convite só funciona para o par que saiu.",
     "create": "Criar convite",
     "createNew": "Criar um novo convite",
     "replaceNote": "Criar um novo convite cancela o atual.",
@@ -228,5 +231,13 @@
       "kindTaken": "Vocês já têm este marco.",
       "generic": "Algo deu errado. Tente novamente."
     }
+  },
+  "appearance": {
+    "title": "Aparência",
+    "hint": "Seu gênero define as cores do app que você vê. Toque de novo para limpar.",
+    "optionalLabel": "Gênero (opcional, define as cores do app)",
+    "male": "Masculino",
+    "female": "Feminino",
+    "other": "Outro"
   }
 }

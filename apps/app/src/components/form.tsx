@@ -7,15 +7,7 @@ import {
   View,
   type TextInputProps,
 } from 'react-native';
-
-export const colors = {
-  primary: '#1a5fb4',
-  text: '#1d1d1f',
-  muted: '#555',
-  border: '#c7c7cc',
-  error: '#b42318',
-  white: '#fff',
-};
+import { type Palette, useTheme, useThemedStyles } from '@/theme';
 
 interface FieldProps extends TextInputProps {
   label: string;
@@ -24,6 +16,8 @@ interface FieldProps extends TextInputProps {
 
 /** A labelled text input with an optional error line below it. */
 export function Field({ label, error, style, ...inputProps }: FieldProps) {
+  const styles = useThemedStyles(makeStyles);
+  const colors = useTheme();
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
@@ -59,6 +53,8 @@ export function Button({
   loading = false,
   testID,
 }: ButtonProps) {
+  const styles = useThemedStyles(makeStyles);
+  const colors = useTheme();
   const inactive = disabled || loading;
   return (
     <Pressable
@@ -92,6 +88,7 @@ export function Button({
 }
 
 export function ErrorText({ children }: { children: string | null | undefined }) {
+  const styles = useThemedStyles(makeStyles);
   if (!children) return null;
   return (
     <Text role="alert" style={styles.error}>
@@ -100,33 +97,34 @@ export function ErrorText({ children }: { children: string | null | undefined })
   );
 }
 
-const styles = StyleSheet.create({
-  field: { gap: 6, alignSelf: 'stretch' },
-  label: { fontSize: 14, fontWeight: '600', color: colors.text },
-  input: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 16,
-    color: colors.text,
-  },
-  inputError: { borderColor: colors.error },
-  error: { color: colors.error, fontSize: 14 },
-  button: {
-    alignSelf: 'stretch',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 8,
-    minHeight: 46,
-    paddingHorizontal: 16,
-  },
-  primary: { backgroundColor: colors.primary },
-  secondary: { borderWidth: 1, borderColor: colors.primary },
-  linkButton: { minHeight: 36 },
-  dimmed: { opacity: 0.6 },
-  buttonText: { fontSize: 16, fontWeight: '600' },
-  primaryText: { color: colors.white },
-  secondaryText: { color: colors.primary },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    field: { gap: 6, alignSelf: 'stretch' },
+    label: { fontSize: 14, fontWeight: '600', color: colors.text },
+    input: {
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 8,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+      fontSize: 16,
+      color: colors.text,
+    },
+    inputError: { borderColor: colors.error },
+    error: { color: colors.error, fontSize: 14 },
+    button: {
+      alignSelf: 'stretch',
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: 8,
+      minHeight: 46,
+      paddingHorizontal: 16,
+    },
+    primary: { backgroundColor: colors.primary },
+    secondary: { borderWidth: 1, borderColor: colors.primary },
+    linkButton: { minHeight: 36 },
+    dimmed: { opacity: 0.6 },
+    buttonText: { fontSize: 16, fontWeight: '600' },
+    primaryText: { color: colors.white },
+    secondaryText: { color: colors.primary },
+  });

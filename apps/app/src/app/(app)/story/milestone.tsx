@@ -17,7 +17,7 @@ import {
 import { useAuth } from '@/auth';
 import { CenteredScreen } from '@/components/CenteredScreen';
 import { DateField } from '@/components/DateField';
-import { Button, colors, ErrorText, Field } from '@/components/form';
+import { Button, ErrorText, Field } from '@/components/form';
 import {
   backToStory,
   deleteMilestone,
@@ -27,8 +27,10 @@ import {
   useStory,
   type Milestone,
 } from '@/story';
+import { useTheme } from '@/theme';
 
 export default function MilestoneScreen() {
+  const colors = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();

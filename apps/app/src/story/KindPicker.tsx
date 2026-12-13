@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors } from '@/components/form';
+import {} from '@/components/form';
+import { type Palette, useThemedStyles } from '@/theme';
 
 interface Props<K extends string> {
   label: string;
@@ -20,6 +21,7 @@ export function KindPicker<K extends string>({
   nameOf,
   testID,
 }: Props<K>) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
@@ -46,18 +48,19 @@ export function KindPicker<K extends string>({
   );
 }
 
-const styles = StyleSheet.create({
-  field: { gap: 6, alignSelf: 'stretch' },
-  label: { fontSize: 14, fontWeight: '600', color: colors.text },
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 16,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipText: { fontSize: 15, color: colors.text },
-  chipTextSelected: { color: colors.white },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    field: { gap: 6, alignSelf: 'stretch' },
+    label: { fontSize: 14, fontWeight: '600', color: colors.text },
+    row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+    chip: {
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 16,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+    },
+    chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+    chipText: { fontSize: 15, color: colors.text },
+    chipTextSelected: { color: colors.white },
+  });

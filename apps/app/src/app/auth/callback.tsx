@@ -7,6 +7,7 @@ import { authErrorKey, type AuthErrorKey } from 'shared';
 
 import { useAuth } from '@/auth';
 import { supabase } from '@/lib/supabase';
+import { type Palette, useThemedStyles } from '@/theme';
 
 const SIGN_IN = '/sign-in';
 
@@ -17,6 +18,7 @@ function fragmentParams(url: string | null): URLSearchParams {
 }
 
 export default function AuthCallbackScreen() {
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const router = useRouter();
   const { session } = useAuth();
@@ -84,15 +86,16 @@ export default function AuthCallbackScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 },
-  title: { fontSize: 24, fontWeight: '600', textAlign: 'center' },
-  body: { fontSize: 16, textAlign: 'center', maxWidth: 420 },
-  button: {
-    backgroundColor: '#1a5fb4',
-    borderRadius: 8,
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-  },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 },
+    title: { fontSize: 24, fontWeight: '600', textAlign: 'center' },
+    body: { fontSize: 16, textAlign: 'center', maxWidth: 420 },
+    button: {
+      backgroundColor: colors.primary,
+      borderRadius: 8,
+      paddingHorizontal: 20,
+      paddingVertical: 12,
+    },
+    buttonText: { color: colors.white, fontSize: 16, fontWeight: '600' },
+  });

@@ -5,11 +5,13 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { formatDate, localToday } from 'shared';
 
 import { dateFromIso, type DateFieldProps } from '@/components/dates';
-import { colors } from '@/components/form';
+import {} from '@/components/form';
 import { useLocale } from '@/i18n';
+import { type Palette, useThemedStyles } from '@/theme';
 
 /** A labelled date picker (iOS and Android); future dates cannot be chosen. */
 export function DateField({ label, value, onChange, error, testID }: DateFieldProps) {
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const { formattingLocale } = useLocale();
   const [open, setOpen] = useState(false);
@@ -57,18 +59,19 @@ export function DateField({ label, value, onChange, error, testID }: DateFieldPr
   );
 }
 
-const styles = StyleSheet.create({
-  field: { gap: 6, alignSelf: 'stretch' },
-  label: { fontSize: 14, fontWeight: '600', color: colors.text },
-  input: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-  },
-  inputError: { borderColor: colors.error },
-  value: { fontSize: 16, color: colors.text },
-  placeholder: { fontSize: 16, color: colors.muted },
-  error: { color: colors.error, fontSize: 14 },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    field: { gap: 6, alignSelf: 'stretch' },
+    label: { fontSize: 14, fontWeight: '600', color: colors.text },
+    input: {
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 8,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+    },
+    inputError: { borderColor: colors.error },
+    value: { fontSize: 16, color: colors.text },
+    placeholder: { fontSize: 16, color: colors.muted },
+    error: { color: colors.error, fontSize: 14 },
+  });

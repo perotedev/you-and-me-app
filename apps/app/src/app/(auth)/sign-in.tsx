@@ -13,9 +13,10 @@ import {
 } from 'shared';
 
 import { signInWithGoogle } from '@/auth';
-import { Button, colors, ErrorText, Field } from '@/components/form';
+import { Button, ErrorText, Field } from '@/components/form';
 import { useLocale } from '@/i18n';
 import { supabase } from '@/lib/supabase';
+import { type Palette, useThemedStyles } from '@/theme';
 
 /** Matches the server's minimum interval between e-mails (`max_frequency`). */
 const RESEND_SECONDS = 60;
@@ -24,6 +25,7 @@ const CALLBACK_PATH = 'auth/callback';
 type ErrorKey = AuthErrorKey | FormErrorKey;
 
 export default function SignInScreen() {
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const { locale } = useLocale();
   const [step, setStep] = useState<'email' | 'code'>('email');
@@ -212,13 +214,14 @@ export default function SignInScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  container: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  card: { width: '100%', maxWidth: 420, gap: 16, alignItems: 'center' },
-  title: { fontSize: 28, fontWeight: '600', color: colors.text, textAlign: 'center' },
-  body: { fontSize: 16, color: colors.muted, textAlign: 'center' },
-  or: { fontSize: 14, color: colors.muted },
-  code: { fontSize: 24, letterSpacing: 8, textAlign: 'center' },
-  link: { color: colors.primary, fontSize: 16, padding: 8 },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    container: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
+    card: { width: '100%', maxWidth: 420, gap: 16, alignItems: 'center' },
+    title: { fontSize: 28, fontWeight: '600', color: colors.text, textAlign: 'center' },
+    body: { fontSize: 16, color: colors.muted, textAlign: 'center' },
+    or: { fontSize: 14, color: colors.muted },
+    code: { fontSize: 24, letterSpacing: 8, textAlign: 'center' },
+    link: { color: colors.primary, fontSize: 16, padding: 8 },
+  });

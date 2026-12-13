@@ -16,8 +16,10 @@ export interface Couple {
   name: string;
   /** `YYYY-MM-DD`, no time zone. */
   startedOn: string;
-  /** Set once a partner has joined; stays set after they leave. */
+  /** Set while a partner is in the space; cleared when they leave (see `reinvite-partner`). */
   partnerJoinedAt: string | null;
+  /** True when a partner left and only they can be invited back. */
+  hasFormerPartner: boolean;
   members: Profile[];
   pendingInvite: PendingInvite | null;
 }
@@ -41,7 +43,7 @@ export async function fetchCouple(userId: string): Promise<Couple | null | undef
   const [couple, members, invite] = await Promise.all([
     supabase
       .from('couples')
-      .select('id, name, started_on, partner_joined_at')
+      .select('id, name, started_on, partner_joined_at, former_partner_id')
       .eq('id', coupleId)
       .maybeSingle(),
     supabase.from('couple_members').select('user_id').eq('couple_id', coupleId),
@@ -69,6 +71,8 @@ export async function fetchCouple(userId: string): Promise<Couple | null | undef
     name: couple.data.name,
     startedOn: couple.data.started_on,
     partnerJoinedAt: couple.data.partner_joined_at,
+    // Only whether it is set; the id itself is never shown.
+    hasFormerPartner: couple.data.former_partner_id !== null,
     members: profiles.data,
     pendingInvite: invite.data
       ? { id: invite.data.id, email: invite.data.email, expiresAt: invite.data.expires_at }
@@ -81,7 +85,10 @@ export function partnerOf(couple: Couple, userId: string | undefined): Profile |
   return couple.members.find((member) => member.id !== userId) ?? null;
 }
 
-/** Only a space that never had a partner accepts one (see `couple-space` spec). */
+/**
+ * A space with one member can invite while it has no partner: one that never had a partner,
+ * or one whose partner left (then only that person can accept; see `couple-invite` spec).
+ */
 export function canInvite(couple: Couple): boolean {
   return couple.partnerJoinedAt === null && couple.members.length < 2;
 }

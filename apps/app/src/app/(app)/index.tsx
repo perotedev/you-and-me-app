@@ -5,13 +5,15 @@ import { daysTogether, formatDate } from 'shared';
 
 import { useAuth } from '@/auth';
 import { dateFromIso } from '@/components/dates';
-import { colors } from '@/components/form';
+import {} from '@/components/form';
 import { canInvite, InvitePanel, partnerOf } from '@/couple';
 import { useLocale } from '@/i18n';
 import { envResult } from '@/lib/env';
 import { chapterName, STORY, useStory } from '@/story';
+import { type Palette, useThemedStyles } from '@/theme';
 
 export default function HomeScreen() {
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const { couple, user } = useAuth();
   const { formattingLocale } = useLocale();
@@ -67,7 +69,11 @@ export default function HomeScreen() {
         </View>
       ) : canInvite(couple) ? (
         <>
-          <Text style={styles.waiting}>{t('home.waitingForPartner')}</Text>
+          <Text style={styles.waiting}>
+            {couple.hasFormerPartner
+              ? t('couple.partnerLeftReinvite')
+              : t('home.waitingForPartner')}
+          </Text>
           <InvitePanel couple={couple} />
         </>
       ) : (
@@ -87,26 +93,27 @@ export default function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flexGrow: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 16,
-    padding: 24,
-    maxWidth: 480,
-    width: '100%',
-    alignSelf: 'center',
-  },
-  title: { fontSize: 32, fontWeight: '600', color: colors.text, textAlign: 'center' },
-  days: { fontSize: 20, color: colors.primary },
-  chapter: { fontSize: 16, color: colors.text, textAlign: 'center' },
-  partner: { alignItems: 'center', gap: 8 },
-  avatar: { width: 72, height: 72, borderRadius: 36 },
-  avatarEmpty: { backgroundColor: '#e8eef7', alignItems: 'center', justifyContent: 'center' },
-  initial: { fontSize: 28, fontWeight: '600', color: colors.primary },
-  partnerName: { fontSize: 16, color: colors.text },
-  waiting: { fontSize: 16, color: colors.muted, textAlign: 'center' },
-  link: { color: colors.primary, fontSize: 16, padding: 8 },
-  warning: { color: colors.error, textAlign: 'center' },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    container: {
+      flexGrow: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 16,
+      padding: 24,
+      maxWidth: 480,
+      width: '100%',
+      alignSelf: 'center',
+    },
+    title: { fontSize: 32, fontWeight: '600', color: colors.text, textAlign: 'center' },
+    days: { fontSize: 20, color: colors.primary },
+    chapter: { fontSize: 16, color: colors.text, textAlign: 'center' },
+    partner: { alignItems: 'center', gap: 8 },
+    avatar: { width: 72, height: 72, borderRadius: 36 },
+    avatarEmpty: { backgroundColor: colors.tint, alignItems: 'center', justifyContent: 'center' },
+    initial: { fontSize: 28, fontWeight: '600', color: colors.primary },
+    partnerName: { fontSize: 16, color: colors.text },
+    waiting: { fontSize: 16, color: colors.muted, textAlign: 'center' },
+    link: { color: colors.primary, fontSize: 16, padding: 8 },
+    warning: { color: colors.error, textAlign: 'center' },
+  });

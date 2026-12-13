@@ -5,20 +5,25 @@ import {
   DISPLAY_NAME_MAX_LENGTH,
   displayNameSchema,
   formErrorKey,
+  type ProfileGender,
   type AuthErrorKey,
   type FormErrorKey,
 } from 'shared';
 
 import { useAuth } from '@/auth';
-import { Button, colors, Field } from '@/components/form';
+import { Button, Field } from '@/components/form';
 import { supabase } from '@/lib/supabase';
+import { GenderPicker } from '@/profile';
+import { type Palette, useThemedStyles } from '@/theme';
 
 export default function CompleteProfileScreen() {
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const { user, refreshProfile } = useAuth();
   const [name, setName] = useState('');
   const [error, setError] = useState<FormErrorKey | AuthErrorKey | null>(null);
   const [busy, setBusy] = useState(false);
+  const [gender, setGender] = useState<ProfileGender>(null);
 
   async function onSave() {
     const parsed = displayNameSchema.safeParse({ displayName: name });
@@ -31,7 +36,7 @@ export default function CompleteProfileScreen() {
     setError(null);
     const { error: updateError } = await supabase
       .from('profiles')
-      .update({ display_name: parsed.data.displayName })
+      .update({ display_name: parsed.data.displayName, gender })
       .eq('id', user.id);
     if (updateError) {
       setBusy(false);
@@ -67,6 +72,14 @@ export default function CompleteProfileScreen() {
             returnKeyType="done"
             testID="name-input"
           />
+          <Text style={styles.genderLabel}>{t('appearance.optionalLabel')}</Text>
+          <GenderPicker
+            value={gender}
+            onChange={setGender}
+            label={t('appearance.optionalLabel')}
+            disabled={busy}
+            testID="name-gender"
+          />
           <Button
             title={t('auth.completeProfile.save')}
             onPress={() => void onSave()}
@@ -79,10 +92,12 @@ export default function CompleteProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  container: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  card: { width: '100%', maxWidth: 420, gap: 16, alignItems: 'center' },
-  title: { fontSize: 28, fontWeight: '600', color: colors.text, textAlign: 'center' },
-  body: { fontSize: 16, color: colors.muted, textAlign: 'center' },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    genderLabel: { alignSelf: 'stretch', fontSize: 14, fontWeight: '600', color: colors.text },
+    container: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
+    card: { width: '100%', maxWidth: 420, gap: 16, alignItems: 'center' },
+    title: { fontSize: 28, fontWeight: '600', color: colors.text, textAlign: 'center' },
+    body: { fontSize: 16, color: colors.muted, textAlign: 'center' },
+  });

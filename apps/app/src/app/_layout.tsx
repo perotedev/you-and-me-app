@@ -6,6 +6,7 @@ import { View } from 'react-native';
 
 import { AccountBar, AuthProvider, useAccountLocaleSync, useAuth } from '@/auth';
 import { LocaleProvider } from '@/i18n';
+import { ThemeProvider } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -18,8 +19,10 @@ export default function RootLayout() {
   return (
     <LocaleProvider>
       <AuthProvider>
-        <RootStack />
-        <StatusBar style="auto" />
+        <ThemeProvider>
+          <RootStack />
+          <StatusBar style="auto" />
+        </ThemeProvider>
       </AuthProvider>
     </LocaleProvider>
   );

@@ -7,17 +7,19 @@ import { formatDate, type CoupleErrorKey } from 'shared';
 import { useAuth } from '@/auth';
 import { dateFromIso } from '@/components/dates';
 import { Dialog } from '@/components/Dialog';
-import { Button, colors, ErrorText } from '@/components/form';
+import { Button, ErrorText } from '@/components/form';
 import { useLocale } from '@/i18n';
 
 import { leaveCouple, updateCouple } from './actions';
 import { CoupleDetailsForm } from './CoupleDetailsForm';
 import { canInvite, partnerOf, type Couple } from './fetchCouple';
+import { type Palette, useThemedStyles } from '@/theme';
 
 const HOME = '/';
 
 /** Settings › Couple: details with edit, the partner, inviting and leaving. */
 export function CoupleSettings({ couple }: { couple: Couple }) {
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const { formattingLocale } = useLocale();
   const { user, refreshCouple } = useAuth();
@@ -84,9 +86,11 @@ export function CoupleSettings({ couple }: { couple: Couple }) {
         <Text style={styles.text} testID="settings-partner">
           {partner
             ? partner.display_name
-            : canInvite(couple)
-              ? t('couple.noPartner')
-              : t('couple.partnerLeft')}
+            : couple.hasFormerPartner
+              ? t('couple.partnerLeftReinvite')
+              : canInvite(couple)
+                ? t('couple.noPartner')
+                : t('couple.partnerLeft')}
         </Text>
         <Button
           title={t('couple.edit')}
@@ -133,24 +137,25 @@ export function CoupleSettings({ couple }: { couple: Couple }) {
   );
 }
 
-const styles = StyleSheet.create({
-  section: { gap: 12, marginTop: 16 },
-  sectionTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    textTransform: 'uppercase',
-    color: colors.muted,
-  },
-  details: { gap: 8 },
-  name: { fontSize: 20, fontWeight: '600', color: colors.text },
-  text: { fontSize: 16, color: colors.text },
-  label: { fontSize: 14, fontWeight: '600', color: colors.muted, marginTop: 4 },
-  confirm: {
-    gap: 12,
-    padding: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.error,
-  },
-  confirmTitle: { fontSize: 18, fontWeight: '600', color: colors.text },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    section: { gap: 12, marginTop: 16 },
+    sectionTitle: {
+      fontSize: 14,
+      fontWeight: '600',
+      textTransform: 'uppercase',
+      color: colors.muted,
+    },
+    details: { gap: 8 },
+    name: { fontSize: 20, fontWeight: '600', color: colors.text },
+    text: { fontSize: 16, color: colors.text },
+    label: { fontSize: 14, fontWeight: '600', color: colors.muted, marginTop: 4 },
+    confirm: {
+      gap: 12,
+      padding: 16,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.error,
+    },
+    confirmTitle: { fontSize: 18, fontWeight: '600', color: colors.text },
+  });

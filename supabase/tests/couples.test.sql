@@ -1,5 +1,6 @@
 -- couples and couple_members: creation, one couple per person, member-only access,
--- editing, and leaving (partner leaves, last member leaves).
+-- editing, and leaving (partner leaves, last member leaves). Rejoining after leaving is
+-- covered by reinvite_partner.test.sql.
 begin;
 create extension if not exists pgtap with schema extensions;
 
@@ -177,9 +178,9 @@ select results_eq(
   $$ values ('a0000000-0000-0000-0000-00000000000a'::uuid) $$,
   'the remaining member keeps the space'
 );
-select throws_ok(
+select lives_ok(
   $$ select public.create_invite(pg_temp.val('couple')::uuid) $$,
-  'P0001', 'partner_already', 'a space whose partner left cannot invite anyone new'
+  'a space whose partner left can invite again (only that partner can accept)'
 );
 
 -- The last member leaves: the space is deleted.

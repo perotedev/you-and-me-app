@@ -4,9 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Dialog } from '@/components/Dialog';
-import { Button, colors } from '@/components/form';
+import { Button } from '@/components/form';
 
 import { signOut } from './signOut';
+import { type Palette, useThemedStyles } from '@/theme';
 
 interface Props {
   /** `bar`: a compact link for the account bar; `section`: a full-width button. */
@@ -16,6 +17,7 @@ interface Props {
 
 /** "Sign out" that asks once, in a dialog, and warns that unsaved changes are lost. */
 export function SignOutControl({ variant, testID }: Props) {
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
@@ -61,7 +63,8 @@ export function SignOutControl({ variant, testID }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  barLink: { alignSelf: 'flex-end' },
-  body: { fontSize: 16, color: colors.text },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    barLink: { alignSelf: 'flex-end' },
+    body: { fontSize: 16, color: colors.text },
+  });

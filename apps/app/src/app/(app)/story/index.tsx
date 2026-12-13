@@ -4,7 +4,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { formatDate } from 'shared';
 
 import { dateFromIso } from '@/components/dates';
-import { Button, colors, ErrorText } from '@/components/form';
+import { Button, ErrorText } from '@/components/form';
 import { useLocale } from '@/i18n';
 import {
   CHAPTER_FORM,
@@ -14,8 +14,11 @@ import {
   useStory,
   type Milestone,
 } from '@/story';
+import { type Palette, useTheme, useThemedStyles } from '@/theme';
 
 export default function StoryScreen() {
+  const styles = useThemedStyles(makeStyles);
+  const colors = useTheme();
   const { t } = useTranslation();
   const { formattingLocale } = useLocale();
   const router = useRouter();
@@ -116,48 +119,49 @@ export default function StoryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    gap: 16,
-    padding: 24,
-    maxWidth: 560,
-    width: '100%',
-    alignSelf: 'center',
-  },
-  link: { color: colors.primary, fontSize: 16, paddingVertical: 8 },
-  title: { fontSize: 28, fontWeight: '600', color: colors.text },
-  actions: { flexDirection: 'row', gap: 12 },
-  empty: { fontSize: 16, color: colors.muted },
-  group: {
-    gap: 8,
-    padding: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  current: { borderColor: colors.primary, borderWidth: 2 },
-  groupTitle: { fontSize: 14, fontWeight: '600', color: colors.muted },
-  chapterHeader: { gap: 2 },
-  chapterTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  chapterName: { fontSize: 20, fontWeight: '600', color: colors.text },
-  badge: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.white,
-    backgroundColor: colors.primary,
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    overflow: 'hidden',
-  },
-  muted: { fontSize: 14, color: colors.muted },
-  milestone: {
-    gap: 2,
-    paddingVertical: 8,
-    paddingLeft: 12,
-    borderLeftWidth: 3,
-    borderLeftColor: colors.border,
-  },
-  milestoneName: { fontSize: 16, fontWeight: '600', color: colors.text },
-  note: { fontSize: 15, color: colors.text },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    container: {
+      gap: 16,
+      padding: 24,
+      maxWidth: 560,
+      width: '100%',
+      alignSelf: 'center',
+    },
+    link: { color: colors.primary, fontSize: 16, paddingVertical: 8 },
+    title: { fontSize: 28, fontWeight: '600', color: colors.text },
+    actions: { flexDirection: 'row', gap: 12 },
+    empty: { fontSize: 16, color: colors.muted },
+    group: {
+      gap: 8,
+      padding: 16,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    current: { borderColor: colors.primary, borderWidth: 2 },
+    groupTitle: { fontSize: 14, fontWeight: '600', color: colors.muted },
+    chapterHeader: { gap: 2 },
+    chapterTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    chapterName: { fontSize: 20, fontWeight: '600', color: colors.text },
+    badge: {
+      fontSize: 12,
+      fontWeight: '600',
+      color: colors.white,
+      backgroundColor: colors.primary,
+      borderRadius: 8,
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      overflow: 'hidden',
+    },
+    muted: { fontSize: 14, color: colors.muted },
+    milestone: {
+      gap: 2,
+      paddingVertical: 8,
+      paddingLeft: 12,
+      borderLeftWidth: 3,
+      borderLeftColor: colors.border,
+    },
+    milestoneName: { fontSize: 16, fontWeight: '600', color: colors.text },
+    note: { fontSize: 15, color: colors.text },
+  });

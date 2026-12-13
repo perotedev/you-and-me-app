@@ -8,6 +8,7 @@ describe('coupleErrorKey', () => {
     ['invalid_name', 'couple.errors.nameRequired'],
     ['future_date', 'couple.errors.futureDate'],
     ['invalid_invite', 'couple.errors.invalidInvite'],
+    ['invite_reserved', 'couple.errors.inviteReserved'],
     ['already_in_couple', 'couple.errors.alreadyInCouple'],
     ['not_member', 'couple.errors.notMember'],
     ['partner_already', 'couple.errors.partnerAlready'],

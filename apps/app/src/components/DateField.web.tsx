@@ -2,10 +2,13 @@ import { StyleSheet, Text, View } from 'react-native';
 import { localToday } from 'shared';
 
 import type { DateFieldProps } from '@/components/dates';
-import { colors } from '@/components/form';
+import {} from '@/components/form';
+import { type Palette, useTheme, useThemedStyles } from '@/theme';
 
 /** Web: the browser's own date input, which also blocks dates after today. */
 export function DateField({ label, value, onChange, error, testID }: DateFieldProps) {
+  const styles = useThemedStyles(makeStyles);
+  const colors = useTheme();
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
@@ -35,8 +38,9 @@ export function DateField({ label, value, onChange, error, testID }: DateFieldPr
   );
 }
 
-const styles = StyleSheet.create({
-  field: { gap: 6, alignSelf: 'stretch' },
-  label: { fontSize: 14, fontWeight: '600', color: colors.text },
-  error: { color: colors.error, fontSize: 14 },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    field: { gap: 6, alignSelf: 'stretch' },
+    label: { fontSize: 14, fontWeight: '600', color: colors.text },
+    error: { color: colors.error, fontSize: 14 },
+  });

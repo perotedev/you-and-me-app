@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 import type { StoryErrorKey } from 'shared';
 
-import { Button, colors, ErrorText } from '@/components/form';
+import { Button, ErrorText } from '@/components/form';
+import { type Palette, useThemedStyles } from '@/theme';
 
 interface Props {
   buttonTitle: string;
@@ -16,6 +17,7 @@ interface Props {
 
 /** A delete button that asks for confirmation inline before deleting. */
 export function DeleteConfirm({ buttonTitle, title, body, onConfirm, testID }: Props) {
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -64,14 +66,15 @@ export function DeleteConfirm({ buttonTitle, title, body, onConfirm, testID }: P
   );
 }
 
-const styles = StyleSheet.create({
-  confirm: {
-    gap: 12,
-    padding: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.error,
-  },
-  title: { fontSize: 18, fontWeight: '600', color: colors.text },
-  body: { fontSize: 16, color: colors.text },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    confirm: {
+      gap: 12,
+      padding: 16,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.error,
+    },
+    title: { fontSize: 18, fontWeight: '600', color: colors.text },
+    body: { fontSize: 16, color: colors.text },
+  });

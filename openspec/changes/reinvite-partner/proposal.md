@@ -53,3 +53,11 @@ transferring the space, merging two spaces.
 - **RLS:** unchanged; the new column is not readable by other couples (same table grants
   as the other couple columns).
 - **Cost:** none. **Privacy:** unchanged; only the same person can see the history again.
+
+## Follow-up
+
+- Found while testing on 2026-12-13: when loading the couple fails at sign-in (for example
+  the app expects a column the cloud database does not have yet, or the network fails), the
+  couple is treated as "none" and the person is sent to onboarding, where creating a space
+  fails with "already in a couple". The app should show a retry state instead of onboarding
+  when the couple could not be loaded. Out of scope here; to be planned as its own change.

@@ -6,8 +6,9 @@ import { inviteCodeSchema } from 'shared';
 
 import { useAuth } from '@/auth';
 import { CenteredScreen } from '@/components/CenteredScreen';
-import { Button, colors, ErrorText } from '@/components/form';
+import { Button, ErrorText } from '@/components/form';
 import { savePendingCode } from '@/couple';
+import { useTheme } from '@/theme';
 
 const HOME = '/';
 
@@ -16,6 +17,7 @@ const HOME = '/';
  * which lead through sign-in and the name step to the pre-filled join screen.
  */
 export default function InviteLinkScreen() {
+  const colors = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
   const { code } = useLocalSearchParams<{ code?: string }>();

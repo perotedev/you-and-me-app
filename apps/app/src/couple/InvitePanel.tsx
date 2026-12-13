@@ -4,7 +4,7 @@ import { Platform, Share, StyleSheet, Text, View } from 'react-native';
 import { formatDate, formatInviteCode, inviteEmailSchema, type CoupleErrorKey } from 'shared';
 
 import { useAuth } from '@/auth';
-import { Button, colors, ErrorText, Field } from '@/components/form';
+import { Button, ErrorText, Field } from '@/components/form';
 import { useLocale } from '@/i18n';
 
 import {
@@ -15,6 +15,7 @@ import {
   type CreatedInvite,
 } from './actions';
 import type { Couple } from './fetchCouple';
+import { type Palette, useThemedStyles } from '@/theme';
 
 type Busy = 'create' | 'email' | 'cancel' | 'share' | null;
 
@@ -27,6 +28,7 @@ const canShare =
  * only here, right after it is created; later only the pending status is visible.
  */
 export function InvitePanel({ couple }: { couple: Couple }) {
+  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const { locale, formattingLocale } = useLocale();
   const { refreshCouple } = useAuth();
@@ -105,6 +107,11 @@ export function InvitePanel({ couple }: { couple: Couple }) {
       <Text style={styles.title} accessibilityRole="header">
         {t('invite.title')}
       </Text>
+      {couple.hasFormerPartner ? (
+        <Text style={styles.body} testID="invite-reserved-note">
+          {t('invite.reservedNote')}
+        </Text>
+      ) : null}
 
       {created ? (
         <View style={styles.codeBox}>
@@ -187,19 +194,20 @@ export function InvitePanel({ couple }: { couple: Couple }) {
   );
 }
 
-const styles = StyleSheet.create({
-  panel: { gap: 12, alignSelf: 'stretch' },
-  title: { fontSize: 18, fontWeight: '600', color: colors.text },
-  body: { fontSize: 16, color: colors.text },
-  note: { fontSize: 14, color: colors.muted },
-  label: { fontSize: 14, fontWeight: '600', color: colors.muted },
-  codeBox: {
-    gap: 6,
-    padding: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  code: { fontSize: 28, fontWeight: '700', letterSpacing: 4, color: colors.text },
-  link: { fontSize: 14, color: colors.primary },
-});
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    panel: { gap: 12, alignSelf: 'stretch' },
+    title: { fontSize: 18, fontWeight: '600', color: colors.text },
+    body: { fontSize: 16, color: colors.text },
+    note: { fontSize: 14, color: colors.muted },
+    label: { fontSize: 14, fontWeight: '600', color: colors.muted },
+    codeBox: {
+      gap: 6,
+      padding: 16,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    code: { fontSize: 28, fontWeight: '700', letterSpacing: 4, color: colors.text },
+    link: { fontSize: 14, color: colors.primary },
+  });
