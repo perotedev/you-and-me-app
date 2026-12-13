@@ -1,0 +1,81 @@
+schema: spec-driven
+
+context: |
+  Product: "You & Me" (slug you-and-me, bundle id com.rodrigo.youandme), a smart drive where
+  a couple keeps the moments of their dating, engagement, wedding and life together.
+  Pilot users: the project owner and their girlfriend. No monetization focus for now.
+
+  Documentation language: everything written for development is in English: OpenSpec
+  artifacts (proposal, specs, design, tasks), commit messages, README, CLAUDE.md and code
+  comments. Code identifiers (variables, tables, functions) are in English too.
+
+  Product languages: the app is multilingual in English (en), Brazilian Portuguese (pt-BR)
+  and Spanish (es); the fallback is English. No user-visible text is hardcoded: everything
+  goes through the translation catalogs (change app-localization). The user's language also
+  applies to: dates and numbers, e-mails (Auth and app), AI-generated content (titles, tags,
+  captions, chat, Wrapped) and general celebration dates, which vary by country.
+
+  Stack:
+  - Universal Expo app (React Native + Expo Router + TypeScript) for iOS, Android and web.
+  - Supabase: Postgres, Auth, Storage, Edge Functions (Deno), pgvector, pg_cron, pgmq.
+  - pnpm + Turborepo monorepo: apps/app, packages/shared (types, Zod schemas,
+    Supabase client), supabase/ (migrations, functions, seed).
+  - E-mail: Resend as the custom SMTP for Supabase Auth and for app e-mails.
+
+  Domain concepts:
+  - couple: the couple's shared space. Everything belongs to a couple_id.
+  - chapter/milestone: phases (dating, engagement, marriage...) and milestones (first date...).
+  - moment: an event with title, date or period, place, description, tags, people, mood.
+  - media: a photo or video of a moment; storage_provider = supabase | gdrive.
+  - ai_analysis: raw AI output, with model and prompt version.
+  - celebration: a commemorative date (personal, general or numeric milestone).
+
+  Architecture decisions (do not change without an explicit proposal):
+  - Security: RLS on every table, filtering by members of the couple.
+  - Storage behind a StorageProvider interface with two implementations:
+    Supabase Storage (small per-couple quota, images compressed on the device) and
+    Google Drive (the app's own folder).
+  - Google Drive: only the drive.file scope, requested through incremental authorization
+    when the user taps "Connect Drive". Refresh token encrypted in Supabase Vault.
+  - Shared couple storage: each partner has their own account (never a shared login);
+    both members of a couple can upload, view and organize all of the couple's media.
+    Storage is a property of the couple, not of the uploader: a couple has one storage
+    destination (Supabase Storage or one connected Google Drive). In Drive mode, one
+    partner connects their Drive and it becomes the couple's storage; when either partner
+    uploads, an Edge Function uses the connected partner's token to open a Drive resumable
+    upload session in the app folder and the device sends the bytes straight to Google.
+    The StorageProvider interface is couple-level and upload-session based (Supabase:
+    signed upload URL; Drive: resumable session URL), so file bytes never pass through
+    Edge Functions and no Google token ever reaches a device. media records who uploaded
+    it (uploaded_by) separately from where it is stored.
+  - Sign-in: Google (profile and e-mail only) or e-mail and password with confirmation.
+  - AI: asynchronous processing through a queue. The AI receives only thumbnails or frames,
+    never the original. EXIF, thumbnails and video frames are generated on the device.
+  - AI-suggested fields store source = ai | user. What the user edited is never
+    overwritten by reprocessing.
+  - Hybrid search: SQL filters + full-text + pg_trgm (for typos) + multilingual
+    embeddings in pgvector, combined with RRF. Full-text uses each moment's language:
+    moments store a `language` (en | pt-BR | es, defaulting to the author's app language
+    when the moment is created, editable by the user), mapped to the Postgres text search
+    config english | portuguese | spanish, always with unaccent. Queries parse the search
+    text with each row's config, so a couple writing in different languages still finds
+    everything. The moments-and-media-upload change creates the `language` column. The chat uses tool calling
+    over a search function that respects RLS; never text-to-SQL.
+  - Future (do not implement yet, but do not block): yearly Wrapped, opt-in global
+    retrospective, videos and slides built from a JSON "composition".
+
+  Supabase free-tier limits to respect: 500 MB database, 1 GB file storage,
+  5 GB bandwidth per month.
+
+rules:
+  proposal:
+    - State which roadmap phase the change belongs to and what is out of scope.
+    - List the impact on RLS, on cost (storage, bandwidth, AI calls) and on privacy.
+  specs:
+    - Write requirements with GIVEN/WHEN/THEN scenarios.
+    - Include access-denied scenarios for users who are not members of the couple.
+  design:
+    - Show the data model (tables, columns, indexes, RLS policies) whenever it changes.
+  tasks:
+    - Keep each task small and verifiable, with a test when it makes sense.
+    - Migrations, generated types and RLS tests are separate tasks.

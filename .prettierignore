@@ -1,0 +1,9 @@
+node_modules
+dist
+.expo
+.turbo
+coverage
+pnpm-lock.yaml
+packages/shared/src/database.types.ts
+supabase/.temp
+openspec

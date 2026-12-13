@@ -1,0 +1,24 @@
+{
+  "name": "you-and-me",
+  "private": true,
+  "packageManager": "pnpm@10.28.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:types": "supabase gen types typescript --local > packages/shared/src/database.types.ts",
+    "prepare": "git config core.hooksPath .githooks",
+    "check:secrets": "node scripts/check-secrets.mjs --all"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2",
+    "supabase": "^3.6.0",
+    "turbo": "^2.11.14"
+  }
+}
