@@ -22,6 +22,7 @@
 - Database types are generated with `supabase gen types`, never written by hand.
 - Every migration is idempotent and comes with an RLS test (pgTAP or integration test).
 - Edge Functions validate input with Zod and verify the user's JWT.
+- All visible text goes through t(); new keys are added to en, pt-BR and es.
 
 ## Security and privacy
 

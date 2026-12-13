@@ -30,7 +30,7 @@ pnpm dev                         # Expo dev server: press w for web, or scan the
 | Path              | What it is                                                    |
 | ----------------- | ------------------------------------------------------------- |
 | `apps/app`        | Expo app (Expo Router, routes in `src/app`)                   |
-| `packages/shared` | Zod schemas, generated database types, Supabase client        |
+| `packages/shared` | Zod schemas, generated database types, Supabase client, i18n  |
 | `supabase`        | Local Supabase project: migrations, functions, seed, DB tests |
 | `openspec`        | Specs and planned changes                                     |
 
@@ -51,6 +51,25 @@ pnpm dev                         # Expo dev server: press w for web, or scan the
 
 Database types are always generated, never edited by hand. Regenerate them after every
 migration; CI fails if the committed file is stale.
+
+## Translations
+
+The app ships in English (`en`), Brazilian Portuguese (`pt-BR`) and Spanish (`es`).
+English is the source language and the fallback.
+
+- Catalogs: `packages/shared/src/i18n/locales/{en,pt-BR,es}.json`, grouped by area
+  (`common`, `home`, `settings`, ...). Each new feature adds its own group.
+- Keys are typed from `en.json`: `t('home.tagline')` type-checks, a misspelled key does not.
+- Screens read text with `const { t } = useTranslation()`; dates and numbers go through
+  `formatDate` and `formatNumber` from `shared` with `useLocale().formattingLocale`.
+- Lint rejects literal text in JSX (`i18next/no-literal-string`).
+
+To add a string:
+
+1. Add the key to `en.json`.
+2. Add the same key, translated, to `pt-BR.json` and `es.json`.
+3. Use it with `t('group.key')`.
+4. Run `pnpm test`: the catalog test fails if a key is missing or empty in any language.
 
 ## Secrets
 

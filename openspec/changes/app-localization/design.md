@@ -80,6 +80,11 @@ storage, under the key `settings.locale` with value `en | pt-BR | es`. Without t
 - [Hermes may not implement `Intl.PluralRules`, which i18next uses for plurals] → task 3.1
   checks on Android and iOS. If missing, add the `@formatjs/intl-pluralrules` polyfill for the
   three languages only, flagged first since it is a new dependency.
+  **Outcome (task 3.1):** Hermes in Expo Go on Android had neither `Intl.PluralRules` nor
+  `Intl.Locale` (`Intl.getCanonicalLocales` was present). Approved and added
+  `@formatjs/intl-pluralrules` (with en, es and pt data only) and its prerequisite
+  `@formatjs/intl-locale`, loaded in `apps/app/src/i18n/polyfills.ts` before i18next
+  initializes. Both install themselves only when the feature is missing.
 - [`Intl` output differs slightly between Hermes and browsers (spaces, abbreviations)] →
   formatting tests run on Node (Vitest) and check the essential parts (day, month, year and
   separators) instead of comparing whole strings character by character.

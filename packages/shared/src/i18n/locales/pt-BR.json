@@ -1,0 +1,17 @@
+{
+  "common": {
+    "appName": "You & Me"
+  },
+  "home": {
+    "tagline": "Nossa história, guardada juntos.",
+    "today": "Hoje é {{date}}",
+    "openSettings": "Configurações"
+  },
+  "settings": {
+    "title": "Configurações",
+    "language": {
+      "title": "Idioma",
+      "useDevice": "Usar o idioma do aparelho"
+    }
+  }
+}
