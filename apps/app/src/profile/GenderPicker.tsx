@@ -12,15 +12,15 @@ const LABEL_KEYS = {
 
 interface GenderPickerProps {
   value: ProfileGender;
-  /** Called with the tapped gender, or null when the selected one is tapped again. */
-  onChange: (value: ProfileGender) => void;
+  /** Called with the tapped gender; tapping the selected one changes nothing. */
+  onChange: (value: Gender) => void;
   /** Accessible name of the group. */
   label: string;
   disabled?: boolean;
   testID: string;
 }
 
-/** Three chips: Male, Female, Other. Tapping the selected chip clears the choice. */
+/** Three chips: Male, Female, Other. Once chosen, a gender can be changed but not cleared. */
 export function GenderPicker({
   value,
   onChange,
@@ -45,7 +45,9 @@ export function GenderPicker({
             accessibilityRole="radio"
             accessibilityState={{ checked: selected, disabled }}
             disabled={disabled}
-            onPress={() => onChange(selected ? null : gender)}
+            onPress={() => {
+              if (!selected) onChange(gender);
+            }}
             style={({ pressed }) => [
               styles.chip,
               selected && styles.chipSelected,

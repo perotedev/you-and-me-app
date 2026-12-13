@@ -9,9 +9,13 @@ app reads as one product.
 
 ## What Changes
 
-- New optional profile field `gender` with the values `male`, `female` and `other` (unset is allowed).
+- New profile field `gender` with the values `male`, `female` and `other`, unset only until the
+  person chooses it.
+- The first-access step (today's name step) asks for the name and the gender, both required.
+  Google accounts see their name already filled in; existing accounts without a gender see the
+  step once.
 - A gender picker ("Male", "Female", "Other") in Settings, in a new "Appearance" section after the
-  language and before the account, and as an optional choice on the name step.
+  language and before the account, to change it later (it cannot be cleared).
 - A per-person color theme applied across the whole app:
   - male: blue accent and tints;
   - female: light-pink tints with a deeper rose accent (readable on white text);
@@ -30,7 +34,8 @@ app reads as one product.
 
 ### Modified Capabilities
 
-- `user-profile`: the profile gains an optional gender, editable only by its owner.
+- `user-profile`: the profile gains a gender, chosen at first access and editable only by its owner.
+- `user-auth`: the name step becomes the first-access step and also requires the gender.
 - `app-settings`: Settings gains the "Appearance" section between the language and the account.
 
 ## Impact
@@ -42,7 +47,7 @@ app reads as one product.
 - Database: one nullable column on `profiles` with a check constraint; clients get `update` on
   that column only. Existing RLS stays as it is and is covered by a new pgTAP test.
 - Cost: none (no storage, bandwidth or AI).
-- Privacy: gender is personal data. It is optional, used only to pick colors, never sent to any
+- Privacy: gender is personal data. It is required at first access (with "Other" as a choice), used only to pick colors, never sent to any
   third party, and follows the existing profile privacy: the owner and the partner while both are
   in the couple can read it (the partner never sees it in the UI). It is removed with the account.
 - No new dependency.

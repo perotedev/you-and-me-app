@@ -19,10 +19,15 @@
 
 - [x] 3.1 i18n keys `appearance.*` in en, pt-BR and es
 - [x] 3.2 Settings "Appearance" section after language and before account: three chips, save on tap, tap again to clear, refresh the profile
-- [x] 3.3 Optional gender chips on the name step, saved with the name
+- [x] 3.3 Gender chips on the name step, saved with the name
 
-## 4. Verification
+## 4. Gender at first access
 
-- [x] 4.1 Typecheck, lint, tests and `supabase test db` pass
-- [ ] 4.2 Web check: every screen in the blue, pink and neutral palettes; switching in Settings updates right away; two partners see their own palettes; signed-out screens are neutral
-- [ ] 4.3 User runs `pnpm supabase db push --remote`; device check on both phones
+- [x] 4.1 Spec update: gender required at first access, not clearable in Settings (user-auth, user-profile, app-theme, app-settings deltas)
+- [x] 4.2 Root guard sends a profile without a name or gender to the first-access step; name prefilled; gender required with an error message; Settings picker without clearing; i18n keys updated
+
+## 5. Verification
+
+- [x] 5.1 Typecheck, lint, tests and `supabase test db` pass
+- [x] 5.2 Web check: every screen in the blue, pink and neutral palettes; switching in Settings updates right away; two partners see their own palettes; signed-out screens are neutral
+- [ ] 5.3 User runs `pnpm supabase db push --remote`; device check on both phones

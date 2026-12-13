@@ -41,23 +41,30 @@ function RootStack() {
   if (isLoading) return null;
 
   const signedIn = session !== null;
-  const hasName = Boolean(profile?.display_name);
+  // The first-access step asks for both the name and the gender.
+  const profileComplete = Boolean(profile?.display_name) && Boolean(profile?.gender);
   const hasCouple = couple !== null;
 
   // Where each state belongs; a failed guard redirects there (route names of this Stack).
-  const home = !signedIn ? AUTH : !hasName ? COMPLETE_PROFILE : hasCouple ? APP : ONBOARDING;
+  const home = !signedIn
+    ? AUTH
+    : !profileComplete
+      ? COMPLETE_PROFILE
+      : hasCouple
+        ? APP
+        : ONBOARDING;
 
   return (
     <View style={{ flex: 1 }}>
       {signedIn ? <AccountBar /> : null}
       <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Protected guard={signedIn && hasName && hasCouple} redirectTo={home}>
+        <Stack.Protected guard={signedIn && profileComplete && hasCouple} redirectTo={home}>
           <Stack.Screen name="(app)" />
         </Stack.Protected>
-        <Stack.Protected guard={signedIn && hasName && !hasCouple} redirectTo={home}>
+        <Stack.Protected guard={signedIn && profileComplete && !hasCouple} redirectTo={home}>
           <Stack.Screen name="onboarding" />
         </Stack.Protected>
-        <Stack.Protected guard={signedIn && !hasName} redirectTo={home}>
+        <Stack.Protected guard={signedIn && !profileComplete} redirectTo={home}>
           <Stack.Screen name="complete-profile" />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn} redirectTo={home}>

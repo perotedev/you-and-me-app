@@ -234,8 +234,9 @@
   },
   "appearance": {
     "title": "Appearance",
-    "hint": "Your gender sets the app colors you see. Tap it again to clear it.",
-    "optionalLabel": "Gender (optional, sets the app colors)",
+    "hint": "Your gender sets the app colors you see.",
+    "stepLabel": "Your gender (sets the app colors)",
+    "required": "Choose one option.",
     "male": "Male",
     "female": "Female",
     "other": "Other"

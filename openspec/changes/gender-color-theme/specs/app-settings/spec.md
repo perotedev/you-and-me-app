@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Settings order
-Settings SHALL show its sections in this order, each only when it applies: the couple's details (name, start date, partner, edit and leave), inviting the partner (only while the couple has no partner and can still invite one), the app language, the appearance (the person's gender: "Male", "Female" or "Other", which sets the app colors), and the account (the signed-in e-mail and "Sign out"). A signed-out person SHALL see only the language section.
+Settings SHALL show its sections in this order, each only when it applies: the couple's details (name, start date, partner, edit and leave), inviting the partner (only while the couple has no partner and can still invite one), the app language, the appearance (the person's gender: "Male", "Female" or "Other", which sets the app colors and can be changed but not cleared), and the account (the signed-in e-mail and "Sign out"). A signed-out person SHALL see only the language section.
 
 #### Scenario: Member with a partner
 - **GIVEN** a member of a couple with both members

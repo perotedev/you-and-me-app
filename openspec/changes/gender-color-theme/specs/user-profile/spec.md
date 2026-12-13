@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Profile gender
-A profile SHALL have an optional gender, one of `male`, `female` or `other`, unset for new accounts. Only the owner MAY set, change or clear it, and any other value MUST be refused. It follows the profile privacy rules and is used only to choose the app colors.
+A profile SHALL have a gender, one of `male`, `female` or `other`, unset for a new account until the person chooses it at first access. Only the owner MAY set or change it, and any other value MUST be refused. It follows the profile privacy rules and is used only to choose the app colors.
 
 #### Scenario: New account
 - **GIVEN** a person signs in for the first time
@@ -13,10 +13,10 @@ A profile SHALL have an optional gender, one of `male`, `female` or `other`, uns
 - **WHEN** they pick "Female"
 - **THEN** their profile gender is `female`
 
-#### Scenario: Owner clears the gender
+#### Scenario: Owner changes the gender
 - **GIVEN** a person whose gender is `male`
-- **WHEN** they clear it
-- **THEN** their profile has no gender
+- **WHEN** they pick "Other" in Settings
+- **THEN** their profile gender is `other`
 
 #### Scenario: Unsupported value
 - **GIVEN** a signed-in person

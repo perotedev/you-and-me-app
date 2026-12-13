@@ -76,11 +76,14 @@ only reaches 4.67:1 and 4.0:1 on its tint, so it was rejected). Text on every ti
 ### UI
 
 - Settings: new "Appearance" section (after language, before account) with three chips
-  "Male", "Female", "Other", styled like the language chips. Tapping saves right away;
-  tapping the selected chip again clears it.
-- Name step: the same chips, optional, saved with the name.
-- New i18n keys in en, pt-BR and es: `appearance.title`, `appearance.hint`
-  ("Sets the app colors"), `appearance.male`, `appearance.female`, `appearance.other`.
+  "Male", "Female", "Other". Tapping saves right away; the selected chip cannot be cleared.
+- First-access step (`complete-profile`): the root layout guard sends a signed-in person whose
+  profile lacks a name or a gender there. The name is prefilled from the profile (Google name),
+  the gender chips are required (`appearance.required` when missing), and both are saved in one
+  update. The column stays nullable because a new account has no gender until this step.
+- New i18n keys in en, pt-BR and es: `appearance.title`, `appearance.hint`,
+  `appearance.stepLabel`, `appearance.required`, `appearance.male`, `appearance.female`,
+  `appearance.other`.
 
 ## Risks / Trade-offs
 

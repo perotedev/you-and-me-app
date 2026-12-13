@@ -234,8 +234,9 @@
   },
   "appearance": {
     "title": "Apariencia",
-    "hint": "Tu género define los colores de la app que ves. Tócalo de nuevo para quitarlo.",
-    "optionalLabel": "Género (opcional, define los colores de la app)",
+    "hint": "Tu género define los colores de la app que ves.",
+    "stepLabel": "Tu género (define los colores de la app)",
+    "required": "Elige una opción.",
     "male": "Masculino",
     "female": "Femenino",
     "other": "Otro"

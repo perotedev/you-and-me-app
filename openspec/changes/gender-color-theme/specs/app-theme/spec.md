@@ -24,9 +24,9 @@ While signed in, the app SHALL show every screen in the palette of the signed-in
 - **THEN** buttons, links and highlights use the neutral palette
 
 #### Scenario: No gender chosen
-- **GIVEN** a signed-in person with no gender
-- **WHEN** they open any screen
-- **THEN** the app uses the neutral palette
+- **GIVEN** a signed-in person who has not chosen a gender yet
+- **WHEN** the first-access step is shown
+- **THEN** it uses the neutral palette
 
 #### Scenario: Partners see their own palettes
 - **GIVEN** Ana chose `female` and Cid chose `male` in the same couple

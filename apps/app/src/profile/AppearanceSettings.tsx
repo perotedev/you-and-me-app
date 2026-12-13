@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
-import { parseGender, type ProfileGender } from 'shared';
+import { parseGender, type Gender } from 'shared';
 
 import { useAuth } from '@/auth/AuthProvider';
 import { ErrorText } from '@/components/form';
@@ -18,7 +18,7 @@ export function AppearanceSettings() {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  async function onChange(gender: ProfileGender) {
+  async function onChange(gender: Gender) {
     if (!supabase || !user) return;
     setBusy(true);
     setFailed(false);
