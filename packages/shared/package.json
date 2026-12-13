@@ -6,7 +6,7 @@
   "types": "src/index.ts",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run && node ../../scripts/sync-function-shared.mjs --check",
     "lint": "eslint ."
   },
   "dependencies": {

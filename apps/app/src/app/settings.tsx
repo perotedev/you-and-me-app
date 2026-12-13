@@ -6,6 +6,7 @@ import { LOCALE_NAMES, SUPPORTED_LOCALES, type LocaleChoice } from 'shared';
 
 import { useAuth } from '@/auth';
 import { Button } from '@/components/form';
+import { CoupleSettings } from '@/couple';
 import { useLocale } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 
@@ -14,7 +15,7 @@ const SIGN_IN = '/sign-in';
 export default function SettingsScreen() {
   const { t } = useTranslation();
   const { choice, setLocale } = useLocale();
-  const { user } = useAuth();
+  const { user, couple } = useAuth();
   const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
 
@@ -62,6 +63,7 @@ export default function SettingsScreen() {
           );
         })}
       </View>
+      {couple ? <CoupleSettings couple={couple} /> : null}
       {user ? (
         <>
           <Text style={[styles.sectionTitle, styles.spaced]} accessibilityRole="header">

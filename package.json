@@ -12,6 +12,7 @@
     "test": "turbo run test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "functions:shared": "node scripts/sync-function-shared.mjs",
     "db:types": "supabase gen types typescript --local > packages/shared/src/database.types.ts",
     "prepare": "git config core.hooksPath .githooks",
     "check:secrets": "node scripts/check-secrets.mjs --all"

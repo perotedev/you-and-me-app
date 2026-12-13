@@ -73,6 +73,55 @@ Auth settings and e-mail templates are not migrations. `supabase/config.jsonc` a
 `supabase/templates/` configure the local stack; the cloud project gets the same values in
 the dashboard (Authentication → Emails, and Sign In / Providers → Email).
 
+## Edge Functions
+
+Functions live in `supabase/functions/<name>/`. They run on Deno and are bundled from
+`supabase/functions` only, so code they share with the app is copied into
+`supabase/functions/_shared/` by `pnpm functions:shared` (run it after changing
+`packages/shared/src/couple/schemas.ts` or the `email.invite` strings; `pnpm test` fails
+while the copies are stale).
+
+`send-invite` e-mails a couple invite. It reads these variables:
+
+| Variable              | Local                                     | Cloud             |
+| --------------------- | ----------------------------------------- | ----------------- |
+| `INVITE_LINK_ORIGINS` | Web dev origin and app schemes            | Same, as a secret |
+| `INVITE_FROM`         | Any sender                                | Verified sender   |
+| `MAILPIT_URL`         | Mailpit inside Docker (no real e-mail)    | Not set           |
+| `INVITE_DRY_RUN`      | `1` returns the e-mail instead of sending | Not set           |
+| `RESEND_API_KEY`      | Not set                                   | Resend API key    |
+
+**Local.** Copy the example (it holds variable names and local values only) and serve the
+functions while the local stack runs:
+
+```sh
+cp supabase/functions/env.example supabase/functions/.env
+pnpm supabase functions serve --env-file supabase/functions/.env
+```
+
+Invite e-mails then land in Mailpit at <http://127.0.0.1:54324>, like sign-in e-mails. The
+example's `MAILPIT_URL` uses the Mailpit container name of this project
+(`supabase_inbucket_you-and-me-app`); `docker ps` shows it if it differs. If you run the web
+app on a port other than 8081, add that origin to `INVITE_LINK_ORIGINS`.
+
+**Cloud.** Put the secrets in a git-ignored file, set them, delete the file and deploy:
+
+```sh
+# supabase/functions/.env.cloud (ignored by git, blocked by the secret scan)
+RESEND_API_KEY=<Resend API key with sending access>
+INVITE_FROM=You & Me <no-reply@mail.your-domain>
+INVITE_LINK_ORIGINS=http://localhost:8081,youandme://,exp://
+```
+
+```sh
+pnpm supabase secrets set --env-file supabase/functions/.env.cloud
+rm supabase/functions/.env.cloud
+pnpm supabase functions deploy send-invite
+```
+
+`INVITE_FROM` must use the domain verified in Resend (the same sender as the SMTP settings).
+`pnpm supabase secrets list` shows which names are set, never their values.
+
 ## Structure
 
 | Path              | What it is                                                    |
@@ -96,6 +145,7 @@ the dashboard (Authentication → Emails, and Sign In / Providers → Email).
 | `pnpm supabase test db` | Runs the pgTAP database tests in `supabase/tests`               |
 | `pnpm check:secrets`    | Scans the repository for keys, tokens and secret files          |
 | `pnpm db:types`         | Regenerates `packages/shared/src/database.types.ts`             |
+| `pnpm functions:shared` | Copies shared code into `supabase/functions/_shared`            |
 
 Database types are always generated, never edited by hand. Regenerate them after every
 migration; CI fails if the committed file is stale.

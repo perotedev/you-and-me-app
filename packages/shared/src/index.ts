@@ -1,4 +1,5 @@
 export * from './auth';
+export * from './couple';
 export * from './i18n';
 export * from './schemas/env';
 export * from './supabase';

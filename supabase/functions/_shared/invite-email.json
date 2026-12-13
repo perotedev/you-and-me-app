@@ -1,0 +1,32 @@
+{
+  "en": {
+    "subject": "{{inviter}} invited you to You & Me",
+    "heading": "{{inviter}} invited you to {{couple}}",
+    "intro": "You & Me is a private space for the two of you to keep your story together.",
+    "codeLabel": "Your invite code",
+    "steps": "Install or open the You & Me app, sign in and type this code.",
+    "linkIntro": "On a computer you can also open this link:",
+    "expires": "The code works once and is valid until {{date}}.",
+    "ignore": "If you weren't expecting this invite, you can ignore this e-mail."
+  },
+  "pt-BR": {
+    "subject": "{{inviter}} convidou você para o You & Me",
+    "heading": "{{inviter}} convidou você para {{couple}}",
+    "intro": "O You & Me é um espaço privado para vocês dois guardarem a sua história juntos.",
+    "codeLabel": "Seu código de convite",
+    "steps": "Instale ou abra o app You & Me, entre na sua conta e digite este código.",
+    "linkIntro": "No computador, você também pode abrir este link:",
+    "expires": "O código funciona uma vez e vale até {{date}}.",
+    "ignore": "Se você não esperava este convite, pode ignorar este e-mail."
+  },
+  "es": {
+    "subject": "{{inviter}} te invitó a You & Me",
+    "heading": "{{inviter}} te invitó a {{couple}}",
+    "intro": "You & Me es un espacio privado para que los dos guarden su historia juntos.",
+    "codeLabel": "Tu código de invitación",
+    "steps": "Instala o abre la app You & Me, inicia sesión y escribe este código.",
+    "linkIntro": "En una computadora también puedes abrir este enlace:",
+    "expires": "El código funciona una vez y es válido hasta el {{date}}.",
+    "ignore": "Si no esperabas esta invitación, puedes ignorar este correo."
+  }
+}

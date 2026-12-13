@@ -11,6 +11,7 @@ void SplashScreen.preventAutoHideAsync();
 const APP = '(app)';
 const AUTH = '(auth)';
 const COMPLETE_PROFILE = 'complete-profile';
+const ONBOARDING = 'onboarding';
 
 export default function RootLayout() {
   return (
@@ -24,7 +25,7 @@ export default function RootLayout() {
 }
 
 function RootStack() {
-  const { session, profile, isLoading } = useAuth();
+  const { session, profile, couple, isLoading } = useAuth();
   useAccountLocaleSync();
 
   // LocaleProvider renders nothing until the language is known, so reaching this point
@@ -37,14 +38,18 @@ function RootStack() {
 
   const signedIn = session !== null;
   const hasName = Boolean(profile?.display_name);
+  const hasCouple = couple !== null;
 
   // Where each state belongs; a failed guard redirects there (route names of this Stack).
-  const home = !signedIn ? AUTH : hasName ? APP : COMPLETE_PROFILE;
+  const home = !signedIn ? AUTH : !hasName ? COMPLETE_PROFILE : hasCouple ? APP : ONBOARDING;
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={signedIn && hasName} redirectTo={home}>
+      <Stack.Protected guard={signedIn && hasName && hasCouple} redirectTo={home}>
         <Stack.Screen name="(app)" />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn && hasName && !hasCouple} redirectTo={home}>
+        <Stack.Screen name="onboarding" />
       </Stack.Protected>
       <Stack.Protected guard={signedIn && !hasName} redirectTo={home}>
         <Stack.Screen name="complete-profile" />
@@ -54,6 +59,7 @@ function RootStack() {
       </Stack.Protected>
       <Stack.Screen name="settings" />
       <Stack.Screen name="auth/callback" />
+      <Stack.Screen name="invite/[code]" />
     </Stack>
   );
 }

@@ -1,6 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { AppState } from 'react-native';
 import type { Session, Tables, User } from 'shared';
 
+import { fetchCouple, type Couple } from '@/couple/fetchCouple';
+import { clearPendingCode } from '@/couple/pendingInvite';
 import { supabase } from '@/lib/supabase';
 
 export type Profile = Tables<'profiles'>;
@@ -14,12 +17,20 @@ interface AuthContextValue {
   isLoading: boolean;
   /** Reloads the profile, e.g. after the name step saves it. */
   refreshProfile: () => Promise<void>;
+  /** The user's couple, or null when they have none (or are signed out). */
+  couple: Couple | null;
+  /** Reloads the couple after create, join, edit, invite and leave. */
+  refreshCouple: () => Promise<void>;
 }
 
-/** Session and profile are published together, so route guards never see one without the other. */
+/**
+ * Session, profile and couple are published together, so route guards never see one
+ * without the others.
+ */
 interface AuthState {
   session: Session | null;
   profile: Profile | null;
+  couple: Couple | null;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -40,7 +51,7 @@ async function fetchProfile(userId: string): Promise<Profile | null> {
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   // undefined = not known yet.
   const [state, setState] = useState<AuthState | undefined>(
-    supabase ? undefined : { session: null, profile: null },
+    supabase ? undefined : { session: null, profile: null, couple: null },
   );
 
   useEffect(() => {
@@ -51,14 +62,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let latest = 0;
 
     // Fires INITIAL_SESSION right away, then every sign-in, sign-out and token refresh.
-    const { data } = client.auth.onAuthStateChange((_event, session) => {
+    const { data } = client.auth.onAuthStateChange((authEvent, session) => {
       const event = ++latest;
+      if (authEvent === 'SIGNED_OUT') void clearPendingCode();
       // Deferred: calling Supabase inside this callback can deadlock the auth client.
       setTimeout(() => {
         void (async () => {
           const userId = session?.user.id;
-          const profile = userId ? await fetchProfile(userId) : null;
-          if (active && event === latest) setState({ session, profile });
+          const [profile, couple] = userId
+            ? await Promise.all([fetchProfile(userId), fetchCouple(userId)])
+            : [null, null];
+          if (!active || event !== latest) return;
+          setState((current) => ({
+            session,
+            profile,
+            // On a network error keep the couple already shown for the same user.
+            couple:
+              couple === undefined
+                ? current?.session?.user.id === userId
+                  ? (current?.couple ?? null)
+                  : null
+                : couple,
+          }));
         })();
       }, 0);
     });
@@ -79,6 +104,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     );
   }, [userId]);
 
+  const refreshCouple = useCallback(async () => {
+    if (!userId) return;
+    const couple = await fetchCouple(userId);
+    if (couple === undefined) return;
+    setState((current) =>
+      current?.session?.user.id === userId ? { ...current, couple } : current,
+    );
+  }, [userId]);
+
+  // A pending invite code is of no use once there is a couple (created, joined or already
+  // a member when the link was opened).
+  const coupleId = state?.couple?.id ?? null;
+  useEffect(() => {
+    if (coupleId) void clearPendingCode();
+  }, [coupleId]);
+
+  // Coming back to the app: the partner may have joined, edited or left meanwhile.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (status) => {
+      if (status === 'active') void refreshCouple();
+    });
+    return () => subscription.remove();
+  }, [refreshCouple]);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       session: state?.session ?? null,
@@ -86,8 +135,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       profile: state?.profile ?? null,
       isLoading: state === undefined,
       refreshProfile,
+      couple: state?.couple ?? null,
+      refreshCouple,
     }),
-    [state, refreshProfile],
+    [state, refreshProfile, refreshCouple],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

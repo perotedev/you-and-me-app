@@ -23,7 +23,75 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "profiles": {
+            "couple_invites": {
+                  Row: {
+                    "accepted_at": string | null,"accepted_by": string | null,"code_hash": string,"couple_id": string,"created_at": string,"created_by": string | null,"email": string | null,"expires_at": string,"id": string,"revoked_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"code_hash": string,"couple_id": string,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"expires_at": string,"id"?: string,"revoked_at"?: string | null
+                  }
+                  Update: {
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"code_hash"?: string,"couple_id"?: string,"created_at"?: string,"created_by"?: string | null,"email"?: string | null,"expires_at"?: string,"id"?: string,"revoked_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "couple_invites_couple_id_fkey"
+      columns: ["couple_id"]
+isOneToOne: false
+      referencedRelation: "couples"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"couple_members": {
+                  Row: {
+                    "couple_id": string,"joined_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "couple_id": string,"joined_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "couple_id"?: string,"joined_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "couple_members_couple_id_fkey"
+      columns: ["couple_id"]
+isOneToOne: false
+      referencedRelation: "couples"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"couples": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"name": string,"partner_joined_at": string | null,"started_on": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"name": string,"partner_joined_at"?: string | null,"started_on": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string,"partner_joined_at"?: string | null,"started_on"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"invite_attempts": {
+                  Row: {
+                    "attempted_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempted_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "attempted_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"profiles": {
                   Row: {
                     "avatar_url": string | null,"created_at": string,"display_name": string,"id": string,"locale": string,"updated_at": string
                   }
@@ -43,8 +111,40 @@ export type Database = {
             [_ in never]: never
           }
           Functions: {
-            "normalize_locale":
+            "accept_invite":
+{ Args: { "code": string }; Returns: string
+                           },
+"cancel_invite":
+{ Args: { "couple_id": string }; Returns: undefined
+                           },
+"create_couple":
+{ Args: { "name": string,"started_on": string }; Returns: string
+                           },
+"create_invite":
+{ Args: { "couple_id": string,"email"?: string }; Returns: {
+              "code": string,"expires_at": string,"invite_id": string
+            }[]
+                           },
+"is_couple_member":
+{ Args: { "target": string }; Returns: boolean
+                           },
+"leave_couple":
+{ Args: { "couple_id": string }; Returns: string
+                           },
+"normalize_invite_code":
+{ Args: { "code": string }; Returns: string
+                           },
+"normalize_locale":
 { Args: { "value": string }; Returns: string
+                           },
+"shares_couple_with":
+{ Args: { "other": string }; Returns: boolean
+                           },
+"update_couple":
+{ Args: { "couple_id": string,"name": string,"started_on": string }; Returns: undefined
+                           },
+"validate_couple_details":
+{ Args: { "name": string,"started_on": string }; Returns: string
                            }
           }
           Enums: {

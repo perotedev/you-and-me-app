@@ -5,7 +5,12 @@
   "home": {
     "tagline": "Our story, kept together.",
     "today": "Today is {{date}}",
-    "openSettings": "Settings"
+    "openSettings": "Settings",
+    "daysTogether_one": "{{count}} day together",
+    "daysTogether_other": "{{count}} days together",
+    "firstDay": "Your first day together",
+    "withPartner": "With {{name}}",
+    "waitingForPartner": "Your partner hasn't joined yet."
   },
   "settings": {
     "title": "Settings",
@@ -61,5 +66,97 @@
     "title": "Account",
     "signedInAs": "Signed in as {{email}}",
     "signOut": "Sign out"
+  },
+  "onboarding": {
+    "index": {
+      "title": "Your space for two",
+      "subtitle": "Create a space for you and your partner, or join the one they created.",
+      "create": "Create our space",
+      "join": "I have an invite code"
+    },
+    "create": {
+      "title": "Create your space",
+      "submit": "Create space"
+    },
+    "join": {
+      "title": "Join your partner",
+      "subtitle": "Type the invite code your partner sent you. Capital letters and the dash are optional.",
+      "codeLabel": "Invite code",
+      "submit": "Join"
+    },
+    "back": "Back"
+  },
+  "couple": {
+    "title": "Couple",
+    "nameLabel": "Name of your space",
+    "namePlaceholder": "Ana & Bia",
+    "startedOnLabel": "Together since",
+    "startedOnValue": "Together since {{date}}",
+    "chooseDate": "Choose a date",
+    "edit": "Edit",
+    "save": "Save",
+    "cancel": "Cancel",
+    "partner": "Partner",
+    "noPartner": "Your partner hasn't joined yet.",
+    "partnerLeft": "Your partner left this space. It stays with you, but no one new can join it.",
+    "leave": {
+      "button": "Leave the couple",
+      "title": "Leave the couple?",
+      "bodyPartner": "You will lose access to this space and everything in it. {{name}} keeps the space, and you cannot come back to it.",
+      "bodyLast": "You are the last member. The space and everything in it will be deleted. This cannot be undone.",
+      "confirm": "Leave",
+      "confirmDelete": "Leave and delete"
+    },
+    "errors": {
+      "nameRequired": "Enter a name for your space.",
+      "nameTooLong": "Use at most 80 characters.",
+      "invalidDate": "Choose a valid date.",
+      "futureDate": "The date cannot be in the future.",
+      "invalidCode": "The code has 8 letters and numbers.",
+      "invalidEmail": "Enter a valid e-mail address.",
+      "invalidInvite": "This invite cannot be used. It may have expired, been cancelled or replaced, or already been used. Ask your partner for a new one.",
+      "alreadyInCouple": "You are already in a couple. Leave it in Settings before joining another.",
+      "notMember": "You are not a member of this couple.",
+      "partnerAlready": "This space already has a partner, so no new invites can be created.",
+      "inviteLimit": "Too many invites today. Try again tomorrow.",
+      "tooManyAttempts": "Too many wrong codes. Wait an hour and try again.",
+      "emailFailed": "We couldn't send the e-mail. Share the code with your partner instead.",
+      "generic": "Something went wrong. Try again."
+    }
+  },
+  "invite": {
+    "title": "Invite your partner",
+    "subtitle": "Create an invite and send the code to your partner. It works once and for 7 days.",
+    "create": "Create invite",
+    "createNew": "Create a new invite",
+    "replaceNote": "Creating a new invite cancels the current one.",
+    "codeLabel": "Invite code",
+    "codeOnce": "This code is shown only now. Send it to your partner before leaving this screen.",
+    "linkLabel": "Link",
+    "expires": "Valid until {{date}}",
+    "emailLabel": "Partner's e-mail",
+    "emailPlaceholder": "partner@example.com",
+    "sendEmail": "Send by e-mail",
+    "sent": "Invite sent to {{email}}.",
+    "pending": "An invite is waiting to be used, valid until {{date}}.",
+    "pendingTo": "An invite was sent to {{email}}, valid until {{date}}.",
+    "cancel": "Cancel invite",
+    "opening": "Opening invite…",
+    "share": {
+      "button": "Share",
+      "message": "Join me on You & Me! Open the app and type this invite code: {{code}}\nOr open this link: {{link}}\nThe code is valid until {{date}}."
+    }
+  },
+  "email": {
+    "invite": {
+      "subject": "{{inviter}} invited you to You & Me",
+      "heading": "{{inviter}} invited you to {{couple}}",
+      "intro": "You & Me is a private space for the two of you to keep your story together.",
+      "codeLabel": "Your invite code",
+      "steps": "Install or open the You & Me app, sign in and type this code.",
+      "linkIntro": "On a computer you can also open this link:",
+      "expires": "The code works once and is valid until {{date}}.",
+      "ignore": "If you weren't expecting this invite, you can ignore this e-mail."
+    }
   }
 }

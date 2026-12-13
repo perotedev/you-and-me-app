@@ -5,7 +5,12 @@
   "home": {
     "tagline": "Nuestra historia, guardada juntos.",
     "today": "Hoy es {{date}}",
-    "openSettings": "Ajustes"
+    "openSettings": "Ajustes",
+    "daysTogether_one": "{{count}} día juntos",
+    "daysTogether_other": "{{count}} días juntos",
+    "firstDay": "Primer día juntos",
+    "withPartner": "Con {{name}}",
+    "waitingForPartner": "Tu pareja todavía no se ha unido."
   },
   "settings": {
     "title": "Ajustes",
@@ -61,5 +66,97 @@
     "title": "Cuenta",
     "signedInAs": "Sesión iniciada como {{email}}",
     "signOut": "Cerrar sesión"
+  },
+  "onboarding": {
+    "index": {
+      "title": "Su espacio para dos",
+      "subtitle": "Crea un espacio para ti y tu pareja, o únete al que creó tu pareja.",
+      "create": "Crear nuestro espacio",
+      "join": "Tengo un código de invitación"
+    },
+    "create": {
+      "title": "Crea su espacio",
+      "submit": "Crear espacio"
+    },
+    "join": {
+      "title": "Únete a tu pareja",
+      "subtitle": "Escribe el código de invitación que te envió tu pareja. Las mayúsculas y el guion son opcionales.",
+      "codeLabel": "Código de invitación",
+      "submit": "Unirme"
+    },
+    "back": "Volver"
+  },
+  "couple": {
+    "title": "Pareja",
+    "nameLabel": "Nombre del espacio",
+    "namePlaceholder": "Ana & Bia",
+    "startedOnLabel": "Juntos desde",
+    "startedOnValue": "Juntos desde el {{date}}",
+    "chooseDate": "Elige una fecha",
+    "edit": "Editar",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "partner": "Pareja",
+    "noPartner": "Tu pareja todavía no se ha unido.",
+    "partnerLeft": "Tu pareja salió de este espacio. Sigue siendo tuyo, pero nadie nuevo puede unirse.",
+    "leave": {
+      "button": "Salir de la pareja",
+      "title": "¿Salir de la pareja?",
+      "bodyPartner": "Perderás el acceso a este espacio y a todo lo que contiene. {{name}} conserva el espacio y no podrás volver a él.",
+      "bodyLast": "Eres el último miembro. El espacio y todo lo que contiene se eliminarán. Esto no se puede deshacer.",
+      "confirm": "Salir",
+      "confirmDelete": "Salir y eliminar"
+    },
+    "errors": {
+      "nameRequired": "Escribe un nombre para su espacio.",
+      "nameTooLong": "Usa como máximo 80 caracteres.",
+      "invalidDate": "Elige una fecha válida.",
+      "futureDate": "La fecha no puede estar en el futuro.",
+      "invalidCode": "El código tiene 8 letras y números.",
+      "invalidEmail": "Escribe un correo electrónico válido.",
+      "invalidInvite": "Esta invitación no se puede usar. Puede que haya caducado, se haya cancelado o reemplazado, o ya se haya usado. Pide una nueva a tu pareja.",
+      "alreadyInCouple": "Ya estás en una pareja. Sal de ella en Ajustes antes de unirte a otra.",
+      "notMember": "No eres miembro de esta pareja.",
+      "partnerAlready": "Este espacio ya tiene pareja, así que no se pueden crear invitaciones nuevas.",
+      "inviteLimit": "Demasiadas invitaciones hoy. Inténtalo de nuevo mañana.",
+      "tooManyAttempts": "Demasiados códigos incorrectos. Espera una hora e inténtalo de nuevo.",
+      "emailFailed": "No se pudo enviar el correo. Comparte el código con tu pareja.",
+      "generic": "Algo salió mal. Inténtalo de nuevo."
+    }
+  },
+  "invite": {
+    "title": "Invita a tu pareja",
+    "subtitle": "Crea una invitación y envía el código a tu pareja. Funciona una vez y durante 7 días.",
+    "create": "Crear invitación",
+    "createNew": "Crear una invitación nueva",
+    "replaceNote": "Crear una invitación nueva cancela la actual.",
+    "codeLabel": "Código de invitación",
+    "codeOnce": "Este código solo se muestra ahora. Envíalo a tu pareja antes de salir de esta pantalla.",
+    "linkLabel": "Enlace",
+    "expires": "Válida hasta el {{date}}",
+    "emailLabel": "Correo de tu pareja",
+    "emailPlaceholder": "pareja@ejemplo.com",
+    "sendEmail": "Enviar por correo",
+    "sent": "Invitación enviada a {{email}}.",
+    "pending": "Hay una invitación esperando a ser usada, válida hasta el {{date}}.",
+    "pendingTo": "Se envió una invitación a {{email}}, válida hasta el {{date}}.",
+    "cancel": "Cancelar invitación",
+    "opening": "Abriendo invitación…",
+    "share": {
+      "button": "Compartir",
+      "message": "¡Únete a mí en You & Me! Abre la app y escribe este código de invitación: {{code}}\nO abre este enlace: {{link}}\nEl código es válido hasta el {{date}}."
+    }
+  },
+  "email": {
+    "invite": {
+      "subject": "{{inviter}} te invitó a You & Me",
+      "heading": "{{inviter}} te invitó a {{couple}}",
+      "intro": "You & Me es un espacio privado para que los dos guarden su historia juntos.",
+      "codeLabel": "Tu código de invitación",
+      "steps": "Instala o abre la app You & Me, inicia sesión y escribe este código.",
+      "linkIntro": "En una computadora también puedes abrir este enlace:",
+      "expires": "El código funciona una vez y es válido hasta el {{date}}.",
+      "ignore": "Si no esperabas esta invitación, puedes ignorar este correo."
+    }
   }
 }
