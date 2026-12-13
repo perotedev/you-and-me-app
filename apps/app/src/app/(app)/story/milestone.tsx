@@ -85,10 +85,7 @@ function MilestoneForm({ milestone, kinds }: { milestone?: Milestone; kinds: Mil
       const errors: FieldErrors = {};
       for (const issue of parsed.error.issues) {
         const field = issue.path[0];
-        if (
-          (field === 'title' || field === 'happenedOn' || field === 'note') &&
-          !errors[field]
-        ) {
+        if ((field === 'title' || field === 'happenedOn' || field === 'note') && !errors[field]) {
           errors[field] = storyFormErrorKey(issue.message);
         } else if (field === 'kind') {
           setError(storyFormErrorKey(issue.message));

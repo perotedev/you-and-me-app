@@ -30,9 +30,7 @@ export default function StoryScreen() {
       <Pressable
         key={milestone.id}
         accessibilityRole="button"
-        onPress={() =>
-          router.push({ pathname: MILESTONE_FORM, params: { id: milestone.id } })
-        }
+        onPress={() => router.push({ pathname: MILESTONE_FORM, params: { id: milestone.id } })}
         style={styles.milestone}
         testID={`milestone-${milestone.id}`}
       >
@@ -101,9 +99,7 @@ export default function StoryScreen() {
           >
             <Pressable
               accessibilityRole="button"
-              onPress={() =>
-                router.push({ pathname: CHAPTER_FORM, params: { id: chapter.id } })
-              }
+              onPress={() => router.push({ pathname: CHAPTER_FORM, params: { id: chapter.id } })}
               style={styles.chapterHeader}
             >
               <View style={styles.chapterTitleRow}>

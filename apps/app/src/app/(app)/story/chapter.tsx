@@ -51,11 +51,7 @@ export default function ChapterScreen() {
     const usedKinds = new Set(chapters.map((entry) => entry.kind));
     const suggested = CHAPTER_KINDS.find((kind) => kind !== 'custom' && !usedKinds.has(kind));
     body = (
-      <ChapterForm
-        key={chapter?.id ?? 'new'}
-        chapter={chapter}
-        defaultKind={suggested ?? CUSTOM}
-      />
+      <ChapterForm key={chapter?.id ?? 'new'} chapter={chapter} defaultKind={suggested ?? CUSTOM} />
     );
   }
 
