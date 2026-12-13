@@ -4,7 +4,9 @@ A smart drive where a couple keeps the moments of their relationship. Universal 
 (iOS, Android and web) on top of Supabase.
 
 Planning lives in [`openspec/`](openspec): every change starts as a proposal there.
-Project rules for coding agents are in [`CLAUDE.md`](CLAUDE.md).
+Project rules for coding agents are in [`CLAUDE.md`](CLAUDE.md). Setup of external services
+(GitHub, Supabase cloud, Expo, Google Cloud, Resend…) is in
+[`docs/external-services.md`](docs/external-services.md).
 
 ## Prerequisites
 

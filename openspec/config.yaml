@@ -49,6 +49,11 @@ context: |
     Edge Functions and no Google token ever reaches a device. media records who uploaded
     it (uploaded_by) separately from where it is stored.
   - Sign-in: Google (profile and e-mail only) or e-mail and password with confirmation.
+    Google sign-in uses the browser OAuth flow (supabase signInWithOAuth with PKCE, opened
+    with expo-web-browser, returning through the app's deep link), never a native Google
+    SDK, so it works in Expo Go on Android and iPhone without a development build or an
+    Apple Developer account. Only the Google "Web application" OAuth client is needed.
+    Native sign-in may come later only through its own proposal.
   - AI: asynchronous processing through a queue. The AI receives only thumbnails or frames,
     never the original. EXIF, thumbnails and video frames are generated on the device.
   - AI-suggested fields store source = ai | user. What the user edited is never
