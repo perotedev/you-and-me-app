@@ -240,5 +240,77 @@
     "male": "Masculino",
     "female": "Feminino",
     "other": "Outro"
+  },
+  "moments": {
+    "title": "Momentos",
+    "open": "Momentos",
+    "new": "Novo momento",
+    "empty": "Ainda não há momentos. Guarde o primeiro: uma viagem, um jantar, um dia para lembrar.",
+    "usage": "{{used}} de {{quota}} usados com fotos",
+    "range": "{{from}} – {{to}}",
+    "photoCount_one": "{{count}} foto",
+    "photoCount_other": "{{count}} fotos",
+    "loadError": "Não foi possível carregar os momentos.",
+    "retry": "Tentar de novo",
+    "notFound": "Este momento não existe mais.",
+    "back": "Voltar",
+    "form": {
+      "newTitle": "Novo momento",
+      "titleLabel": "Título",
+      "dateLabel": "Data",
+      "periodToggle": "Durou vários dias",
+      "startLabel": "De",
+      "endLabel": "Até",
+      "placeLabel": "Lugar (opcional)",
+      "descriptionLabel": "O que aconteceu (opcional)",
+      "languageLabel": "Idioma deste momento",
+      "save": "Salvar momento",
+      "cancel": "Cancelar",
+      "openMoment": "Abrir o momento"
+    },
+    "detail": {
+      "photos": "Fotos",
+      "noPhotos": "Ainda não há fotos.",
+      "addPhotos": "Adicionar fotos",
+      "delete": "Excluir momento",
+      "deleteTitle": "Excluir este momento?",
+      "deleteBody_one": "A foto dele também será excluída. Não dá para desfazer.",
+      "deleteBody_other": "As {{count}} fotos dele também serão excluídas. Não dá para desfazer.",
+      "deletePhoto": "Excluir foto",
+      "deletePhotoTitle": "Excluir esta foto?",
+      "deletePhotoBody": "Não dá para desfazer.",
+      "confirmDelete": "Excluir",
+      "cancel": "Cancelar",
+      "close": "Fechar",
+      "openPhoto": "Abrir foto"
+    },
+    "errors": {
+      "titleRequired": "Dê um título ao momento.",
+      "titleTooLong": "Use no máximo 120 caracteres.",
+      "placeTooLong": "Use no máximo 120 caracteres para o lugar.",
+      "descriptionTooLong": "Use no máximo 2000 caracteres.",
+      "invalidDate": "Escolha uma data válida.",
+      "futureDate": "A data não pode estar no futuro.",
+      "invalidPeriod": "O fim não pode ser antes do início.",
+      "generic": "Não foi possível salvar o momento. Tente de novo."
+    }
+  },
+  "media": {
+    "add": "Adicionar fotos",
+    "remove": "Remover",
+    "preparing": "Preparando as fotos…",
+    "uploading": "Enviando… {{percent}}%",
+    "uploaded": "Enviada",
+    "failed": "Não enviada",
+    "retry": "Tentar de novo",
+    "retryAll": "Reenviar as fotos que falharam",
+    "notStored": "Algumas fotos não foram guardadas. O momento foi salvo.",
+    "errors": {
+      "quotaExceeded": "O espaço para fotos está cheio. Exclua algumas fotos para adicionar outras.",
+      "tooManyFiles": "Escolha até 20 fotos por vez.",
+      "notMember": "Você não está mais neste espaço.",
+      "uploadFailed": "Não foi possível enviar esta foto. Tente de novo.",
+      "generic": "Algo deu errado com as fotos. Tente de novo."
+    }
   }
 }

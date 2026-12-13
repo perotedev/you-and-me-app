@@ -240,5 +240,77 @@
     "male": "Male",
     "female": "Female",
     "other": "Other"
+  },
+  "moments": {
+    "title": "Moments",
+    "open": "Moments",
+    "new": "New moment",
+    "empty": "No moments yet. Keep the first one: a trip, a dinner, a day you want to remember.",
+    "usage": "{{used}} of {{quota}} used for photos",
+    "range": "{{from}} – {{to}}",
+    "photoCount_one": "{{count}} photo",
+    "photoCount_other": "{{count}} photos",
+    "loadError": "Could not load the moments.",
+    "retry": "Try again",
+    "notFound": "This moment no longer exists.",
+    "back": "Back",
+    "form": {
+      "newTitle": "New moment",
+      "titleLabel": "Title",
+      "dateLabel": "Date",
+      "periodToggle": "It lasted several days",
+      "startLabel": "From",
+      "endLabel": "To",
+      "placeLabel": "Place (optional)",
+      "descriptionLabel": "What happened (optional)",
+      "languageLabel": "Language of this moment",
+      "save": "Save moment",
+      "cancel": "Cancel",
+      "openMoment": "Open the moment"
+    },
+    "detail": {
+      "photos": "Photos",
+      "noPhotos": "No photos yet.",
+      "addPhotos": "Add photos",
+      "delete": "Delete moment",
+      "deleteTitle": "Delete this moment?",
+      "deleteBody_one": "Its photo is deleted too. This cannot be undone.",
+      "deleteBody_other": "Its {{count}} photos are deleted too. This cannot be undone.",
+      "deletePhoto": "Delete photo",
+      "deletePhotoTitle": "Delete this photo?",
+      "deletePhotoBody": "This cannot be undone.",
+      "confirmDelete": "Delete",
+      "cancel": "Cancel",
+      "close": "Close",
+      "openPhoto": "Open photo"
+    },
+    "errors": {
+      "titleRequired": "Give the moment a title.",
+      "titleTooLong": "Use at most 120 characters.",
+      "placeTooLong": "Use at most 120 characters for the place.",
+      "descriptionTooLong": "Use at most 2000 characters.",
+      "invalidDate": "Choose a valid date.",
+      "futureDate": "The date cannot be in the future.",
+      "invalidPeriod": "The end cannot be before the start.",
+      "generic": "Could not save the moment. Try again."
+    }
+  },
+  "media": {
+    "add": "Add photos",
+    "remove": "Remove",
+    "preparing": "Preparing photos…",
+    "uploading": "Uploading… {{percent}}%",
+    "uploaded": "Uploaded",
+    "failed": "Not uploaded",
+    "retry": "Retry",
+    "retryAll": "Retry failed photos",
+    "notStored": "Some photos were not stored. The moment was saved.",
+    "errors": {
+      "quotaExceeded": "The space for photos is full. Delete some photos to add more.",
+      "tooManyFiles": "Choose up to 20 photos at a time.",
+      "notMember": "You are not in this space any more.",
+      "uploadFailed": "This photo could not be uploaded. Try again.",
+      "generic": "Something went wrong with the photos. Try again."
+    }
   }
 }

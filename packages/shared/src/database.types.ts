@@ -111,6 +111,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"media": {
+                  Row: {
+                    "byte_size": number,"couple_id": string,"created_at": string,"height": number,"id": string,"kind": string,"mime_type": string,"moment_id": string,"status": string,"storage_key": string,"storage_provider": string,"taken_at": string | null,"thumb_byte_size": number,"thumb_key": string,"uploaded_by": string | null,"width": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "byte_size": number,"couple_id": string,"created_at"?: string,"height": number,"id"?: string,"kind"?: string,"mime_type": string,"moment_id": string,"status"?: string,"storage_key": string,"storage_provider": string,"taken_at"?: string | null,"thumb_byte_size": number,"thumb_key": string,"uploaded_by"?: string | null,"width": number
+                  }
+                  Update: {
+                    "byte_size"?: number,"couple_id"?: string,"created_at"?: string,"height"?: number,"id"?: string,"kind"?: string,"mime_type"?: string,"moment_id"?: string,"status"?: string,"storage_key"?: string,"storage_provider"?: string,"taken_at"?: string | null,"thumb_byte_size"?: number,"thumb_key"?: string,"uploaded_by"?: string | null,"width"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "media_couple_id_fkey"
+      columns: ["couple_id"]
+isOneToOne: false
+      referencedRelation: "couples"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "media_moment_id_fkey"
+      columns: ["moment_id"]
+isOneToOne: false
+      referencedRelation: "moments"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"milestones": {
                   Row: {
                     "couple_id": string,"created_at": string,"created_by": string | null,"happened_on": string,"id": string,"kind": string,"note": string | null,"title": string | null,"updated_at": string
@@ -125,6 +151,26 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "milestones_couple_id_fkey"
+      columns: ["couple_id"]
+isOneToOne: false
+      referencedRelation: "couples"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"moments": {
+                  Row: {
+                    "couple_id": string,"created_at": string,"created_by": string | null,"description": string | null,"ended_on": string | null,"happened_on": string,"id": string,"language": string,"place": string | null,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "couple_id": string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"ended_on"?: string | null,"happened_on": string,"id"?: string,"language": string,"place"?: string | null,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "couple_id"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"ended_on"?: string | null,"happened_on"?: string,"id"?: string,"language"?: string,"place"?: string | null,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "moments_couple_id_fkey"
       columns: ["couple_id"]
 isOneToOne: false
       referencedRelation: "couples"
@@ -171,11 +217,22 @@ isOneToOne: false
 "leave_couple":
 { Args: { "couple_id": string }; Returns: string
                            },
+"media_path_couple":
+{ Args: { "path": string }; Returns: string
+                           },
+"media_usage":
+{ Args: { "target": string }; Returns: number
+                           },
 "normalize_invite_code":
 { Args: { "code": string }; Returns: string
                            },
 "normalize_locale":
 { Args: { "value": string }; Returns: string
+                           },
+"reserve_media":
+{ Args: { "files": Json,"quota": number,"target_moment": string,"uploader": string }; Returns: {
+              "media_id": string,"storage_key": string,"thumb_key": string
+            }[]
                            },
 "shares_couple_with":
 { Args: { "other": string }; Returns: boolean

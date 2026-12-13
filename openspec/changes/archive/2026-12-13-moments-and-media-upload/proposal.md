@@ -73,3 +73,12 @@ suggested moments (change 9); search (changes 10–11). Deleting a deleted coupl
   No AI calls.
 - **Privacy:** photos are private to the couple; GPS and other EXIF are removed before
   upload; signed URLs are never logged and expire within an hour.
+
+## Follow-up
+
+- Asked by the user on 2026-12-13, planned as separate changes:
+  - `profile-editing` (right after this change): each person edits their own name and photo
+    in Settings (the e-mail or Google values are not always what they want), and home shows
+    both members' photos once the partner has joined. Reuses this change's photo picker.
+  - `account-deletion` (after `couple-space-deletion-grace`): a person can delete their own
+    account; reuses the space purge of that change.

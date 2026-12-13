@@ -9,6 +9,7 @@ import {} from '@/components/form';
 import { canInvite, InvitePanel, partnerOf } from '@/couple';
 import { useLocale } from '@/i18n';
 import { envResult } from '@/lib/env';
+import { MOMENTS } from '@/moments';
 import { chapterName, STORY, useStory } from '@/story';
 import { type Palette, useThemedStyles } from '@/theme';
 
@@ -46,9 +47,14 @@ export default function HomeScreen() {
           {currentChapter}
         </Text>
       ) : null}
-      <Link href={STORY} style={styles.link} testID="open-story">
-        {t('story.open')}
-      </Link>
+      <View style={styles.links}>
+        <Link href={STORY} style={styles.link} testID="open-story">
+          {t('story.open')}
+        </Link>
+        <Link href={MOMENTS} style={styles.link} testID="open-moments">
+          {t('moments.open')}
+        </Link>
+      </View>
 
       {partner ? (
         <View style={styles.partner} testID="partner">
@@ -114,6 +120,7 @@ const makeStyles = (colors: Palette) =>
     initial: { fontSize: 28, fontWeight: '600', color: colors.primary },
     partnerName: { fontSize: 16, color: colors.text },
     waiting: { fontSize: 16, color: colors.muted, textAlign: 'center' },
+    links: { flexDirection: 'row', gap: 8 },
     link: { color: colors.primary, fontSize: 16, padding: 8 },
     warning: { color: colors.error, textAlign: 'center' },
   });

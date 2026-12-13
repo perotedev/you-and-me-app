@@ -119,8 +119,9 @@ device: PUT bytes to each signed URL (progress per photo, retry per photo)
    │ POST media-complete { mediaIds }
    ▼
 media-complete (JWT; member): for each id, reads both objects' metadata with the service
-   role; size and type must match the row, else the row and files are removed and the id
-   is reported failed; otherwise status = 'ready'.
+   role; size and type must match the row and each file must start with the JPEG
+   signature `FF D8 FF` (first 3 bytes read with an HTTP Range request), else the row and
+   files are removed and the id is reported failed; otherwise status = 'ready'.
 ```
 
 App interface (`apps/app/src/media/storage.ts`), couple-level and session based:
@@ -183,8 +184,10 @@ server messages are never shown.
 - [Files of a deleted couple stay in the bucket] → not counted in anyone's quota but use
   the project's 1 GB until the next change, `couple-space-deletion-grace`, which purges a
   deleted space's rows and `media/{couple_id}/` files after a 24-hour restore window.
-- [A client could upload different bytes than declared] → `media-complete` checks size and
-  type, and the bucket caps each file at 5 MB and JPEG only.
+- [A client could upload different bytes than declared] → `media-complete` checks size,
+  type and the JPEG signature of each file, and the bucket caps each file at 5 MB and JPEG
+  only. (Found on Android: `expo/fetch` read a `file://` image as a 14-byte Blob whose size
+  matched its declaration; the app now reads local files with React Native's XHR.)
 - [Abandoned uploads hold quota] → pending rows expire after one hour and are cleaned on the
   couple's next upload.
 - [50 MB is about 100 photos] → by choice, until Drive (change 6); the constant makes

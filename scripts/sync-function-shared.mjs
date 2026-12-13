@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Copies the shared code the Edge Functions need into supabase/functions/_shared, because
 // the functions are bundled from supabase/functions only. Run after changing
-// packages/shared/src/couple/schemas.ts or the `email.invite` catalog strings:
+// packages/shared/src/couple/schemas.ts, packages/shared/src/media/schemas.ts or the
+// `email.invite` catalog strings:
 //   pnpm functions:shared
 // `--check` (run by `pnpm test` in packages/shared) fails when the copies are out of date.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -28,6 +29,10 @@ const copies = {
     'utf8',
   ),
   'invite-email.json': inviteEmailStrings(),
+  'media-schemas.ts': readFileSync(
+    join(root, 'packages', 'shared', 'src', 'media', 'schemas.ts'),
+    'utf8',
+  ),
 };
 
 if (process.argv.includes('--check')) {
