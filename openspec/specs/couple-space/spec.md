@@ -106,13 +106,18 @@ The home screen SHALL show the couple name, the partner's name and photo when th
 - **THEN** they see that their partner has not joined yet and a way to invite them
 
 ### Requirement: Leaving the couple
-Either member SHALL be able to leave the couple from Settings after confirming. The person who leaves MUST lose access to the couple and everything in it at once and returns to onboarding. If the other member stays, the space stays with them, and from then on the space MUST NOT accept a new partner. If the person leaving is the last member, the space and everything in it SHALL be deleted, and the confirmation MUST say that this cannot be undone.
+Either member SHALL be able to leave the couple from Settings after confirming, losing access to it and everything in it at once and returning to onboarding. If the other member stays, the space stays with them and SHALL remember who left (the former partner): from then on it MUST accept only that person back. If the person leaving is the last member, the space and everything in it SHALL be deleted, and the confirmation MUST say that this cannot be undone.
 
 #### Scenario: Partner leaves
 - **GIVEN** a couple with Ana and Bia
 - **WHEN** Bia leaves after confirming
 - **THEN** Bia sees the onboarding step and can no longer read the couple, its members or its invites
-- **AND** Ana still has the space, now without a partner, and cannot invite anyone new to it
+- **AND** Ana still has the space, now without a partner, and can invite Bia back but no one else
+
+#### Scenario: Former partner comes back
+- **GIVEN** Bia left the couple she shared with Ana
+- **WHEN** Ana invites her again and Bia accepts
+- **THEN** Bia is a member again and sees the couple's story as it is now
 
 #### Scenario: Last member leaves
 - **GIVEN** a couple whose only member is Ana

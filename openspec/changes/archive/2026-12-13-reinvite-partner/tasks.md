@@ -14,4 +14,4 @@
 ## 3. Cloud and devices
 
 - [x] 3.1 With the user: `pnpm supabase db push --remote`; verify with a read-only query that the existing space got its former partner and reopened
-- [ ] 3.2 Walk through on two devices against the cloud: invite the former partner back from the phone or web and accept on the other; verify that `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm format:check` and `pnpm supabase test db` pass
+- [x] 3.2 Walk through on two devices against the cloud: invite the former partner back from the phone or web and accept on the other; verify that `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm format:check` and `pnpm supabase test db` pass

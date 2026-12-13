@@ -30,4 +30,4 @@
 
 - [x] 5.1 Typecheck, lint, tests and `supabase test db` pass
 - [x] 5.2 Web check: every screen in the blue, pink and neutral palettes; switching in Settings updates right away; two partners see their own palettes; signed-out screens are neutral
-- [ ] 5.3 User runs `pnpm supabase db push --remote`; device check on both phones
+- [x] 5.3 User runs `pnpm supabase db push --remote`; device check on both phones
