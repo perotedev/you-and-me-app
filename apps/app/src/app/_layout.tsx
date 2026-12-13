@@ -2,8 +2,9 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { View } from 'react-native';
 
-import { AuthProvider, useAccountLocaleSync, useAuth } from '@/auth';
+import { AccountBar, AuthProvider, useAccountLocaleSync, useAuth } from '@/auth';
 import { LocaleProvider } from '@/i18n';
 
 void SplashScreen.preventAutoHideAsync();
@@ -44,22 +45,25 @@ function RootStack() {
   const home = !signedIn ? AUTH : !hasName ? COMPLETE_PROFILE : hasCouple ? APP : ONBOARDING;
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={signedIn && hasName && hasCouple} redirectTo={home}>
-        <Stack.Screen name="(app)" />
-      </Stack.Protected>
-      <Stack.Protected guard={signedIn && hasName && !hasCouple} redirectTo={home}>
-        <Stack.Screen name="onboarding" />
-      </Stack.Protected>
-      <Stack.Protected guard={signedIn && !hasName} redirectTo={home}>
-        <Stack.Screen name="complete-profile" />
-      </Stack.Protected>
-      <Stack.Protected guard={!signedIn} redirectTo={home}>
-        <Stack.Screen name="(auth)" />
-      </Stack.Protected>
-      <Stack.Screen name="settings" />
-      <Stack.Screen name="auth/callback" />
-      <Stack.Screen name="invite/[code]" />
-    </Stack>
+    <View style={{ flex: 1 }}>
+      {signedIn ? <AccountBar /> : null}
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Protected guard={signedIn && hasName && hasCouple} redirectTo={home}>
+          <Stack.Screen name="(app)" />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn && hasName && !hasCouple} redirectTo={home}>
+          <Stack.Screen name="onboarding" />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn && !hasName} redirectTo={home}>
+          <Stack.Screen name="complete-profile" />
+        </Stack.Protected>
+        <Stack.Protected guard={!signedIn} redirectTo={home}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
+        <Stack.Screen name="settings" />
+        <Stack.Screen name="auth/callback" />
+        <Stack.Screen name="invite/[code]" />
+      </Stack>
+    </View>
   );
 }

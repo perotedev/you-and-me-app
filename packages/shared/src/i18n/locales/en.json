@@ -65,7 +65,11 @@
   "account": {
     "title": "Account",
     "signedInAs": "Signed in as {{email}}",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "signOutConfirmTitle": "Sign out?",
+    "signOutConfirmBody": "Anything not saved on this screen will be lost.",
+    "signOutConfirm": "Sign out",
+    "cancel": "Cancel"
   },
   "onboarding": {
     "index": {
@@ -94,6 +98,7 @@
     "startedOnValue": "Together since {{date}}",
     "chooseDate": "Choose a date",
     "edit": "Edit",
+    "editTitle": "Edit your space",
     "save": "Save",
     "cancel": "Cancel",
     "partner": "Partner",

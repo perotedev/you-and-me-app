@@ -6,13 +6,13 @@ import { formatDate, type CoupleErrorKey } from 'shared';
 
 import { useAuth } from '@/auth';
 import { dateFromIso } from '@/components/dates';
+import { Dialog } from '@/components/Dialog';
 import { Button, colors, ErrorText } from '@/components/form';
 import { useLocale } from '@/i18n';
 
 import { leaveCouple, updateCouple } from './actions';
 import { CoupleDetailsForm } from './CoupleDetailsForm';
 import { canInvite, partnerOf, type Couple } from './fetchCouple';
-import { InvitePanel } from './InvitePanel';
 
 const HOME = '/';
 
@@ -50,7 +50,12 @@ export function CoupleSettings({ couple }: { couple: Couple }) {
         {t('couple.title')}
       </Text>
 
-      {editing ? (
+      <Dialog
+        visible={editing}
+        title={t('couple.editTitle')}
+        onClose={() => setEditing(false)}
+        testID="couple-edit-dialog"
+      >
         <CoupleDetailsForm
           initial={{ name: couple.name, startedOn: couple.startedOn }}
           submitTitle={t('couple.save')}
@@ -64,34 +69,32 @@ export function CoupleSettings({ couple }: { couple: Couple }) {
             return result.error;
           }}
         />
-      ) : (
-        <View style={styles.details}>
-          <Text style={styles.name} testID="settings-couple-name">
-            {couple.name}
-          </Text>
-          <Text style={styles.text}>
-            {t('couple.startedOnValue', {
-              date: formatDate(dateFromIso(couple.startedOn), 'long', formattingLocale),
-            })}
-          </Text>
-          <Text style={styles.label}>{t('couple.partner')}</Text>
-          <Text style={styles.text} testID="settings-partner">
-            {partner
-              ? partner.display_name
-              : canInvite(couple)
-                ? t('couple.noPartner')
-                : t('couple.partnerLeft')}
-          </Text>
-          <Button
-            title={t('couple.edit')}
-            onPress={() => setEditing(true)}
-            variant="secondary"
-            testID="couple-edit"
-          />
-        </View>
-      )}
+      </Dialog>
 
-      {!partner && canInvite(couple) ? <InvitePanel couple={couple} /> : null}
+      <View style={styles.details}>
+        <Text style={styles.name} testID="settings-couple-name">
+          {couple.name}
+        </Text>
+        <Text style={styles.text}>
+          {t('couple.startedOnValue', {
+            date: formatDate(dateFromIso(couple.startedOn), 'long', formattingLocale),
+          })}
+        </Text>
+        <Text style={styles.label}>{t('couple.partner')}</Text>
+        <Text style={styles.text} testID="settings-partner">
+          {partner
+            ? partner.display_name
+            : canInvite(couple)
+              ? t('couple.noPartner')
+              : t('couple.partnerLeft')}
+        </Text>
+        <Button
+          title={t('couple.edit')}
+          onPress={() => setEditing(true)}
+          variant="secondary"
+          testID="couple-edit"
+        />
+      </View>
 
       {confirmingLeave ? (
         <View style={styles.confirm} testID="leave-confirm">

@@ -65,7 +65,11 @@
   "account": {
     "title": "Cuenta",
     "signedInAs": "Sesión iniciada como {{email}}",
-    "signOut": "Cerrar sesión"
+    "signOut": "Cerrar sesión",
+    "signOutConfirmTitle": "¿Cerrar sesión?",
+    "signOutConfirmBody": "Se perderá lo que no se haya guardado en esta pantalla.",
+    "signOutConfirm": "Cerrar sesión",
+    "cancel": "Cancelar"
   },
   "onboarding": {
     "index": {
@@ -94,6 +98,7 @@
     "startedOnValue": "Juntos desde el {{date}}",
     "chooseDate": "Elige una fecha",
     "edit": "Editar",
+    "editTitle": "Editar el espacio",
     "save": "Guardar",
     "cancel": "Cancelar",
     "partner": "Pareja",

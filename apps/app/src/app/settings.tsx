@@ -1,32 +1,17 @@
-import { Stack, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LOCALE_NAMES, SUPPORTED_LOCALES, type LocaleChoice } from 'shared';
 
-import { useAuth } from '@/auth';
-import { Button } from '@/components/form';
-import { CoupleSettings } from '@/couple';
+import { SignOutControl, useAuth } from '@/auth';
+import { canInvite, CoupleSettings, InvitePanel, partnerOf } from '@/couple';
 import { useLocale } from '@/i18n';
-import { supabase } from '@/lib/supabase';
-
-const SIGN_IN = '/sign-in';
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
   const { choice, setLocale } = useLocale();
   const { user, couple } = useAuth();
-  const router = useRouter();
-  const [signingOut, setSigningOut] = useState(false);
-
-  async function onSignOut() {
-    if (!supabase) return;
-    setSigningOut(true);
-    // Ends only this device's session.
-    await supabase.auth.signOut({ scope: 'local' });
-    setSigningOut(false);
-    router.replace(SIGN_IN);
-  }
+  const showInvite = couple !== null && !partnerOf(couple, user?.id) && canInvite(couple);
 
   const options: { value: LocaleChoice; label: string; lang?: string }[] = [
     { value: 'device', label: t('settings.language.useDevice') },
@@ -41,7 +26,9 @@ export default function SettingsScreen() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Stack.Screen options={{ headerShown: true, title: t('settings.title') }} />
-      <Text style={styles.sectionTitle} accessibilityRole="header">
+      {couple ? <CoupleSettings couple={couple} /> : null}
+      {couple && showInvite ? <InvitePanel couple={couple} /> : null}
+      <Text style={[styles.sectionTitle, couple ? styles.spaced : null]} accessibilityRole="header">
         {t('settings.language.title')}
       </Text>
       <View accessibilityRole="radiogroup" style={styles.group}>
@@ -63,7 +50,6 @@ export default function SettingsScreen() {
           );
         })}
       </View>
-      {couple ? <CoupleSettings couple={couple} /> : null}
       {user ? (
         <>
           <Text style={[styles.sectionTitle, styles.spaced]} accessibilityRole="header">
@@ -72,13 +58,7 @@ export default function SettingsScreen() {
           <Text style={styles.optionLabel} testID="signed-in-as">
             {t('account.signedInAs', { email: user.email ?? '' })}
           </Text>
-          <Button
-            title={t('account.signOut')}
-            onPress={() => void onSignOut()}
-            loading={signingOut}
-            variant="secondary"
-            testID="sign-out"
-          />
+          <SignOutControl variant="section" testID="sign-out" />
         </>
       ) : null}
     </ScrollView>

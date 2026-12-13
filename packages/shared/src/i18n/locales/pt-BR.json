@@ -65,7 +65,11 @@
   "account": {
     "title": "Conta",
     "signedInAs": "Conectado como {{email}}",
-    "signOut": "Sair"
+    "signOut": "Sair",
+    "signOutConfirmTitle": "Sair da conta?",
+    "signOutConfirmBody": "O que não foi salvo nesta tela será perdido.",
+    "signOutConfirm": "Sair",
+    "cancel": "Cancelar"
   },
   "onboarding": {
     "index": {
@@ -94,6 +98,7 @@
     "startedOnValue": "Juntos desde {{date}}",
     "chooseDate": "Escolha uma data",
     "edit": "Editar",
+    "editTitle": "Editar o espaço",
     "save": "Salvar",
     "cancel": "Cancelar",
     "partner": "Par",
