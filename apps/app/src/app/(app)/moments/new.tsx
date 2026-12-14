@@ -1,8 +1,8 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text } from 'react-native';
-import { MAX_PHOTOS_PER_UPLOAD, type MomentErrorKey } from 'shared';
+import { initialEntryDate, MAX_PHOTOS_PER_UPLOAD, type MomentErrorKey } from 'shared';
 
 import { useAuth } from '@/auth';
 import { CenteredScreen } from '@/components/CenteredScreen';
@@ -25,12 +25,14 @@ export default function NewMomentScreen() {
   const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const router = useRouter();
+  // Set when adding from a chapter on the Story tab: the chapter's start date.
+  const { date } = useLocalSearchParams<{ date?: string }>();
   const { couple } = useAuth();
   const { locale } = useLocale();
   const uploads = usePhotoUploads();
   const photoSource = usePhotoSource('moment-photo-source');
 
-  const [initial] = useState(() => emptyMoment(locale));
+  const [initial] = useState(() => emptyMoment(locale, initialEntryDate(date)));
   const form = useMomentForm(initial);
   const [error, setError] = useState<MomentErrorKey | null>(null);
   const [busy, setBusy] = useState(false);

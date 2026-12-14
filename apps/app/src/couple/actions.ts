@@ -4,6 +4,7 @@ import {
   type AppLocale,
   type CoupleDetailsInput,
   type CoupleErrorKey,
+  type CoupleStage,
 } from 'shared';
 
 import { supabase } from '@/lib/supabase';
@@ -33,11 +34,16 @@ export function inviteLinkBase(): string {
   return base.endsWith('/') ? base : `${base}/`;
 }
 
-export async function createCouple(details: CoupleDetailsInput): Promise<ActionResult> {
+/** Creates the caller's space; its first chapter is the given relationship stage. */
+export async function createCouple(
+  details: CoupleDetailsInput,
+  stage: CoupleStage,
+): Promise<ActionResult> {
   if (!supabase) return GENERIC;
   const { error } = await supabase.rpc('create_couple', {
     name: details.name,
     started_on: details.startedOn,
+    stage,
   });
   return error ? fail(error) : { error: null, data: null };
 }

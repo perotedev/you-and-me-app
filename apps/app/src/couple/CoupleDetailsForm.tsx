@@ -2,38 +2,49 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, StyleSheet } from 'react-native';
 import {
+  chapterKindKey,
   COUPLE_NAME_MAX_LENGTH,
-  coupleDetailsSchema,
+  COUPLE_STAGES,
+  createCoupleSchema,
   coupleFormErrorKey,
+  DEFAULT_COUPLE_STAGE,
   type CoupleDetailsInput,
   type CoupleErrorKey,
+  type CoupleStage,
 } from 'shared';
 
 import { DateField } from '@/components/DateField';
 import { Button, ErrorText, Field } from '@/components/form';
+import { KindPicker } from '@/story/KindPicker';
 
 interface Props {
   initial?: CoupleDetailsInput;
   submitTitle: string;
-  /** Saves the validated details; returns an error key to show, or null on success. */
-  onSubmit: (details: CoupleDetailsInput) => Promise<CoupleErrorKey | null>;
+  /** Asks the relationship stage of the first chapter (only when creating a space). */
+  withStage?: boolean;
+  /**
+   * Saves the validated details and the chosen stage (the default stage when the picker is
+   * hidden); returns an error key to show, or null on success.
+   */
+  onSubmit: (details: CoupleDetailsInput, stage: CoupleStage) => Promise<CoupleErrorKey | null>;
   onCancel?: () => void;
 }
 
 type FieldErrors = { name?: CoupleErrorKey; startedOn?: CoupleErrorKey };
 
 /** Name and start date of the couple, with the same rules on create and edit. */
-export function CoupleDetailsForm({ initial, submitTitle, onSubmit, onCancel }: Props) {
+export function CoupleDetailsForm({ initial, submitTitle, withStage, onSubmit, onCancel }: Props) {
   const { t } = useTranslation();
   const [name, setName] = useState(initial?.name ?? '');
   const [startedOn, setStartedOn] = useState(initial?.startedOn ?? '');
+  const [stage, setStage] = useState<CoupleStage>(DEFAULT_COUPLE_STAGE);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [error, setError] = useState<CoupleErrorKey | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function submit() {
     setError(null);
-    const parsed = coupleDetailsSchema.safeParse({ name, startedOn });
+    const parsed = createCoupleSchema.safeParse({ name, startedOn, stage });
     if (!parsed.success) {
       const errors: FieldErrors = {};
       for (const issue of parsed.error.issues) {
@@ -47,7 +58,8 @@ export function CoupleDetailsForm({ initial, submitTitle, onSubmit, onCancel }: 
     }
     setFieldErrors({});
     setBusy(true);
-    const result = await onSubmit(parsed.data);
+    const { stage: chosen, ...details } = parsed.data;
+    const result = await onSubmit(details, chosen);
     setBusy(false);
     setError(result);
   }
@@ -73,6 +85,16 @@ export function CoupleDetailsForm({ initial, submitTitle, onSubmit, onCancel }: 
         error={fieldErrors.startedOn && t(fieldErrors.startedOn)}
         testID="couple-started-on-input"
       />
+      {withStage ? (
+        <KindPicker
+          label={t('onboarding.create.stageLabel')}
+          kinds={COUPLE_STAGES}
+          value={stage}
+          onChange={setStage}
+          nameOf={(kind) => t(chapterKindKey(kind))}
+          testID="couple-stage"
+        />
+      ) : null}
       <ErrorText>{error && t(error)}</ErrorText>
       <Button
         title={submitTitle}

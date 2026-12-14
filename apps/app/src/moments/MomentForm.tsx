@@ -34,11 +34,14 @@ export interface MomentFormInitial {
   language: AppLocale;
 }
 
-/** A new moment's starting values: today, in the given language. */
-export function emptyMoment(language: AppLocale): MomentFormInitial {
+/** A new moment's starting values: the given date (today by default), in the given language. */
+export function emptyMoment(
+  language: AppLocale,
+  happenedOn: string = localToday(),
+): MomentFormInitial {
   return {
     title: '',
-    happenedOn: localToday(),
+    happenedOn,
     endedOn: null,
     place: null,
     description: null,

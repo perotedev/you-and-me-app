@@ -99,7 +99,8 @@
     },
     "create": {
       "title": "Create your space",
-      "submit": "Create space"
+      "submit": "Create space",
+      "stageLabel": "Where are you now?"
     },
     "join": {
       "title": "Join your partner",
@@ -203,12 +204,18 @@
     "empty": "No chapters yet. Add the first one to start your story.",
     "addChapter": "Add chapter",
     "addMilestone": "Add milestone",
+    "addMilestoneHere": "Add a milestone to this chapter",
+    "addMomentHere": "Add a moment to this chapter",
+    "emptyChapter": "Nothing here yet",
     "back": "Back",
     "chapterKinds": {
+      "friendship": "Friendship",
       "dating": "Dating",
       "living_together": "Living together",
       "engaged": "Engaged",
       "married": "Married",
+      "parents": "With children",
+      "golden_years": "Golden years",
       "custom": "Something else"
     },
     "milestoneKinds": {

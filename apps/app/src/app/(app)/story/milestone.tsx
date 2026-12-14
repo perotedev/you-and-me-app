@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator } from 'react-native';
 import {
   availableMilestoneKinds,
-  localToday,
+  initialEntryDate,
   MILESTONE_NOTE_MAX_LENGTH,
   milestoneKindKey,
   milestoneSchema,
@@ -33,7 +33,8 @@ export default function MilestoneScreen() {
   const colors = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  // `date` is set when adding from a chapter on the Story tab: the chapter's start date.
+  const { id, date } = useLocalSearchParams<{ id?: string; date?: string }>();
   const { status, milestones } = useStory();
 
   const title = id ? t('story.milestoneForm.editTitle') : t('story.milestoneForm.newTitle');
@@ -54,7 +55,14 @@ export default function MilestoneScreen() {
       milestones.map((entry) => entry.kind),
       milestone?.kind,
     );
-    body = <MilestoneForm key={milestone?.id ?? 'new'} milestone={milestone} kinds={kinds} />;
+    body = (
+      <MilestoneForm
+        key={milestone?.id ?? 'new'}
+        milestone={milestone}
+        kinds={kinds}
+        initialDate={initialEntryDate(date)}
+      />
+    );
   }
 
   return (
@@ -70,14 +78,23 @@ type FieldErrors = {
   note?: StoryErrorKey;
 };
 
-function MilestoneForm({ milestone, kinds }: { milestone?: Milestone; kinds: MilestoneKind[] }) {
+function MilestoneForm({
+  milestone,
+  kinds,
+  initialDate,
+}: {
+  milestone?: Milestone;
+  kinds: MilestoneKind[];
+  /** Date of a new milestone. */
+  initialDate: string;
+}) {
   const { t } = useTranslation();
   const router = useRouter();
   const { couple } = useAuth();
   // "custom" is always offered, so the list is never empty.
   const [kind, setKind] = useState<MilestoneKind>(milestone?.kind ?? kinds[0] ?? 'custom');
   const [name, setName] = useState(milestone?.title ?? '');
-  const [happenedOn, setHappenedOn] = useState(milestone?.happenedOn ?? localToday());
+  const [happenedOn, setHappenedOn] = useState(milestone?.happenedOn ?? initialDate);
   const [note, setNote] = useState(milestone?.note ?? '');
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [error, setError] = useState<StoryErrorKey | null>(null);

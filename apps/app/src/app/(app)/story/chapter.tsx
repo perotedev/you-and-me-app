@@ -50,8 +50,15 @@ export default function ChapterScreen() {
       </>
     );
   } else {
+    // Suggest the next unused stage after the latest chapter, else the first unused one.
     const usedKinds = new Set(chapters.map((entry) => entry.kind));
-    const suggested = CHAPTER_KINDS.find((kind) => kind !== 'custom' && !usedKinds.has(kind));
+    const latest = chapters.reduce<(typeof chapters)[number] | undefined>(
+      (last, entry) => (!last || entry.startedOn > last.startedOn ? entry : last),
+      undefined,
+    );
+    const unused = CHAPTER_KINDS.filter((kind) => kind !== 'custom' && !usedKinds.has(kind));
+    const latestIndex = latest ? CHAPTER_KINDS.indexOf(latest.kind) : -1;
+    const suggested = unused.find((kind) => CHAPTER_KINDS.indexOf(kind) > latestIndex) ?? unused[0];
     body = (
       <ChapterForm key={chapter?.id ?? 'new'} chapter={chapter} defaultKind={suggested ?? CUSTOM} />
     );

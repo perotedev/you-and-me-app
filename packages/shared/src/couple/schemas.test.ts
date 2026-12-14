@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  COUPLE_STAGES,
   coupleDetailsSchema,
+  createCoupleSchema,
   daysTogether,
   formatInviteCode,
+  initialEntryDate,
   inviteCodeSchema,
   inviteEmailSchema,
   isIsoDate,
@@ -70,6 +73,47 @@ describe('coupleDetailsSchema', () => {
     expect(
       firstError(coupleDetailsSchema.safeParse({ name: 'Us', startedOn: localToday(tomorrow) })),
     ).toBe('couple.errors.futureDate');
+  });
+});
+
+describe('initialEntryDate', () => {
+  const today = '2026-12-14';
+
+  it.each([
+    ['2018-02-14', '2018-02-14'],
+    ['2026-12-14', '2026-12-14'],
+    ['2026-12-15', today],
+    ['2026-02-30', today],
+    ['14/02/2018', today],
+    ['', today],
+    [undefined, today],
+    [['2018-02-14'], today],
+  ])('%j → %s', (param, expected) => {
+    expect(initialEntryDate(param, today)).toBe(expected);
+  });
+});
+
+describe('createCoupleSchema', () => {
+  const details = { name: 'Ana & Bia', startedOn: '2018-02-14' };
+
+  it('defaults the stage to dating', () => {
+    expect(createCoupleSchema.parse(details)).toEqual({ ...details, stage: 'dating' });
+  });
+
+  it.each(COUPLE_STAGES)('accepts the %s stage', (stage) => {
+    expect(createCoupleSchema.parse({ ...details, stage }).stage).toBe(stage);
+  });
+
+  it.each(['custom', 'divorced', ''])('refuses the %j stage', (stage) => {
+    expect(firstError(createCoupleSchema.safeParse({ ...details, stage }))).toBe(
+      'couple.errors.generic',
+    );
+  });
+
+  it('keeps the couple details rules', () => {
+    expect(firstError(createCoupleSchema.safeParse({ ...details, name: ' ' }))).toBe(
+      'couple.errors.nameRequired',
+    );
   });
 });
 

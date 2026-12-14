@@ -33,6 +33,7 @@ const KEY_BY_CODE: Readonly<Record<string, CoupleErrorKey>> = {
   email_failed: 'couple.errors.emailFailed',
   not_found: 'couple.errors.restoreNotFound',
   expired: 'couple.errors.restoreExpired',
+  invalid_stage: 'couple.errors.generic',
 };
 
 const FORM_KEYS: ReadonlySet<string> = new Set<CoupleErrorKey>([

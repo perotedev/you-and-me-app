@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { isIsoDate, localToday } from '../couple/schemas';
+import { COUPLE_STAGES, isIsoDate, localToday } from '../couple/schemas';
 
 /**
  * Chapter and milestone schemas. Error messages are translation keys (`story.errors.*`),
@@ -8,7 +8,8 @@ import { isIsoDate, localToday } from '../couple/schemas';
  * chapters_and_milestones migration).
  */
 
-export const CHAPTER_KINDS = ['dating', 'living_together', 'engaged', 'married', 'custom'] as const;
+/** Chapter kinds in story order, which is also the order of the pickers. */
+export const CHAPTER_KINDS = [...COUPLE_STAGES, 'custom'] as const;
 export type ChapterKind = (typeof CHAPTER_KINDS)[number];
 
 export const MILESTONE_KINDS = [

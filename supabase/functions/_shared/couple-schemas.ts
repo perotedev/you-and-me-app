@@ -37,6 +37,14 @@ export function isIsoDate(value: string): boolean {
  * Whole days from `startedOn` to `today` (both `YYYY-MM-DD`), counted on the calendar, so
  * time zones and daylight saving never shift the result. Never negative.
  */
+/**
+ * The starting date of a new entry: a `date` route parameter when it is a valid
+ * `YYYY-MM-DD` not after today, otherwise today.
+ */
+export function initialEntryDate(param: unknown, today: string = localToday()): string {
+  return typeof param === 'string' && isIsoDate(param) && param <= today ? param : today;
+}
+
 export function daysTogether(startedOn: string, today: string = localToday()): number {
   const toUtc = (iso: string) => {
     const [year, month, day] = iso.split('-').map(Number) as [number, number, number];
@@ -68,6 +76,27 @@ export const coupleDetailsSchema = z.object({
     .refine((value) => value <= localToday(), { error: 'couple.errors.futureDate' }),
 });
 
+/**
+ * Relationship stages a couple can be in, in story order. Creating a space starts its
+ * first chapter with one of them; they are the chapter kinds without `custom`.
+ */
+export const COUPLE_STAGES = [
+  'friendship',
+  'dating',
+  'living_together',
+  'engaged',
+  'married',
+  'parents',
+  'golden_years',
+] as const;
+export type CoupleStage = (typeof COUPLE_STAGES)[number];
+export const DEFAULT_COUPLE_STAGE: CoupleStage = 'dating';
+
+/** Creating a space: the couple's details and the stage of its first chapter. */
+export const createCoupleSchema = coupleDetailsSchema.extend({
+  stage: z.enum(COUPLE_STAGES, { error: 'couple.errors.generic' }).default(DEFAULT_COUPLE_STAGE),
+});
+
 export const inviteCodeSchema = z.object({
   code: z
     .string()
@@ -97,6 +126,7 @@ export const sendInviteSchema = z.object({
 });
 
 export type CoupleDetailsInput = z.infer<typeof coupleDetailsSchema>;
+export type CreateCoupleInput = z.input<typeof createCoupleSchema>;
 export type InviteCodeInput = z.infer<typeof inviteCodeSchema>;
 export type InviteEmailInput = z.infer<typeof inviteEmailSchema>;
 export type SendInviteInput = z.infer<typeof sendInviteSchema>;

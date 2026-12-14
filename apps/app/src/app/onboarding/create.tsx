@@ -18,8 +18,9 @@ export default function CreateCoupleScreen() {
     <CenteredScreen title={t('onboarding.create.title')}>
       <CoupleDetailsForm
         submitTitle={t('onboarding.create.submit')}
-        onSubmit={async (details) => {
-          const result = await createCouple(details);
+        withStage
+        onSubmit={async (details, stage) => {
+          const result = await createCouple(details, stage);
           // With a couple the guards move on to the home screen.
           if (!result.error) await refreshCouple();
           return result.error;

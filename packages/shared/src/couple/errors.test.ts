@@ -18,6 +18,7 @@ describe('coupleErrorKey', () => {
     ['email_failed', 'couple.errors.emailFailed'],
     ['not_found', 'couple.errors.restoreNotFound'],
     ['expired', 'couple.errors.restoreExpired'],
+    ['invalid_stage', 'couple.errors.generic'],
   ])('maps %s to %s', (code, key) => {
     expect(coupleErrorKey(code)).toBe(key);
   });

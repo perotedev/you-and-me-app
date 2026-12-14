@@ -4,6 +4,7 @@ import { localToday } from '../couple/schemas';
 import {
   availableMilestoneKinds,
   chapterKindKey,
+  CHAPTER_KINDS,
   chapterSchema,
   milestoneKindKey,
   milestoneSchema,
@@ -19,6 +20,23 @@ const tomorrow = () => {
 };
 
 describe('chapterSchema', () => {
+  it('lists the kinds in story order, ending with custom', () => {
+    expect(CHAPTER_KINDS).toEqual([
+      'friendship',
+      'dating',
+      'living_together',
+      'engaged',
+      'married',
+      'parents',
+      'golden_years',
+      'custom',
+    ]);
+  });
+
+  it.each(['friendship', 'parents', 'golden_years'])('accepts the %s kind', (kind) => {
+    expect(chapterSchema.safeParse({ kind, startedOn: '2010-03-01' }).success).toBe(true);
+  });
+
   it('accepts a listed kind without a name and turns a blank name into null', () => {
     expect(chapterSchema.parse({ kind: 'engaged', title: '   ', startedOn: '2024-12-24' })).toEqual(
       {

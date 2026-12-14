@@ -233,7 +233,7 @@ isOneToOne: false
 { Args: { "couple_id": string }; Returns: undefined
                            },
 "create_couple":
-{ Args: { "name": string,"started_on": string }; Returns: string
+{ Args: { "name": string,"stage"?: string,"started_on": string }; Returns: string
                            },
 "create_invite":
 { Args: { "couple_id": string,"email"?: string }; Returns: {

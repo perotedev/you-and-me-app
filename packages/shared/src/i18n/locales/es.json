@@ -99,7 +99,8 @@
     },
     "create": {
       "title": "Crea su espacio",
-      "submit": "Crear espacio"
+      "submit": "Crear espacio",
+      "stageLabel": "¿En qué etapa están?"
     },
     "join": {
       "title": "Únete a tu pareja",
@@ -203,12 +204,18 @@
     "empty": "Todavía no hay capítulos. Añade el primero para empezar su historia.",
     "addChapter": "Añadir capítulo",
     "addMilestone": "Añadir hito",
+    "addMilestoneHere": "Añadir un hito a este capítulo",
+    "addMomentHere": "Añadir un momento a este capítulo",
+    "emptyChapter": "Nada aquí todavía",
     "back": "Volver",
     "chapterKinds": {
+      "friendship": "Amistad",
       "dating": "Noviazgo",
       "living_together": "Viviendo juntos",
       "engaged": "Compromiso",
       "married": "Matrimonio",
+      "parents": "Con hijos",
+      "golden_years": "Años dorados",
       "custom": "Otro"
     },
     "milestoneKinds": {
