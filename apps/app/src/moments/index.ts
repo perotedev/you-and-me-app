@@ -8,9 +8,5 @@ export {
   useMomentForm,
 } from './MomentForm';
 export { backToMoments, EDIT_MOMENT, MOMENT, MOMENTS, NEW_MOMENT } from './navigation';
-export { PhotoGrid } from './PhotoGrid';
-export { PhotoUploadList } from './PhotoUploadList';
-export { PhotoGallery } from './PhotoGallery';
 export { useMoments } from './useMoments';
-export { RemotePhoto } from './RemotePhoto';
-export { usePhotoUrls, type PhotoUrls } from './usePhotoUrls';
+export { MomentsList } from './MomentsList';

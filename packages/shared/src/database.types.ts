@@ -133,14 +133,14 @@ isOneToOne: false
                   ]
                 },"media": {
                   Row: {
-                    "byte_size": number,"couple_id": string,"created_at": string,"drive_connection_id": string | null,"height": number,"id": string,"kind": string,"mime_type": string,"moment_id": string,"status": string,"storage_key": string,"storage_provider": string,"taken_at": string | null,"thumb_byte_size": number,"thumb_key": string,"uploaded_by": string | null,"width": number
+                    "byte_size": number,"couple_id": string,"created_at": string,"drive_connection_id": string | null,"height": number,"id": string,"kind": string,"milestone_id": string | null,"mime_type": string,"moment_id": string | null,"status": string,"storage_key": string,"storage_provider": string,"taken_at": string | null,"thumb_byte_size": number,"thumb_key": string,"uploaded_by": string | null,"width": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "byte_size": number,"couple_id": string,"created_at"?: string,"drive_connection_id"?: string | null,"height": number,"id"?: string,"kind"?: string,"mime_type": string,"moment_id": string,"status"?: string,"storage_key": string,"storage_provider": string,"taken_at"?: string | null,"thumb_byte_size": number,"thumb_key": string,"uploaded_by"?: string | null,"width": number
+                    "byte_size": number,"couple_id": string,"created_at"?: string,"drive_connection_id"?: string | null,"height": number,"id"?: string,"kind"?: string,"milestone_id"?: string | null,"mime_type": string,"moment_id"?: string | null,"status"?: string,"storage_key": string,"storage_provider": string,"taken_at"?: string | null,"thumb_byte_size": number,"thumb_key": string,"uploaded_by"?: string | null,"width": number
                   }
                   Update: {
-                    "byte_size"?: number,"couple_id"?: string,"created_at"?: string,"drive_connection_id"?: string | null,"height"?: number,"id"?: string,"kind"?: string,"mime_type"?: string,"moment_id"?: string,"status"?: string,"storage_key"?: string,"storage_provider"?: string,"taken_at"?: string | null,"thumb_byte_size"?: number,"thumb_key"?: string,"uploaded_by"?: string | null,"width"?: number
+                    "byte_size"?: number,"couple_id"?: string,"created_at"?: string,"drive_connection_id"?: string | null,"height"?: number,"id"?: string,"kind"?: string,"milestone_id"?: string | null,"mime_type"?: string,"moment_id"?: string | null,"status"?: string,"storage_key"?: string,"storage_provider"?: string,"taken_at"?: string | null,"thumb_byte_size"?: number,"thumb_key"?: string,"uploaded_by"?: string | null,"width"?: number
                   }
                   Relationships: [
                     {
@@ -154,6 +154,12 @@ isOneToOne: false
       columns: ["drive_connection_id"]
 isOneToOne: false
       referencedRelation: "drive_connections"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "media_milestone_id_fkey"
+      columns: ["milestone_id"]
+isOneToOne: false
+      referencedRelation: "milestones"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "media_moment_id_fkey"
@@ -255,6 +261,11 @@ isOneToOne: false
 "expired_deleted_couples":
 { Args: Record<PropertyKey, never>; Returns: string[]
                            },
+"gallery_page":
+{ Args: { "before_at"?: string,"before_id"?: string,"page_size"?: number,"target_couple": string }; Returns: {
+              "available": boolean,"created_at": string,"entry_ended_on": string,"entry_happened_on": string,"entry_title": string,"height": number,"id": string,"milestone_id": string,"milestone_kind": string,"moment_id": string,"sort_at": string,"storage_key": string,"storage_provider": string,"taken_at": string,"thumb_key": string,"uploaded_by": string,"width": number
+            }[]
+                           },
 "is_couple_member":
 { Args: { "target": string }; Returns: boolean
                            },
@@ -291,7 +302,7 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "reserve_media":
-{ Args: { "files": Json,"quota": number,"target_moment": string,"uploader": string }; Returns: {
+{ Args: { "files": Json,"quota": number,"target_milestone": string,"target_moment": string,"uploader": string }; Returns: {
               "drive_connection_id": string,"folder_id": string,"media_id": string,"storage_key": string,"storage_provider": string,"thumb_key": string
             }[]
                            },

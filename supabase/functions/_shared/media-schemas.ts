@@ -33,10 +33,13 @@ export const uploadFileInfoSchema = z.object({
   takenAt: z.iso.datetime({ offset: true }).nullable(),
 });
 
-export const mediaUploadRequestSchema = z.object({
-  momentId: z.uuid(),
-  files: z.array(uploadFileInfoSchema).min(1).max(MAX_PHOTOS_PER_UPLOAD),
-});
+const uploadFiles = z.array(uploadFileInfoSchema).min(1).max(MAX_PHOTOS_PER_UPLOAD);
+
+/** Photos go to exactly one moment or one milestone. */
+export const mediaUploadRequestSchema = z.union([
+  z.strictObject({ momentId: z.uuid(), files: uploadFiles }),
+  z.strictObject({ milestoneId: z.uuid(), files: uploadFiles }),
+]);
 
 export const mediaCompleteRequestSchema = z.object({
   mediaIds: z.array(z.uuid()).min(1).max(MAX_PHOTOS_PER_UPLOAD),
@@ -52,6 +55,8 @@ export function hasJpegSignature(head: Uint8Array): boolean {
 
 export type UploadFileInfo = z.infer<typeof uploadFileInfoSchema>;
 export type MediaUploadRequest = z.infer<typeof mediaUploadRequestSchema>;
+/** Where uploaded photos go: a moment or a milestone. */
+export type PhotoTarget = { momentId: string } | { milestoneId: string };
 export type MediaCompleteRequest = z.infer<typeof mediaCompleteRequestSchema>;
 
 /** A signed upload permission for one Storage object (`uploadToSignedUrl(path, token, …)`). */

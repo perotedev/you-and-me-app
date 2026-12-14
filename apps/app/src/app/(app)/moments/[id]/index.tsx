@@ -23,11 +23,9 @@ import {
   EDIT_MOMENT,
   fetchMoment,
   momentWhen,
-  PhotoGrid,
-  PhotoGallery,
-  PhotoUploadList,
   type Moment,
 } from '@/moments';
+import { PhotoGrid, PhotoGallery, PhotoUploadList } from '@/photos';
 import { type Palette, useTheme, useThemedStyles } from '@/theme';
 
 type LoadState =
@@ -99,7 +97,7 @@ export default function MomentScreen() {
 
   async function sendPhotos() {
     // Waits for device processing: upload() sends only prepared photos.
-    if (await uploads.upload(moment.id)) uploads.clear();
+    if (await uploads.upload({ momentId: moment.id })) uploads.clear();
     await reload();
   }
 

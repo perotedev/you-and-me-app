@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { Profile } from '@/auth';
-import { RemotePhoto } from '@/moments/RemotePhoto';
+import { RemotePhoto } from '@/photos/RemotePhoto';
 import { type Palette, useThemedStyles } from '@/theme';
 
 import { useAvatarUrl } from './useAvatarUrl';

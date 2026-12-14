@@ -244,7 +244,9 @@
       "noteLabel": "Nota (opcional)",
       "delete": "Eliminar hito",
       "deleteTitle": "¿Eliminar este hito?",
-      "deleteBody": "Esto no se puede deshacer."
+      "deleteBody": "Esto no se puede deshacer.",
+      "deleteBody_one": "Su foto también se borra. Esto no se puede deshacer.",
+      "deleteBody_other": "Sus {{count}} fotos también se borran. Esto no se puede deshacer."
     },
     "form": {
       "nameLabel": "Nombre",
@@ -262,7 +264,9 @@
       "dateTaken": "Otro capítulo ya empieza en esta fecha.",
       "kindTaken": "Ya tienen este hito.",
       "generic": "Algo salió mal. Inténtalo de nuevo."
-    }
+    },
+    "inChapter": "Capítulo: {{name}}",
+    "noPhotos": "Todavía no hay fotos."
   },
   "appearance": {
     "title": "Apariencia",
@@ -363,7 +367,8 @@
       "camera": "Hacer foto",
       "library": "Elegir de la galería",
       "cancel": "Cancelar"
-    }
+    },
+    "notStoredMilestone": "Algunas fotos no se guardaron. El hito se guardó."
   },
   "profile": {
     "title": "Tu perfil",
@@ -418,7 +423,8 @@
     "home": "Inicio",
     "moments": "Momentos",
     "story": "Historia",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "gallery": "Galería"
   },
   "actions": {
     "back": "Volver",
@@ -430,9 +436,34 @@
     "newMoment": "Nuevo momento",
     "previous": "Foto anterior",
     "next": "Foto siguiente",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "addPhotos": "Añadir fotos"
   },
   "branding": {
     "logo": "Logo de You & Me: una carpeta de fotos y vídeos con un corazón"
+  },
+  "gallery": {
+    "title": "Galería",
+    "photos": "Fotos",
+    "moments": "Momentos",
+    "empty": "Todavía no hay fotos. Usa + para añadir las primeras.",
+    "loadError": "No se pudieron cargar las fotos.",
+    "retry": "Intentar de nuevo",
+    "takenOn": "Tomada el {{date}}",
+    "openEntry": "Abrir {{name}}"
+  },
+  "quickAdd": {
+    "title": "¿Dónde guardar estas fotos?",
+    "suggested": "Mismo día",
+    "newMoment": "Nuevo momento",
+    "newMilestone": "Nuevo hito",
+    "other": "Otro momento o hito",
+    "search": "Buscar por nombre",
+    "noResults": "No se encontró nada.",
+    "moment": "Momento",
+    "milestone": "Hito",
+    "back": "Volver a las opciones",
+    "close": "Cerrar",
+    "addTo": "Añadir las fotos a {{name}}"
   }
 }

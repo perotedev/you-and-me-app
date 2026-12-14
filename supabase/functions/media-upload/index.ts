@@ -1,4 +1,5 @@
-// media-upload: reserves quota for a moment's photos and returns upload permissions.
+// media-upload: reserves quota for the photos of a moment or a milestone and returns upload
+// permissions.
 // The bytes go from the device straight to Storage, or, when the couple has a connected Google
 // Drive, the full photo goes to a Drive resumable session and only the thumbnail to Storage.
 // Never log tokens, signed URLs or session URLs.
@@ -39,17 +40,18 @@ Deno.serve(async (request) => {
   }
   const parsed = mediaUploadRequestSchema.safeParse(body);
   if (!parsed.success) return reply(400, { error: 'invalid_input' });
-  const { momentId } = parsed.data;
+  const momentId = 'momentId' in parsed.data ? parsed.data.momentId : null;
+  const milestoneId = 'milestoneId' in parsed.data ? parsed.data.milestoneId : null;
   const sizes = parsed.data.files.map((file) => file.byteSize);
 
-  // Through RLS: only members of the moment's couple see it.
-  const { data: moment } = await asUser
-    .from('moments')
+  // Through RLS: only members of the target's couple see it.
+  const { data: target } = await asUser
+    .from(momentId ? 'moments' : 'milestones')
     .select('couple_id')
-    .eq('id', momentId)
+    .eq('id', momentId ?? milestoneId ?? '')
     .maybeSingle();
-  if (!moment) return reply(403, { error: 'not_member' });
-  const coupleId = moment.couple_id as string;
+  if (!target) return reply(403, { error: 'not_member' });
+  const coupleId = target.couple_id as string;
 
   // Abandoned uploads of this couple stop holding quota. A Drive photo still pending has no
   // file of ours to remove: an unfinished resumable session expires on Google's side.
@@ -82,6 +84,7 @@ Deno.serve(async (request) => {
   const reserve = () =>
     admin.rpc('reserve_media', {
       target_moment: momentId,
+      target_milestone: milestoneId,
       uploader: user.id,
       files: parsed.data.files,
       quota: SUPABASE_STORAGE_QUOTA_BYTES,

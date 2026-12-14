@@ -244,7 +244,9 @@
       "noteLabel": "Note (optional)",
       "delete": "Delete milestone",
       "deleteTitle": "Delete this milestone?",
-      "deleteBody": "This cannot be undone."
+      "deleteBody": "This cannot be undone.",
+      "deleteBody_one": "Its photo is deleted too. This cannot be undone.",
+      "deleteBody_other": "Its {{count}} photos are deleted too. This cannot be undone."
     },
     "form": {
       "nameLabel": "Name",
@@ -262,7 +264,9 @@
       "dateTaken": "Another chapter already starts on this date.",
       "kindTaken": "You already have this milestone.",
       "generic": "Something went wrong. Try again."
-    }
+    },
+    "inChapter": "Chapter: {{name}}",
+    "noPhotos": "No photos yet."
   },
   "appearance": {
     "title": "Appearance",
@@ -363,7 +367,8 @@
       "camera": "Take photo",
       "library": "Choose from gallery",
       "cancel": "Cancel"
-    }
+    },
+    "notStoredMilestone": "Some photos were not stored. The milestone was saved."
   },
   "profile": {
     "title": "Your profile",
@@ -418,7 +423,8 @@
     "home": "Home",
     "moments": "Moments",
     "story": "Story",
-    "settings": "Settings"
+    "settings": "Settings",
+    "gallery": "Gallery"
   },
   "actions": {
     "back": "Back",
@@ -430,9 +436,34 @@
     "newMoment": "New moment",
     "previous": "Previous photo",
     "next": "Next photo",
-    "settings": "Settings"
+    "settings": "Settings",
+    "addPhotos": "Add photos"
   },
   "branding": {
     "logo": "You & Me logo: a folder of photos and videos with a heart"
+  },
+  "gallery": {
+    "title": "Gallery",
+    "photos": "Photos",
+    "moments": "Moments",
+    "empty": "No photos yet. Use + to add the first ones.",
+    "loadError": "Could not load the photos.",
+    "retry": "Try again",
+    "takenOn": "Taken on {{date}}",
+    "openEntry": "Open {{name}}"
+  },
+  "quickAdd": {
+    "title": "Where do these photos go?",
+    "suggested": "Same day",
+    "newMoment": "New moment",
+    "newMilestone": "New milestone",
+    "other": "Another moment or milestone",
+    "search": "Search by name",
+    "noResults": "Nothing found.",
+    "moment": "Moment",
+    "milestone": "Milestone",
+    "back": "Back to the choices",
+    "close": "Close",
+    "addTo": "Add the photos to {{name}}"
   }
 }

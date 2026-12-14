@@ -1,9 +1,18 @@
-import type { MediaCompleteResponse, PhotoUpload, SignedUpload, UploadFileInfo } from 'shared';
+import type {
+  MediaCompleteResponse,
+  PhotoTarget,
+  PhotoUpload,
+  SignedUpload,
+  UploadFileInfo,
+} from 'shared';
 
 /** A stored photo as the screens use it (a ready `media` row). */
 export interface MediaItem {
   id: string;
-  momentId: string;
+  /** The moment the photo belongs to, or null when it belongs to a milestone. */
+  momentId: string | null;
+  /** The milestone the photo belongs to, or null when it belongs to a moment. */
+  milestoneId: string | null;
   storageKey: string;
   thumbKey: string;
   /** Where the full-size photo is kept; thumbnails are always in Supabase Storage. */
@@ -37,7 +46,7 @@ export class StorageError extends Error {
  */
 export interface StorageProvider {
   /** Reserves quota and returns one session per file, in order. Throws StorageError. */
-  createUploadSessions(momentId: string, files: UploadFileInfo[]): Promise<UploadSession[]>;
+  createUploadSessions(target: PhotoTarget, files: UploadFileInfo[]): Promise<UploadSession[]>;
   /** Sends both files of one photo; `onProgress` gets 0..1. Throws on failure. */
   upload(
     session: UploadSession,

@@ -47,8 +47,8 @@ function put(upload: PhotoUpload, file: Blob, onProgress: (loaded: number) => vo
 }
 
 export const supabaseStorage: StorageProvider = {
-  async createUploadSessions(momentId, files) {
-    const data = await invoke<MediaUploadResponse>('media-upload', { momentId, files });
+  async createUploadSessions(target, files) {
+    const data = await invoke<MediaUploadResponse>('media-upload', { ...target, files });
     return data.uploads satisfies UploadSession[];
   },
 

@@ -81,7 +81,7 @@ select throws_ok($$ delete from public.drive_connections $$, '42501', null, 'mem
 select throws_ok($$ select public.drive_token(pg_temp.val('conn')::uuid) $$, '42501', null, 'members cannot read the token');
 select throws_ok($$ select public.drive_store_token(pg_temp.val('conn')::uuid, 'x') $$, '42501', null, 'members cannot store a token');
 select throws_ok($$ select public.drive_disconnect(pg_temp.val('conn')::uuid) $$, '42501', null, 'members cannot disconnect directly');
-select throws_ok($$ select * from public.reserve_media(pg_temp.val('moment')::uuid, 'a0000000-0000-0000-0000-00000000000a', '[]'::jsonb, 1) $$,
+select throws_ok($$ select * from public.reserve_media(pg_temp.val('moment')::uuid, null, 'a0000000-0000-0000-0000-00000000000a', '[]'::jsonb, 1) $$,
   '42501', null, 'members cannot reserve directly');
 reset role;
 set local role anon;
@@ -94,7 +94,7 @@ reset role;
 select set_config('request.jwt.claims', '{"role":"service_role"}', true);
 set local role service_role;
 create temporary table reserved as
-  select * from public.reserve_media(pg_temp.val('moment')::uuid, 'b0000000-0000-0000-0000-00000000000b',
+  select * from public.reserve_media(pg_temp.val('moment')::uuid, null, 'b0000000-0000-0000-0000-00000000000b',
     '[{"width":100,"height":100,"byteSize":1000000,"thumbByteSize":100}]'::jsonb, 500);
 grant select on reserved to service_role;
 select is((select storage_provider from reserved), 'gdrive', 'with a connected Drive, photos go to the Drive');
@@ -102,7 +102,7 @@ select is((select storage_key from reserved), 'pending', 'the Drive file id is s
 select is((select folder_id from reserved), 'folder-1', 'the folder is returned for the upload session');
 select ok((select thumb_key from reserved) like pg_temp.val('ab') || '/%_thumb.jpg', 'the thumbnail stays in Supabase Storage');
 select is(public.media_usage(pg_temp.val('ab')::uuid), 100::bigint, 'a Drive photo counts only its thumbnail');
-select throws_ok($$ select * from public.reserve_media(pg_temp.val('cidmoment')::uuid, 'c0000000-0000-0000-0000-00000000000c',
+select throws_ok($$ select * from public.reserve_media(pg_temp.val('cidmoment')::uuid, null, 'c0000000-0000-0000-0000-00000000000c',
     '[{"width":100,"height":100,"byteSize":1000000,"thumbByteSize":100}]'::jsonb, 500) $$,
   'P0001', 'quota_exceeded', 'without a Drive, the full photo counts toward the quota');
 reset role;
@@ -128,7 +128,7 @@ select public.drive_disconnect(pg_temp.val('conn')::uuid);
 select is((select status from public.drive_connections where id = pg_temp.val('conn')::uuid), 'disconnected',
   'the connection is marked disconnected');
 select is(public.drive_token(pg_temp.val('conn')::uuid), null, 'and its token is gone');
-select is((select storage_provider from public.reserve_media(pg_temp.val('moment')::uuid, 'a0000000-0000-0000-0000-00000000000a',
+select is((select storage_provider from public.reserve_media(pg_temp.val('moment')::uuid, null, 'a0000000-0000-0000-0000-00000000000a',
     '[{"width":100,"height":100,"byteSize":100,"thumbByteSize":10}]'::jsonb, 100000)), 'supabase',
   'after disconnecting, new photos go to Supabase Storage');
 reset role;

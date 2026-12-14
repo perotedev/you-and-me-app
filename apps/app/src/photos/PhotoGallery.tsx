@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   FlatList,
@@ -28,20 +28,31 @@ import { ZoomablePhoto } from './ZoomablePhoto';
 const FADE = 'fade';
 const IS_WEB = Platform.OS === 'web';
 
-interface Props {
-  photos: MediaItem[];
+interface Props<P extends MediaItem> {
+  photos: P[];
   /** The photo to open at, or null when the gallery is closed. */
   initialIndex: number | null;
   onClose: () => void;
   /** Deletes the photo; returns an error text, or null when it is gone. */
-  onDelete: (photo: MediaItem) => Promise<string | null>;
+  onDelete: (photo: P) => Promise<string | null>;
+  /** Shown under the photo, for example where it belongs. */
+  info?: (photo: P) => ReactNode;
+  /** Thumbnail links already fetched by the caller, so the viewer does not ask again. */
+  thumbUrls?: Map<string, string>;
 }
 
 /**
  * A moment's photos full screen: swipe (or buttons and arrow keys on web) between them,
  * zoom, share the photo file and delete the photo on screen.
  */
-export function PhotoGallery({ photos, initialIndex, onClose, onDelete }: Props) {
+export function PhotoGallery<P extends MediaItem>({
+  photos,
+  initialIndex,
+  onClose,
+  onDelete,
+  info,
+  thumbUrls,
+}: Props<P>) {
   const visible = initialIndex !== null && photos.length > 0;
 
   useEffect(() => {
@@ -59,6 +70,8 @@ export function PhotoGallery({ photos, initialIndex, onClose, onDelete }: Props)
             initialIndex={Math.min(initialIndex ?? 0, photos.length - 1)}
             onClose={onClose}
             onDelete={onDelete}
+            info={info}
+            thumbUrls={thumbUrls}
           />
         ) : null}
       </GestureHandlerRootView>
@@ -101,19 +114,23 @@ function useFullUrls(photos: MediaItem[], index: number) {
   return { urls, failed };
 }
 
-interface GalleryProps {
-  photos: MediaItem[];
+interface GalleryProps<P extends MediaItem> extends Omit<Props<P>, 'initialIndex'> {
   initialIndex: number;
-  onClose: () => void;
-  onDelete: (photo: MediaItem) => Promise<string | null>;
 }
 
-function Gallery({ photos, initialIndex, onClose, onDelete }: GalleryProps) {
+function Gallery<P extends MediaItem>({
+  photos,
+  initialIndex,
+  onClose,
+  onDelete,
+  info,
+  thumbUrls,
+}: GalleryProps<P>) {
   const styles = useThemedStyles(makeStyles);
   const colors = useTheme();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
-  const list = useRef<FlatList<MediaItem>>(null);
+  const list = useRef<FlatList<P>>(null);
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   const [index, setIndex] = useState(initialIndex);
   const [zoomed, setZoomed] = useState(false);
@@ -124,7 +141,8 @@ function Gallery({ photos, initialIndex, onClose, onDelete }: GalleryProps) {
   // After a delete the list is shorter: stay on the photo that took the deleted one's place.
   const current = Math.min(index, photos.length - 1);
   const photo = photos[current];
-  const thumbs = usePhotoUrls(photos, 'thumb');
+  const fetchedThumbs = usePhotoUrls(thumbUrls ? [] : photos, 'thumb');
+  const thumbs = thumbUrls ? { urls: thumbUrls } : fetchedThumbs;
   const full = useFullUrls(photos, current);
 
   const show = useCallback(
@@ -295,6 +313,8 @@ function Gallery({ photos, initialIndex, onClose, onDelete }: GalleryProps) {
         ) : null}
       </View>
 
+      {photo && info ? <View style={styles.info}>{info(photo)}</View> : null}
+
       <ConfirmDialog
         visible={confirming}
         title={t('moments.detail.deletePhotoTitle')}
@@ -333,6 +353,7 @@ const makeStyles = (colors: Palette) =>
     position: { color: colors.white, fontSize: 15 },
     error: { color: colors.white, fontSize: 15, textAlign: 'center', paddingHorizontal: 16 },
     body: { flex: 1 },
+    info: { paddingHorizontal: 16, paddingVertical: 12, gap: 4 },
     arrow: {
       position: 'absolute',
       top: '50%',

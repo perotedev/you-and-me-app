@@ -13,3 +13,4 @@ export { supabaseStorage } from './supabaseStorage';
 export { useStorageLabel } from './useStorageLabel';
 export { sharePhoto } from './share';
 export { usePhotoUploads, type UploadItem } from './usePhotoUploads';
+export { MEDIA_COLUMNS, toMediaItem, toMediaItems, type MediaRow } from './rows';

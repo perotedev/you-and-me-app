@@ -11,10 +11,12 @@ import { ICONS } from '@/components/icons';
 import { useLocale } from '@/i18n';
 import { type MediaItem } from '@/media';
 import { type Moment } from '@/moments/data';
-import { MOMENT, momentWhen, NEW_MOMENT, RemotePhoto, usePhotoUrls } from '@/moments';
+import { MOMENT, momentWhen, NEW_MOMENT } from '@/moments';
+import { RemotePhoto, usePhotoUrls } from '@/photos';
 import {
   CHAPTER_FORM,
   chapterName,
+  MILESTONE,
   MILESTONE_FORM,
   milestoneName,
   useStory,
@@ -33,10 +35,12 @@ export default function StoryScreen() {
   const { t } = useTranslation();
   const { formattingLocale } = useLocale();
   const router = useRouter();
-  const { status, story, moments } = useStory();
+  const { status, story, moments, milestones } = useStory();
 
   // One request for every cover thumbnail on the timeline.
-  const covers = moments.flatMap((moment) => moment.photos.slice(0, 1)) satisfies MediaItem[];
+  const covers = [...moments, ...milestones].flatMap((entry) =>
+    entry.photos.slice(0, 1),
+  ) satisfies MediaItem[];
   const { urls: coverUrls, ready: coversReady } = usePhotoUrls(covers, 'thumb');
 
   const formatted = (iso: string) => formatDate(dateFromIso(iso), 'long', formattingLocale);
@@ -83,21 +87,38 @@ export default function StoryScreen() {
   function milestoneRow(milestone: Milestone) {
     const name = milestoneName(milestone, t);
     const date = formatted(milestone.happenedOn);
+    const cover = milestone.photos[0];
+    const coverUri = cover ? coverUrls.get(cover.id) : undefined;
     return (
       <Pressable
         key={`milestone-${milestone.id}`}
         accessibilityRole="link"
         accessibilityLabel={`${name}, ${date}`}
-        onPress={() => router.push({ pathname: MILESTONE_FORM, params: { id: milestone.id } })}
+        onPress={() => router.push({ pathname: MILESTONE, params: { id: milestone.id } })}
         style={styles.entry}
         testID={`milestone-${milestone.id}`}
       >
         <View style={styles.thumb}>
-          <Ionicons name={ICONS.milestone} size={24} color={colors.primary} />
+          {cover ? (
+            <RemotePhoto
+              uri={coverUri}
+              cacheKey={`${cover.id}-thumb`}
+              failed={coversReady && !coverUri}
+              style={styles.thumbImage}
+              testID={`milestone-${milestone.id}-cover`}
+            />
+          ) : (
+            <Ionicons name={ICONS.milestone} size={24} color={colors.primary} />
+          )}
         </View>
         <View style={styles.entryText}>
           <Text style={styles.entryTitle}>{name}</Text>
           <Text style={styles.muted}>{date}</Text>
+          {milestone.photos.length > 0 ? (
+            <Text style={styles.muted}>
+              {t('moments.photoCount', { count: milestone.photos.length })}
+            </Text>
+          ) : null}
           {milestone.note ? <Text style={styles.note}>{milestone.note}</Text> : null}
         </View>
       </Pressable>

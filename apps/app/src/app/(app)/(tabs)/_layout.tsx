@@ -28,12 +28,12 @@ export default function TabsLayout() {
             testID="tab-home"
           />
         </TabTrigger>
-        <TabTrigger name="moments" href="/moments" asChild>
+        <TabTrigger name="gallery" href="/gallery" asChild>
           <TabButton
-            icon="moments"
-            iconSelected="momentsSelected"
-            label={t('nav.moments')}
-            testID="tab-moments"
+            icon="gallery"
+            iconSelected="gallerySelected"
+            label={t('nav.gallery')}
+            testID="tab-gallery"
           />
         </TabTrigger>
         <TabTrigger name="story" href="/story" asChild>

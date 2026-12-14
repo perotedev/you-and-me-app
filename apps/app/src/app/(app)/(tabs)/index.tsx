@@ -13,7 +13,8 @@ import { ICONS } from '@/components/icons';
 import { canInvite, InvitePanel, partnerOf } from '@/couple';
 import { useLocale } from '@/i18n';
 import { envResult } from '@/lib/env';
-import { MOMENT, MOMENTS, momentWhen, NEW_MOMENT, useMoments } from '@/moments';
+import { MOMENT, MOMENTS, momentWhen, useMoments } from '@/moments';
+import { QUICK_ADD } from '@/photos';
 import { Avatar } from '@/profile';
 import { chapterName, STORY, useStory } from '@/story';
 import { type Palette, useTheme, useThemedStyles } from '@/theme';
@@ -194,9 +195,9 @@ export default function HomeScreen() {
         )}
       </ScrollView>
       <Fab
-        label={t('actions.newMoment')}
-        onPress={() => router.push(NEW_MOMENT)}
-        testID="fab-new-moment"
+        label={t('actions.addPhotos')}
+        onPress={() => router.push(QUICK_ADD)}
+        testID="fab-add-photos"
       />
     </View>
   );

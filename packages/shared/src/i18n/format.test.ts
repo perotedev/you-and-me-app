@@ -19,6 +19,12 @@ describe('formatDate', () => {
     expect(formatDate(valentines, 'long', 'en-US')).toBe('February 14, 2026');
     expect(formatDate(valentines, 'long', 'es')).toBe('14 de febrero de 2026');
   });
+
+  it('formats a month heading with the month name and year', () => {
+    expect(formatDate(valentines, 'month', 'pt-BR')).toBe('fevereiro de 2026');
+    expect(formatDate(valentines, 'month', 'en-US')).toBe('February 2026');
+    expect(formatDate(valentines, 'month', 'es')).toBe('febrero de 2026');
+  });
 });
 
 describe('formatDateTime', () => {

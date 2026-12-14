@@ -24,6 +24,7 @@ describe('mediaUploadRequestSchema', () => {
   it('accepts up to 20 files', () => {
     const files = Array.from({ length: MAX_PHOTOS_PER_UPLOAD }, () => file);
     expect(mediaUploadRequestSchema.safeParse({ momentId, files }).success).toBe(true);
+    expect(mediaUploadRequestSchema.safeParse({ milestoneId: momentId, files }).success).toBe(true);
   });
 
   it('accepts a taken-at timestamp', () => {
@@ -38,6 +39,9 @@ describe('mediaUploadRequestSchema', () => {
     ['no files', { momentId, files: [] }],
     ['21 files', { momentId, files: Array.from({ length: 21 }, () => file) }],
     ['a bad moment id', { momentId: 'x', files: [file] }],
+    ['a bad milestone id', { milestoneId: 'x', files: [file] }],
+    ['both a moment and a milestone', { momentId, milestoneId: momentId, files: [file] }],
+    ['neither a moment nor a milestone', { files: [file] }],
     ['a photo over 2048 px', { momentId, files: [{ ...file, width: 4000 }] }],
     ['a file over 5 MB', { momentId, files: [{ ...file, byteSize: 6 * 1024 * 1024 }] }],
     ['an empty thumbnail', { momentId, files: [{ ...file, thumbByteSize: 0 }] }],

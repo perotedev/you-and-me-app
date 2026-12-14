@@ -129,3 +129,20 @@ export function buildStory<
 
   return story;
 }
+
+/**
+ * The chapter an entry dated `date` belongs to: the last one started on or before it, by
+ * the same rule as `buildStory`; null before the first chapter.
+ */
+export function chapterFor<C extends TimelineChapter>(
+  chapters: readonly C[],
+  date: string,
+): C | null {
+  let owner: C | null = null;
+  for (const chapter of chapters) {
+    if (chapter.startedOn <= date && (!owner || chapter.startedOn > owner.startedOn)) {
+      owner = chapter;
+    }
+  }
+  return owner;
+}

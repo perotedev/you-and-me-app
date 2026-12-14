@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { mediaErrorKey, type MediaErrorKey } from 'shared';
+import { mediaErrorKey, type MediaErrorKey, type PhotoTarget } from 'shared';
 
 import type { PhotoSource } from './photoSource';
 import { pickPhotos, preparePhoto, type PickedPhoto, type PreparedPhoto } from './preparePhoto';
@@ -24,10 +24,11 @@ export interface UsePhotoUploads {
   items: UploadItem[];
   busy: boolean;
   /** Opens the picker for as many photos as are still allowed. */
-  pick: (limit: number, source?: PhotoSource) => Promise<void>;
+  pick: (limit: number, source?: PhotoSource) => Promise<number>;
   remove: (key: string) => void;
   /** Uploads waiting and failed photos to the moment; true when every photo is stored. */
-  upload: (momentId: string) => Promise<boolean>;
+  /** Uploads the waiting and failed photos to a moment or a milestone. */
+  upload: (destination: PhotoTarget) => Promise<boolean>;
   clear: () => void;
 }
 
@@ -71,7 +72,7 @@ export function usePhotoUploads(provider: StorageProvider = supabaseStorage): Us
   const pick = useCallback(
     async (limit: number, source: PhotoSource = 'library') => {
       const picked = await pickPhotos(limit, source);
-      if (picked.length === 0) return;
+      if (picked.length === 0) return 0;
       commit([
         ...current.current,
         ...picked.map<UploadItem>((photo) => ({
@@ -84,6 +85,7 @@ export function usePhotoUploads(provider: StorageProvider = supabaseStorage): Us
       ]);
       // One at a time: decoding many full-size photos at once can exhaust a phone's memory.
       for (const photo of picked) await prepare(photo);
+      return picked.length;
     },
     [commit, prepare],
   );
@@ -96,7 +98,7 @@ export function usePhotoUploads(provider: StorageProvider = supabaseStorage): Us
   const clear = useCallback(() => commit([]), [commit]);
 
   const upload = useCallback(
-    async (momentId: string) => {
+    async (destination: PhotoTarget) => {
       const targets = current.current.filter(
         (item) => (item.status === 'waiting' || item.status === 'failed') && item.prepared,
       );
@@ -108,7 +110,7 @@ export function usePhotoUploads(provider: StorageProvider = supabaseStorage): Us
         if (needSession.length > 0) {
           try {
             const sessions = await provider.createUploadSessions(
-              momentId,
+              destination,
               needSession.map((item) => item.prepared!.info),
             );
             needSession.forEach((item, index) => patch(item.key, { session: sessions[index] }));

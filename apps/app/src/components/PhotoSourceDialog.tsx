@@ -14,11 +14,13 @@ interface Props {
   visible: boolean;
   onChoose: (source: PhotoSource) => void;
   onClose: () => void;
+  /** Closed without choosing a source. */
+  onCancel?: () => void;
   testID: string;
 }
 
 /** Asks "Take photo" or "Choose from gallery"; checks the camera permission first. */
-export function PhotoSourceDialog({ visible, onChoose, onClose, testID }: Props) {
+export function PhotoSourceDialog({ visible, onChoose, onClose, onCancel, testID }: Props) {
   const { t } = useTranslation();
   const [denied, setDenied] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -26,6 +28,7 @@ export function PhotoSourceDialog({ visible, onChoose, onClose, testID }: Props)
   function close() {
     setDenied(false);
     onClose();
+    onCancel?.();
   }
 
   function choose(source: PhotoSource) {
@@ -70,19 +73,22 @@ export function PhotoSourceDialog({ visible, onChoose, onClose, testID }: Props)
 }
 
 /**
- * Where new photos come from. `open(onChoose)` shows the source dialog on a phone; on web
- * there is no camera choice, so it chooses the gallery (the file chooser) directly.
+ * Where new photos come from. `open(onChoose, onCancel)` shows the source dialog on a phone;
+ * on web there is no camera choice, so it chooses the gallery (the file chooser) directly.
+ * `onCancel` runs when the dialog is closed without a choice.
  */
 export function usePhotoSource(testID: string) {
   const [visible, setVisible] = useState(false);
   const pending = useRef<((source: PhotoSource) => void) | null>(null);
+  const cancelled = useRef<(() => void) | null>(null);
 
-  const open = useCallback((onChoose: (source: PhotoSource) => void) => {
+  const open = useCallback((onChoose: (source: PhotoSource) => void, onCancel?: () => void) => {
     if (Platform.OS === 'web') {
       onChoose(LIBRARY);
       return;
     }
     pending.current = onChoose;
+    cancelled.current = onCancel ?? null;
     setVisible(true);
   }, []);
 
@@ -91,6 +97,7 @@ export function usePhotoSource(testID: string) {
       visible={visible}
       onChoose={(source) => pending.current?.(source)}
       onClose={() => setVisible(false)}
+      onCancel={() => cancelled.current?.()}
       testID={testID}
     />
   );

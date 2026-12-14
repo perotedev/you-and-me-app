@@ -8,6 +8,14 @@ import {
 } from 'shared';
 
 import { supabase } from '@/lib/supabase';
+import {
+  MEDIA_COLUMNS,
+  StorageError,
+  supabaseStorage,
+  toMediaItems,
+  type MediaItem,
+  type MediaRow,
+} from '@/media';
 
 export interface Chapter {
   id: string;
@@ -24,6 +32,18 @@ export interface Milestone {
   happenedOn: string;
   note: string | null;
   createdAt: string;
+  /** Ready photos, oldest first. */
+  photos: MediaItem[];
+}
+
+interface MilestoneRow {
+  id: string;
+  kind: string;
+  title: string | null;
+  happened_on: string;
+  note: string | null;
+  created_at: string;
+  media: MediaRow[];
 }
 
 /** Loads a couple's chapters and milestones; undefined when they could not be loaded. */
@@ -38,7 +58,7 @@ export async function fetchStory(
       .eq('couple_id', coupleId),
     supabase
       .from('milestones')
-      .select('id, kind, title, happened_on, note, created_at')
+      .select(`id, kind, title, happened_on, note, created_at, media (${MEDIA_COLUMNS})`)
       .eq('couple_id', coupleId),
   ]);
   if (chapters.error || milestones.error) return undefined;
@@ -51,13 +71,14 @@ export async function fetchStory(
       startedOn: row.started_on,
       createdAt: row.created_at,
     })),
-    milestones: milestones.data.map((row) => ({
+    milestones: (milestones.data as unknown as MilestoneRow[]).map((row) => ({
       id: row.id,
       kind: row.kind as MilestoneKind,
       title: row.title,
       happenedOn: row.happened_on,
       note: row.note,
       createdAt: row.created_at,
+      photos: toMediaItems(row.media),
     })),
   };
 }
@@ -102,8 +123,36 @@ export async function saveMilestone(
   return error ? storyErrorKey(error) : null;
 }
 
-export async function deleteMilestone(id: string): Promise<StoryErrorKey | null> {
+/** Creates a milestone and returns its id, or an error key. */
+export async function createMilestone(
+  coupleId: string,
+  values: MilestoneValues,
+): Promise<{ id: string } | { error: StoryErrorKey }> {
+  if (!supabase) return { error: GENERIC };
+  const { data, error } = await supabase
+    .from('milestones')
+    .insert({
+      couple_id: coupleId,
+      kind: values.kind,
+      title: values.title,
+      happened_on: values.happenedOn,
+      note: values.note,
+    })
+    .select('id')
+    .single();
+  if (error) return { error: storyErrorKey(error) };
+  return { id: data.id };
+}
+
+/** Deletes the milestone and its photos: the files first, then the row (its media rows cascade). */
+export async function deleteMilestone(milestone: Milestone): Promise<StoryErrorKey | null> {
   if (!supabase) return GENERIC;
-  const { error } = await supabase.from('milestones').delete().eq('id', id);
+  try {
+    await supabaseStorage.remove(milestone.photos);
+  } catch (error) {
+    if (error instanceof StorageError) return GENERIC;
+    throw error;
+  }
+  const { error } = await supabase.from('milestones').delete().eq('id', milestone.id);
   return error ? storyErrorKey(error) : null;
 }

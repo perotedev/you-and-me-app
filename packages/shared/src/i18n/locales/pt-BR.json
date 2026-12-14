@@ -244,7 +244,9 @@
       "noteLabel": "Nota (opcional)",
       "delete": "Apagar marco",
       "deleteTitle": "Apagar este marco?",
-      "deleteBody": "Isso não pode ser desfeito."
+      "deleteBody": "Isso não pode ser desfeito.",
+      "deleteBody_one": "A foto dele também é apagada. Isso não pode ser desfeito.",
+      "deleteBody_other": "As {{count}} fotos dele também são apagadas. Isso não pode ser desfeito."
     },
     "form": {
       "nameLabel": "Nome",
@@ -262,7 +264,9 @@
       "dateTaken": "Outro capítulo já começa nesta data.",
       "kindTaken": "Vocês já têm este marco.",
       "generic": "Algo deu errado. Tente novamente."
-    }
+    },
+    "inChapter": "Capítulo: {{name}}",
+    "noPhotos": "Nenhuma foto ainda."
   },
   "appearance": {
     "title": "Aparência",
@@ -363,7 +367,8 @@
       "camera": "Tirar foto",
       "library": "Escolher da galeria",
       "cancel": "Cancelar"
-    }
+    },
+    "notStoredMilestone": "Algumas fotos não foram guardadas. O marco foi salvo."
   },
   "profile": {
     "title": "Seu perfil",
@@ -418,7 +423,8 @@
     "home": "Início",
     "moments": "Momentos",
     "story": "História",
-    "settings": "Configurações"
+    "settings": "Configurações",
+    "gallery": "Galeria"
   },
   "actions": {
     "back": "Voltar",
@@ -430,9 +436,34 @@
     "newMoment": "Novo momento",
     "previous": "Foto anterior",
     "next": "Próxima foto",
-    "settings": "Configurações"
+    "settings": "Configurações",
+    "addPhotos": "Adicionar fotos"
   },
   "branding": {
     "logo": "Logo do You & Me: uma pasta de fotos e vídeos com um coração"
+  },
+  "gallery": {
+    "title": "Galeria",
+    "photos": "Fotos",
+    "moments": "Momentos",
+    "empty": "Nenhuma foto ainda. Use o + para adicionar as primeiras.",
+    "loadError": "Não foi possível carregar as fotos.",
+    "retry": "Tentar de novo",
+    "takenOn": "Tirada em {{date}}",
+    "openEntry": "Abrir {{name}}"
+  },
+  "quickAdd": {
+    "title": "Onde guardar estas fotos?",
+    "suggested": "Mesmo dia",
+    "newMoment": "Novo momento",
+    "newMilestone": "Novo marco",
+    "other": "Outro momento ou marco",
+    "search": "Buscar pelo nome",
+    "noResults": "Nada encontrado.",
+    "moment": "Momento",
+    "milestone": "Marco",
+    "back": "Voltar às opções",
+    "close": "Fechar",
+    "addTo": "Adicionar as fotos a {{name}}"
   }
 }

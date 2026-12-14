@@ -133,7 +133,7 @@ set local role authenticated;
 
 select pg_temp.sign_in('a0000000-0000-0000-0000-00000000000a');
 select throws_ok(
-  $$ select * from public.reserve_media(pg_temp.val('moment')::uuid, 'a0000000-0000-0000-0000-00000000000a', '[]', 1) $$,
+  $$ select * from public.reserve_media(pg_temp.val('moment')::uuid, null, 'a0000000-0000-0000-0000-00000000000a', '[]', 1) $$,
   '42501', null, 'members cannot reserve space themselves'
 );
 
@@ -143,7 +143,7 @@ select set_config('request.jwt.claims', '{"role": "service_role"}', true);
 select results_eq(
   $$ select storage_key = pg_temp.val('ab') || '/' || media_id || '.jpg',
             thumb_key = pg_temp.val('ab') || '/' || media_id || '_thumb.jpg'
-     from public.reserve_media(pg_temp.val('moment')::uuid, 'b0000000-0000-0000-0000-00000000000b',
+     from public.reserve_media(pg_temp.val('moment')::uuid, null, 'b0000000-0000-0000-0000-00000000000b',
        '[{"byteSize": 100000, "thumbByteSize": 10000, "width": 2048, "height": 1365, "takenAt": "2024-06-12T18:30:05Z"},
          {"byteSize": 5000, "thumbByteSize": 1000, "width": 400, "height": 300, "takenAt": null}]', 1000000) $$,
   $$ values (true, true), (true, true) $$,
@@ -155,12 +155,12 @@ select results_eq(
   'reserved photos start pending, with the uploader and the date taken'
 );
 select throws_ok(
-  $$ select * from public.reserve_media(pg_temp.val('moment')::uuid, 'a0000000-0000-0000-0000-00000000000a',
+  $$ select * from public.reserve_media(pg_temp.val('moment')::uuid, null, 'a0000000-0000-0000-0000-00000000000a',
        '[{"byteSize": 20000, "thumbByteSize": 1000, "width": 10, "height": 10, "takenAt": null}]', 1000000) $$,
   'P0001', 'quota_exceeded', 'space past the quota is refused'
 );
 select throws_ok(
-  $$ select * from public.reserve_media(pg_temp.val('moment')::uuid, 'c0000000-0000-0000-0000-00000000000c',
+  $$ select * from public.reserve_media(pg_temp.val('moment')::uuid, null, 'c0000000-0000-0000-0000-00000000000c',
        '[{"byteSize": 1, "thumbByteSize": 1, "width": 10, "height": 10, "takenAt": null}]', 1000000) $$,
   'P0001', 'not_member', 'someone from another couple cannot reserve space'
 );

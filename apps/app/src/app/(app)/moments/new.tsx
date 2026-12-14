@@ -16,9 +16,9 @@ import {
   emptyMoment,
   MOMENT,
   MomentFields,
-  PhotoUploadList,
   useMomentForm,
 } from '@/moments';
+import { PhotoUploadList } from '@/photos';
 import { type Palette, useThemedStyles } from '@/theme';
 
 export default function NewMomentScreen() {
@@ -44,7 +44,7 @@ export default function NewMomentScreen() {
   async function submit() {
     if (!couple) return;
     if (momentId) {
-      if (await uploads.upload(momentId)) openMoment(momentId);
+      if (await uploads.upload({ momentId })) openMoment(momentId);
       return;
     }
     setError(null);
@@ -58,7 +58,7 @@ export default function NewMomentScreen() {
       return;
     }
     setMomentId(result.id);
-    const stored = await uploads.upload(result.id);
+    const stored = await uploads.upload({ momentId: result.id });
     setBusy(false);
     if (stored) openMoment(result.id);
   }
