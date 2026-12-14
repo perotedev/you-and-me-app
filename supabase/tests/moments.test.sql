@@ -1,4 +1,4 @@
--- moments: rules, members only, no update yet, deleted with the couple.
+-- moments: rules, members only, deleted with the couple (editing: moment_editing.test.sql).
 begin;
 create extension if not exists pgtap with schema extensions;
 
@@ -110,8 +110,8 @@ select throws_ok(
   '23514', null, 'an unsupported language is refused'
 );
 select throws_ok(
-  $$ update public.moments set title = 'Changed' where id = pg_temp.val('dinner')::uuid $$,
-  '42501', null, 'moments cannot be updated yet'
+  $$ update public.moments set couple_id = pg_temp.val('cd')::uuid where id = pg_temp.val('dinner')::uuid $$,
+  '42501', null, 'a moment cannot be moved to another couple'
 );
 
 -- Outsiders -----------------------------------------------------------------------------------

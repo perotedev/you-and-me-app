@@ -256,6 +256,7 @@
     "back": "Back",
     "form": {
       "newTitle": "New moment",
+      "editTitle": "Edit moment",
       "titleLabel": "Title",
       "dateLabel": "Date",
       "periodToggle": "It lasted several days",
@@ -265,6 +266,7 @@
       "descriptionLabel": "What happened (optional)",
       "languageLabel": "Language of this moment",
       "save": "Save moment",
+      "saveChanges": "Save changes",
       "cancel": "Cancel",
       "openMoment": "Open the moment"
     },
@@ -272,6 +274,7 @@
       "photos": "Photos",
       "noPhotos": "No photos yet.",
       "addPhotos": "Add photos",
+      "edit": "Edit",
       "delete": "Delete moment",
       "deleteTitle": "Delete this moment?",
       "deleteBody_one": "Its photo is deleted too. This cannot be undone.",

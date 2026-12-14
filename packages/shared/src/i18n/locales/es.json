@@ -256,6 +256,7 @@
     "back": "Volver",
     "form": {
       "newTitle": "Nuevo momento",
+      "editTitle": "Editar momento",
       "titleLabel": "Título",
       "dateLabel": "Fecha",
       "periodToggle": "Duró varios días",
@@ -265,6 +266,7 @@
       "descriptionLabel": "Qué pasó (opcional)",
       "languageLabel": "Idioma de este momento",
       "save": "Guardar momento",
+      "saveChanges": "Guardar cambios",
       "cancel": "Cancelar",
       "openMoment": "Abrir el momento"
     },
@@ -272,6 +274,7 @@
       "photos": "Fotos",
       "noPhotos": "Todavía no hay fotos.",
       "addPhotos": "Añadir fotos",
+      "edit": "Editar",
       "delete": "Eliminar momento",
       "deleteTitle": "¿Eliminar este momento?",
       "deleteBody_one": "Su foto también se eliminará. No se puede deshacer.",

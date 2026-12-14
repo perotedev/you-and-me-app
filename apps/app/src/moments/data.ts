@@ -127,6 +127,32 @@ export async function createMoment(
   return { id: data.id };
 }
 
+/**
+ * Saves a moment's editable fields. Returns null when saved, or the error key to show;
+ * a moment that is gone (or not the caller's) changes no row and reads as not found.
+ */
+export async function updateMoment(
+  id: string,
+  values: MomentValues,
+): Promise<MomentErrorKey | 'moments.notFound' | null> {
+  if (!supabase) return 'moments.errors.generic';
+  const { data, error } = await supabase
+    .from('moments')
+    .update({
+      title: values.title,
+      happened_on: values.happenedOn,
+      ended_on: values.endedOn,
+      place: values.place,
+      description: values.description,
+      language: values.language,
+    })
+    .eq('id', id)
+    .select('id')
+    .maybeSingle();
+  if (error) return momentErrorKey(error);
+  return data ? null : 'moments.notFound';
+}
+
 /** Deletes a moment: its files first, then the moment (its rows go with it). */
 export async function deleteMoment(moment: Moment): Promise<boolean> {
   if (!supabase) return false;

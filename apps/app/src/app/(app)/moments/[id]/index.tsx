@@ -11,6 +11,7 @@ import { StorageError, supabaseStorage, usePhotoUploads, type MediaItem } from '
 import {
   backToMoments,
   deleteMoment,
+  EDIT_MOMENT,
   fetchMoment,
   momentWhen,
   PhotoGrid,
@@ -124,6 +125,12 @@ export default function MomentScreen() {
         </Text>
       ) : null}
       <Text style={styles.muted}>{LOCALE_NAMES[moment.language]}</Text>
+      <Button
+        title={t('moments.detail.edit')}
+        onPress={() => router.push({ pathname: EDIT_MOMENT, params: { id: moment.id } })}
+        variant="secondary"
+        testID="moment-edit"
+      />
 
       <Text style={styles.section}>{t('moments.detail.photos')}</Text>
       {moment.photos.length === 0 && pending.length === 0 ? (

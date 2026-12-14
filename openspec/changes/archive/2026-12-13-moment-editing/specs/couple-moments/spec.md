@@ -1,0 +1,72 @@
+## ADDED Requirements
+
+### Requirement: Editing a moment
+Either member of a couple SHALL be able to edit a moment's title, date or period, place, description and language, with the same rules as creating one. Clearing the place or the description SHALL remove it, and turning a period into a single day SHALL remove the end date. Invalid input MUST NOT be saved and the form SHALL say what to fix in the app language. Cancelling SHALL leave the moment unchanged.
+
+#### Scenario: Fixing the title and date
+- **GIVEN** Ana and Bia's moment "Dinr at Lume" on 2024-06-21
+- **WHEN** Bia edits it to "Dinner at Lume" on 2024-06-12 and saves
+- **THEN** the moment shows "Dinner at Lume" on 2024-06-12, and the moments list shows it in its new place by date
+
+#### Scenario: Period to single day
+- **GIVEN** a moment from 2024-01-03 to 2024-01-15
+- **WHEN** a member turns off "It lasted several days" and saves
+- **THEN** the moment is shown on 2024-01-03 only, with no end date
+
+#### Scenario: Clearing the place
+- **GIVEN** a moment with place "Porto"
+- **WHEN** a member empties the place and saves
+- **THEN** the moment has no place
+
+#### Scenario: Invalid edit
+- **GIVEN** a member editing a moment
+- **WHEN** the title is blank, a date is in the future, or the end date is before the start date
+- **THEN** nothing is saved, the moment keeps its previous details and the form says what to fix
+
+#### Scenario: Cancel
+- **GIVEN** a member who changed the title in the edit form
+- **WHEN** they cancel
+- **THEN** the moment keeps its previous title
+
+### Requirement: What an edit cannot change
+Editing a moment MUST NOT change its couple, its author or its creation time. When both members save the same moment, the last save SHALL win.
+
+#### Scenario: Moving a moment to another couple
+- **GIVEN** a member of two different couples over time, or a crafted request
+- **WHEN** they try to change a moment's couple or author
+- **THEN** the change is refused and the moment stays in its couple
+
+#### Scenario: Both partners save
+- **GIVEN** Ana and Bia editing the same moment at the same time
+- **WHEN** Ana saves the title "Lume" and then Bia saves the title "Dinner at Lume"
+- **THEN** the moment's title is "Dinner at Lume"
+
+## MODIFIED Requirements
+
+### Requirement: Members manage moments
+Either member of a couple SHALL be able to create, view, edit and delete its moments, deletion only after confirming; deleting a moment SHALL delete its photos. Moments SHALL be visible only to the members of their couple and MUST be deleted with the couple's space. Anyone else, including a person from another couple, a former partner who left, and a signed-out caller, MUST NOT read, create, change or delete them.
+
+#### Scenario: Partner sees the moment
+- **GIVEN** Ana created a moment in the couple she shares with Bia
+- **WHEN** Bia opens the moments list
+- **THEN** she sees Ana's moment
+
+#### Scenario: Partner edits the moment
+- **GIVEN** Ana created a moment in the couple she shares with Bia
+- **WHEN** Bia edits its place and saves
+- **THEN** Ana sees the new place the next time she opens the moment
+
+#### Scenario: Deleting a moment
+- **GIVEN** a moment with three photos
+- **WHEN** a member deletes it and confirms
+- **THEN** the moment and its three photos are gone and their space is freed
+
+#### Scenario: Outsider
+- **GIVEN** a person from another couple
+- **WHEN** they try to read, create, change or delete the couple's moments
+- **THEN** nothing is returned or changed
+
+#### Scenario: Former partner
+- **GIVEN** a person who left the couple
+- **WHEN** they try to edit one of its moments
+- **THEN** nothing is changed
