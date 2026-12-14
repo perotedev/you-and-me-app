@@ -41,8 +41,9 @@ function toRows(photos: GalleryPhoto[], columns: number, locale: string): Row[] 
   let month = '';
   let row: { photo: GalleryPhoto; index: number }[] = [];
   photos.forEach((photo, index) => {
-    const date = new Date(photo.sortAt);
-    const key = `${date.getFullYear()}-${date.getMonth()}`;
+    // The month of the photo's moment or milestone, the date the gallery is ordered by.
+    const date = dateFromIso(photo.sortOn);
+    const key = photo.sortOn.slice(0, 7);
     if (key !== month) {
       if (row.length > 0)
         rows.push({ type: 'photos', key: `row-${row[0]?.photo.id}`, photos: row });

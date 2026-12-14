@@ -278,10 +278,6 @@
     "other": "Otro"
   },
   "moments": {
-    "title": "Momentos",
-    "open": "Momentos",
-    "new": "Nuevo momento",
-    "empty": "Todavía no hay momentos. Guarda el primero: un viaje, una cena, un día para recordar.",
     "usage": "{{used}} de {{quota}} usados en fotos",
     "range": "{{from}} – {{to}}",
     "photoCount_one": "{{count}} foto",
@@ -421,7 +417,6 @@
   "nav": {
     "label": "Secciones principales",
     "home": "Inicio",
-    "moments": "Momentos",
     "story": "Historia",
     "settings": "Ajustes",
     "gallery": "Galería"
@@ -433,7 +428,6 @@
     "delete": "Eliminar",
     "share": "Compartir",
     "addPhoto": "Añadir foto",
-    "newMoment": "Nuevo momento",
     "previous": "Foto anterior",
     "next": "Foto siguiente",
     "settings": "Ajustes",
@@ -444,8 +438,6 @@
   },
   "gallery": {
     "title": "Galería",
-    "photos": "Fotos",
-    "moments": "Momentos",
     "empty": "Todavía no hay fotos. Usa + para añadir las primeras.",
     "loadError": "No se pudieron cargar las fotos.",
     "retry": "Intentar de nuevo",

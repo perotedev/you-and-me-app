@@ -76,13 +76,6 @@ export async function fetchMoment(id: string): Promise<Moment | null | undefined
   return data ? toMoment(data as unknown as MomentRow) : null;
 }
 
-/** Bytes the couple uses in Supabase Storage; undefined when it could not be read. */
-export async function fetchUsage(coupleId: string): Promise<number | undefined> {
-  if (!supabase) return undefined;
-  const { data, error } = await supabase.rpc('media_usage', { target: coupleId });
-  return error ? undefined : Number(data);
-}
-
 /** Creates a moment; returns its id, or the error key to show. */
 export async function createMoment(
   coupleId: string,

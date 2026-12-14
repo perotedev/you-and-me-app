@@ -278,10 +278,6 @@
     "other": "Other"
   },
   "moments": {
-    "title": "Moments",
-    "open": "Moments",
-    "new": "New moment",
-    "empty": "No moments yet. Keep the first one: a trip, a dinner, a day you want to remember.",
     "usage": "{{used}} of {{quota}} used for photos",
     "range": "{{from}} – {{to}}",
     "photoCount_one": "{{count}} photo",
@@ -421,7 +417,6 @@
   "nav": {
     "label": "Main sections",
     "home": "Home",
-    "moments": "Moments",
     "story": "Story",
     "settings": "Settings",
     "gallery": "Gallery"
@@ -433,7 +428,6 @@
     "delete": "Delete",
     "share": "Share",
     "addPhoto": "Add photo",
-    "newMoment": "New moment",
     "previous": "Previous photo",
     "next": "Next photo",
     "settings": "Settings",
@@ -444,8 +438,6 @@
   },
   "gallery": {
     "title": "Gallery",
-    "photos": "Photos",
-    "moments": "Moments",
     "empty": "No photos yet. Use + to add the first ones.",
     "loadError": "Could not load the photos.",
     "retry": "Try again",

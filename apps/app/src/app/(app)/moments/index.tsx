@@ -1,9 +1,8 @@
 import { Redirect } from 'expo-router';
 
-import { GALLERY, setGalleryView } from '@/photos';
+import { STORY } from '@/story';
 
-/** The moments list now lives in the Gallery tab: old links open it on "Moments". */
+/** Moments are listed in the Story tab: old links to the moments list open it. */
 export default function MomentsRedirect() {
-  setGalleryView('moments');
-  return <Redirect href={GALLERY} />;
+  return <Redirect href={STORY} />;
 }

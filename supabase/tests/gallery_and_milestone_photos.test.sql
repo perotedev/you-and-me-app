@@ -1,6 +1,6 @@
 -- Photos on milestones and the gallery: one owner per photo, reserving for a milestone,
 -- the cascade when a milestone is deleted, and gallery_page showing only the caller's
--- couple's ready photos, newest first, page by page.
+-- couple's ready photos, newest first by their moment's or milestone's date, page by page.
 begin;
 create extension if not exists pgtap with schema extensions;
 
@@ -36,6 +36,7 @@ insert into public.couple_members (couple_id, user_id)
 insert into public.moments (id, couple_id, title, happened_on, ended_on, language)
 values
   ('a2000000-0000-0000-0000-0000000000f1', pg_temp.val('ana')::uuid, 'Picnic', '2024-03-10', null, 'en'),
+  ('a2000000-0000-0000-0000-0000000000f2', pg_temp.val('ana')::uuid, 'Beach', '2024-08-03', null, 'en'),
   ('c2000000-0000-0000-0000-0000000000f1', pg_temp.val('cid')::uuid, 'Hike', '2024-03-10', null, 'en');
 insert into public.milestones (id, couple_id, kind, title, happened_on)
 values
@@ -105,9 +106,13 @@ select pg_temp.photo('a2000000-0000-0000-0000-000000000001', pg_temp.val('ana'):
   'a2000000-0000-0000-0000-0000000000f1', null, '2024-03-10 10:00+00', '2024-03-11 00:00+00');
 select pg_temp.photo('a2000000-0000-0000-0000-000000000002', pg_temp.val('ana')::uuid,
   null, 'a2000000-0000-0000-0000-0000000000e1', '2019-09-07 15:00+00', '2024-03-11 00:00+00');
--- No date taken: placed by when it was added.
+-- Added in 2025 to the older Picnic, with no date taken: placed by Picnic's date, and
+-- first among Picnic's photos by when it was added.
 select pg_temp.photo('a2000000-0000-0000-0000-000000000003', pg_temp.val('ana')::uuid,
   'a2000000-0000-0000-0000-0000000000f1', null, null, '2025-01-01 00:00+00');
+-- Beach is newer than Picnic, though its photo was added before the one above.
+select pg_temp.photo('a2000000-0000-0000-0000-000000000005', pg_temp.val('ana')::uuid,
+  'a2000000-0000-0000-0000-0000000000f2', null, null, '2024-08-04 00:00+00');
 -- Still uploading: not shown.
 select pg_temp.photo('a2000000-0000-0000-0000-000000000004', pg_temp.val('ana')::uuid,
   'a2000000-0000-0000-0000-0000000000f1', null, '2026-01-01 00:00+00', now(), 'pending');
@@ -119,21 +124,22 @@ select pg_temp.sign_in('b2000000-0000-0000-0000-00000000000b');
 
 select results_eq(
   $$ select id::text, entry_title, milestone_kind from public.gallery_page(pg_temp.val('ana')::uuid) $$,
-  $$ values ('a2000000-0000-0000-0000-000000000003', 'Picnic', null::text),
+  $$ values ('a2000000-0000-0000-0000-000000000005', 'Beach', null::text),
+            ('a2000000-0000-0000-0000-000000000003', 'Picnic', null::text),
             ('a2000000-0000-0000-0000-000000000001', 'Picnic', null::text),
             ('a2000000-0000-0000-0000-000000000002', null::text, 'wedding') $$,
-  'a member sees the couple''s ready photos newest first, with their entries'
+  'a member sees the couple''s ready photos newest first by entry date, then by date taken or added'
 );
 
 select results_eq(
-  $$ select id::text from public.gallery_page(pg_temp.val('ana')::uuid, null, null, 2) $$,
-  $$ values ('a2000000-0000-0000-0000-000000000003'), ('a2000000-0000-0000-0000-000000000001') $$,
+  $$ select id::text from public.gallery_page(pg_temp.val('ana')::uuid, null, null, null, 2) $$,
+  $$ values ('a2000000-0000-0000-0000-000000000005'), ('a2000000-0000-0000-0000-000000000003') $$,
   'the first page holds the newest photos'
 );
 select results_eq(
   $$ select id::text from public.gallery_page(pg_temp.val('ana')::uuid,
-       '2024-03-10 10:00+00', 'a2000000-0000-0000-0000-000000000001', 2) $$,
-  $$ values ('a2000000-0000-0000-0000-000000000002') $$,
+       '2024-03-10', '2025-01-01 00:00+00', 'a2000000-0000-0000-0000-000000000003', 2) $$,
+  $$ values ('a2000000-0000-0000-0000-000000000001'), ('a2000000-0000-0000-0000-000000000002') $$,
   'the next page continues after the last photo'
 );
 select is(
@@ -160,7 +166,7 @@ select is(
 reset role;
 
 select ok(
-  not has_function_privilege('anon', 'public.gallery_page(uuid, timestamptz, uuid, int)', 'execute'),
+  not has_function_privilege('anon', 'public.gallery_page(uuid, date, timestamptz, uuid, int)', 'execute'),
   'anon cannot list a gallery'
 );
 select ok(

@@ -13,7 +13,7 @@ import { ICONS } from '@/components/icons';
 import { canInvite, InvitePanel, partnerOf } from '@/couple';
 import { useLocale } from '@/i18n';
 import { envResult } from '@/lib/env';
-import { MOMENT, MOMENTS, momentWhen, useMoments } from '@/moments';
+import { MOMENT, momentWhen, useMoments } from '@/moments';
 import { QUICK_ADD } from '@/photos';
 import { Avatar } from '@/profile';
 import { chapterName, STORY, useStory } from '@/story';
@@ -157,7 +157,7 @@ export default function HomeScreen() {
             {moments.length > 0 ? (
               <Button
                 title={t('home.seeAll')}
-                onPress={() => router.push(MOMENTS)}
+                onPress={() => router.navigate(STORY)}
                 variant="link"
                 testID="see-all-moments"
               />

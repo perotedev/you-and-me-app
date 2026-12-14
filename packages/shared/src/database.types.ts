@@ -262,8 +262,8 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: string[]
                            },
 "gallery_page":
-{ Args: { "before_at"?: string,"before_id"?: string,"page_size"?: number,"target_couple": string }; Returns: {
-              "available": boolean,"created_at": string,"entry_ended_on": string,"entry_happened_on": string,"entry_title": string,"height": number,"id": string,"milestone_id": string,"milestone_kind": string,"moment_id": string,"sort_at": string,"storage_key": string,"storage_provider": string,"taken_at": string,"thumb_key": string,"uploaded_by": string,"width": number
+{ Args: { "before_at"?: string,"before_id"?: string,"before_on"?: string,"page_size"?: number,"target_couple": string }; Returns: {
+              "available": boolean,"created_at": string,"entry_ended_on": string,"entry_happened_on": string,"entry_title": string,"height": number,"id": string,"milestone_id": string,"milestone_kind": string,"moment_id": string,"sort_at": string,"sort_on": string,"storage_key": string,"storage_provider": string,"taken_at": string,"thumb_key": string,"uploaded_by": string,"width": number
             }[]
                            },
 "is_couple_member":

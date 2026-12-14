@@ -52,7 +52,7 @@ export function useGallery(): UseGallery {
       if (!coupleId) return null;
       const photos = await fetchGalleryPage(
         coupleId,
-        after ? { sortAt: after.sortAt, id: after.id } : null,
+        after ? { sortOn: after.sortOn, sortAt: after.sortAt, id: after.id } : null,
       );
       if (!photos) return null;
       const thumbs = await supabaseStorage

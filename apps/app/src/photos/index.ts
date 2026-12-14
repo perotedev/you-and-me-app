@@ -1,5 +1,4 @@
 export { GalleryPhotos } from './GalleryPhotos';
-export { setGalleryView, useGalleryView, type GalleryView } from './galleryView';
 export { PhotoGallery } from './PhotoGallery';
 export { PhotoGrid } from './PhotoGrid';
 export { PhotoUploadList } from './PhotoUploadList';

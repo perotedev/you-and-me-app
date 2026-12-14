@@ -18,13 +18,16 @@ export type GalleryEntry =
     };
 
 export interface GalleryPhoto extends MediaItem {
-  /** The date the gallery is ordered by: when the photo was taken, else when it was added. */
+  /** The day the gallery is ordered and grouped by: its moment's or milestone's date. */
+  sortOn: string;
+  /** Order inside a day: when the photo was taken, else when it was added. */
   sortAt: string;
   entry: GalleryEntry;
 }
 
 /** Where the next page starts: after the last photo of the previous one. */
 export interface GalleryCursor {
+  sortOn: string;
   sortAt: string;
   id: string;
 }
@@ -43,6 +46,7 @@ interface GalleryRow {
   taken_at: string | null;
   uploaded_by: string | null;
   created_at: string;
+  sort_on: string;
   sort_at: string;
   entry_title: string | null;
   milestone_kind: MilestoneKind | null;
@@ -79,6 +83,7 @@ function toGalleryPhoto(row: GalleryRow): GalleryPhoto {
     takenAt: row.taken_at,
     uploadedBy: row.uploaded_by,
     createdAt: row.created_at,
+    sortOn: row.sort_on,
     sortAt: row.sort_at,
     entry,
   };
@@ -97,7 +102,7 @@ export async function fetchGalleryPage(
   const { data, error } = await supabase.rpc('gallery_page', {
     target_couple: coupleId,
     page_size: pageSize,
-    ...(after ? { before_at: after.sortAt, before_id: after.id } : {}),
+    ...(after ? { before_on: after.sortOn, before_at: after.sortAt, before_id: after.id } : {}),
   });
   if (error) return null;
   return (data as GalleryRow[]).map(toGalleryPhoto);
