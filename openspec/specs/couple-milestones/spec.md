@@ -41,7 +41,7 @@ A couple SHALL have at most one milestone of each listed type; custom milestones
 - **THEN** both exist
 
 ### Requirement: Milestones grouped by chapter
-The story SHALL show each milestone inside the chapter whose period contains its date, ordered by date. Milestones dated before the first chapter SHALL be shown before it, in their own group. Moving, adding or deleting a chapter SHALL regroup milestones by their dates without changing the milestones.
+The story SHALL show each milestone inside the chapter whose period contains its date, together with the couple's moments of that chapter, ordered by date, newest first. Milestones dated before the first chapter SHALL be shown in their own group, after every chapter. Moving, adding or deleting a chapter SHALL regroup milestones by their dates without changing the milestones.
 
 #### Scenario: Milestone in its chapter
 - **GIVEN** chapters dating (from 2021-03-10) and engaged (from 2024-12-24)
@@ -56,7 +56,12 @@ The story SHALL show each milestone inside the chapter whose period contains its
 #### Scenario: Before the first chapter
 - **GIVEN** a first chapter starting on 2021-03-10
 - **WHEN** the couple has "first date" on 2021-02-20
-- **THEN** "first date" appears in a group before the first chapter
+- **THEN** "first date" appears in a group shown after every chapter
+
+#### Scenario: Newest milestone first
+- **GIVEN** a dating chapter with "first date" on 2021-03-10 and "first kiss" on 2021-03-12
+- **WHEN** a member opens the story
+- **THEN** "first kiss" is shown above "first date"
 
 ### Requirement: Members manage milestones
 Either member of a couple SHALL be able to add, edit and delete its milestones, deletion only after confirming. Milestones SHALL be visible only to the members of their couple and MUST be deleted with the couple's space. Anyone else, including a person from another couple, a former partner who left, and a signed-out caller, MUST NOT read, add, change or delete them.
