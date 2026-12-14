@@ -6,6 +6,7 @@
 // no input. Never log names, file names, ids or URLs: only counts.
 import { createClient } from '@supabase/supabase-js';
 
+import { clearCoupleDrives } from '../_shared/drive.ts';
 import { removeFolder } from '../_shared/storage.ts';
 
 const BUCKET = 'media';
@@ -50,10 +51,15 @@ Deno.serve(async (request) => {
   let purged = 0;
   let failed = 0;
   let files = 0;
+  let driveFailed = 0;
   for (const coupleId of (ids ?? []) as string[]) {
     try {
-      // Remove the space's photo files first; its rows go only once the folder is empty, so
-      // a failure leaves everything for the next run instead of orphaning files.
+      // Drive photos go first, best effort: one that cannot be deleted stays in its owner's
+      // own Drive. Then the space's Storage files; its rows go only once that folder is
+      // empty, so a failure leaves everything for the next run instead of orphaning files.
+      const drive = await clearCoupleDrives(admin, coupleId);
+      files += drive.deleted;
+      driveFailed += drive.failed;
       files += await removeFolder(admin, BUCKET, coupleId);
       const { data: done, error: purgeError } = await admin.rpc('purge_couple', {
         couple_id: coupleId,
@@ -65,5 +71,5 @@ Deno.serve(async (request) => {
     }
   }
 
-  return reply(200, { purged, failed, files });
+  return reply(200, { purged, failed, files, driveFailed });
 });

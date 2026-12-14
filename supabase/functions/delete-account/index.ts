@@ -1,6 +1,7 @@
 // delete-account: permanently deletes the caller's own account. The caller leaves their
 // couple with the usual rules; spaces left without members (and any older one of theirs still
-// restorable) are purged at once with their files; then the profile photos and the account.
+// restorable) are purged at once with their files, Drive ones included; Drives the person
+// connected are disconnected; then the profile photos and the account.
 // The account is always the caller's, from the JWT: the body names nothing.
 // Never log ids, names, tokens, file names or URLs.
 import {
@@ -8,6 +9,7 @@ import {
   type DeleteAccountResponse,
 } from '../_shared/account-schemas.ts';
 import { caller, preflight, readJson, reply } from '../_shared/http.ts';
+import { clearCoupleDrives, disconnectPersonDrives } from '../_shared/drive.ts';
 import { removeFolder } from '../_shared/storage.ts';
 
 const MEDIA_BUCKET = 'media';
@@ -33,6 +35,7 @@ Deno.serve(async (request) => {
     // Files first, rows after: a failure stops before anything points to missing files, and
     // the account stays so the person can try again.
     for (const coupleId of (spaces ?? []) as string[]) {
+      await clearCoupleDrives(admin, coupleId);
       await removeFolder(admin, MEDIA_BUCKET, coupleId);
       const { error: purgeError } = await admin.rpc('purge_couple', {
         couple_id: coupleId,
@@ -41,6 +44,9 @@ Deno.serve(async (request) => {
       if (purgeError) throw new Error('purge_failed');
     }
 
+    // A Drive they connected for a space their partner keeps ends here; its photos stay in
+    // their own Drive and show as unavailable to the partner.
+    await disconnectPersonDrives(admin, user.id);
     await removeFolder(admin, AVATARS_BUCKET, user.id);
 
     // Cascades the profile, membership and invite attempts; authorship becomes null.

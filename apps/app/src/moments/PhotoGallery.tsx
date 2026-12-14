@@ -72,9 +72,10 @@ export function PhotoGallery({ photos, initialIndex, onClose, onDelete }: Props)
 function useFullUrls(photos: MediaItem[], index: number) {
   const [urls, setUrls] = useState<Map<string, string>>(() => new Map());
   const [failed, setFailed] = useState<Set<string>>(() => new Set());
+  // A photo of a disconnected Drive has no full-size link: the gallery shows its thumbnail.
   const wanted = photos
     .slice(Math.max(0, index - 1), index + 2)
-    .filter((photo) => !urls.has(photo.id) && !failed.has(photo.id));
+    .filter((photo) => photo.available && !urls.has(photo.id) && !failed.has(photo.id));
   const key = wanted.map((photo) => photo.id).join(',');
 
   useEffect(() => {
@@ -195,17 +196,19 @@ function Gallery({ photos, initialIndex, onClose, onDelete }: GalleryProps) {
           {t('moments.gallery.position', { current: current + 1, total: photos.length })}
         </Text>
         <View style={styles.actions}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ busy: sharing, disabled: sharing }}
-            disabled={sharing}
-            onPress={() => void share()}
-            testID="photo-share"
-          >
-            <Text style={styles.action}>
-              {sharing ? t('moments.gallery.sharing') : t('moments.gallery.share')}
-            </Text>
-          </Pressable>
+          {photo?.available ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ busy: sharing, disabled: sharing }}
+              disabled={sharing}
+              onPress={() => void share()}
+              testID="photo-share"
+            >
+              <Text style={styles.action}>
+                {sharing ? t('moments.gallery.sharing') : t('moments.gallery.share')}
+              </Text>
+            </Pressable>
+          ) : null}
           <Pressable
             accessibilityRole="button"
             onPress={() => setConfirming(true)}
@@ -215,6 +218,11 @@ function Gallery({ photos, initialIndex, onClose, onDelete }: GalleryProps) {
           </Pressable>
         </View>
       </View>
+      {photo && !photo.available ? (
+        <Text style={styles.error} testID="photo-unavailable">
+          {t('moments.gallery.unavailable')}
+        </Text>
+      ) : null}
       {shareError ? (
         <Text style={styles.error} accessibilityRole="alert" testID="photo-share-error">
           {shareError}
@@ -240,9 +248,9 @@ function Gallery({ photos, initialIndex, onClose, onDelete }: GalleryProps) {
             maxToRenderPerBatch={2}
             renderItem={({ item, index: at }) => (
               <ZoomablePhoto
-                uri={full.urls.get(item.id)}
+                uri={item.available ? full.urls.get(item.id) : thumbs.urls.get(item.id)}
                 placeholderUri={thumbs.urls.get(item.id)}
-                cacheKey={`${item.id}-full`}
+                cacheKey={item.available ? `${item.id}-full` : `${item.id}-thumb`}
                 failed={full.failed.has(item.id)}
                 photoWidth={item.width}
                 photoHeight={item.height}

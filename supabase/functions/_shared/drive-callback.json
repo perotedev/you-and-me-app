@@ -1,0 +1,17 @@
+{
+  "en": {
+    "connected": "Google Drive connected. You can close this page and go back to You & Me.",
+    "cancelled": "Nothing was changed. You can close this page and go back to You & Me.",
+    "failed": "Google Drive could not be connected. Go back to You & Me and try again."
+  },
+  "pt-BR": {
+    "connected": "Google Drive conectado. Você pode fechar esta página e voltar ao You & Me.",
+    "cancelled": "Nada foi alterado. Você pode fechar esta página e voltar ao You & Me.",
+    "failed": "Não foi possível conectar o Google Drive. Volte ao You & Me e tente de novo."
+  },
+  "es": {
+    "connected": "Google Drive conectado. Puedes cerrar esta página y volver a You & Me.",
+    "cancelled": "No se cambió nada. Puedes cerrar esta página y volver a You & Me.",
+    "failed": "No se pudo conectar Google Drive. Vuelve a You & Me e inténtalo de nuevo."
+  }
+}

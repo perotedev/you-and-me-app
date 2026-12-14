@@ -5,7 +5,8 @@ import { formatBytes, SUPABASE_STORAGE_QUOTA_BYTES } from 'shared';
 
 import { Button, ErrorText } from '@/components/form';
 import { useLocale } from '@/i18n';
-import type { MediaItem } from '@/media';
+import { useAuth } from '@/auth';
+import { useCoupleDrive, useStorageLabel, type MediaItem } from '@/media';
 import { MOMENT, momentWhen, NEW_MOMENT, RemotePhoto, useMoments, usePhotoUrls } from '@/moments';
 import { type Palette, useTheme, useThemedStyles } from '@/theme';
 
@@ -16,6 +17,9 @@ export default function MomentsScreen() {
   const { formattingLocale } = useLocale();
   const router = useRouter();
   const { status, moments, usage, reload } = useMoments();
+  const { couple } = useAuth();
+  const { drive } = useCoupleDrive(couple?.id);
+  const storageLabel = useStorageLabel(drive);
 
   // One request for every cover thumbnail on the list.
   const covers = moments.flatMap((moment) => moment.photos.slice(0, 1)) satisfies MediaItem[];
@@ -82,6 +86,11 @@ export default function MomentsScreen() {
       <Text style={styles.title} accessibilityRole="header">
         {t('moments.title')}
       </Text>
+      {drive !== undefined ? (
+        <Text style={styles.muted} testID="moments-storage">
+          {storageLabel}
+        </Text>
+      ) : null}
       {usage !== null ? (
         <Text style={styles.muted} testID="moments-usage">
           {t('moments.usage', {

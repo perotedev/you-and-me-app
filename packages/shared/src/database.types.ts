@@ -97,6 +97,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"drive_connections": {
+                  Row: {
+                    "connected_at": string,"connected_by": string | null,"couple_id": string,"disconnected_at": string | null,"folder_id": string,"google_account": string,"id": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "connected_at"?: string,"connected_by"?: string | null,"couple_id": string,"disconnected_at"?: string | null,"folder_id": string,"google_account": string,"id"?: string,"status": string
+                  }
+                  Update: {
+                    "connected_at"?: string,"connected_by"?: string | null,"couple_id"?: string,"disconnected_at"?: string | null,"folder_id"?: string,"google_account"?: string,"id"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "drive_connections_couple_id_fkey"
+      columns: ["couple_id"]
+isOneToOne: false
+      referencedRelation: "couples"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"invite_attempts": {
                   Row: {
                     "attempted_at": string,"user_id": string
@@ -113,14 +133,14 @@ isOneToOne: false
                   ]
                 },"media": {
                   Row: {
-                    "byte_size": number,"couple_id": string,"created_at": string,"height": number,"id": string,"kind": string,"mime_type": string,"moment_id": string,"status": string,"storage_key": string,"storage_provider": string,"taken_at": string | null,"thumb_byte_size": number,"thumb_key": string,"uploaded_by": string | null,"width": number
+                    "byte_size": number,"couple_id": string,"created_at": string,"drive_connection_id": string | null,"height": number,"id": string,"kind": string,"mime_type": string,"moment_id": string,"status": string,"storage_key": string,"storage_provider": string,"taken_at": string | null,"thumb_byte_size": number,"thumb_key": string,"uploaded_by": string | null,"width": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "byte_size": number,"couple_id": string,"created_at"?: string,"height": number,"id"?: string,"kind"?: string,"mime_type": string,"moment_id": string,"status"?: string,"storage_key": string,"storage_provider": string,"taken_at"?: string | null,"thumb_byte_size": number,"thumb_key": string,"uploaded_by"?: string | null,"width": number
+                    "byte_size": number,"couple_id": string,"created_at"?: string,"drive_connection_id"?: string | null,"height": number,"id"?: string,"kind"?: string,"mime_type": string,"moment_id": string,"status"?: string,"storage_key": string,"storage_provider": string,"taken_at"?: string | null,"thumb_byte_size": number,"thumb_key": string,"uploaded_by"?: string | null,"width": number
                   }
                   Update: {
-                    "byte_size"?: number,"couple_id"?: string,"created_at"?: string,"height"?: number,"id"?: string,"kind"?: string,"mime_type"?: string,"moment_id"?: string,"status"?: string,"storage_key"?: string,"storage_provider"?: string,"taken_at"?: string | null,"thumb_byte_size"?: number,"thumb_key"?: string,"uploaded_by"?: string | null,"width"?: number
+                    "byte_size"?: number,"couple_id"?: string,"created_at"?: string,"drive_connection_id"?: string | null,"height"?: number,"id"?: string,"kind"?: string,"mime_type"?: string,"moment_id"?: string,"status"?: string,"storage_key"?: string,"storage_provider"?: string,"taken_at"?: string | null,"thumb_byte_size"?: number,"thumb_key"?: string,"uploaded_by"?: string | null,"width"?: number
                   }
                   Relationships: [
                     {
@@ -128,6 +148,12 @@ isOneToOne: false
       columns: ["couple_id"]
 isOneToOne: false
       referencedRelation: "couples"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "media_drive_connection_id_fkey"
+      columns: ["drive_connection_id"]
+isOneToOne: false
+      referencedRelation: "drive_connections"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "media_moment_id_fkey"
@@ -214,6 +240,18 @@ isOneToOne: false
               "code": string,"expires_at": string,"invite_id": string
             }[]
                            },
+"drive_disconnect":
+{ Args: { "connection_id": string }; Returns: undefined
+                           },
+"drive_forget_token":
+{ Args: { "connection_id": string }; Returns: undefined
+                           },
+"drive_store_token":
+{ Args: { "connection_id": string,"token": string }; Returns: undefined
+                           },
+"drive_token":
+{ Args: { "connection_id": string }; Returns: string
+                           },
 "expired_deleted_couples":
 { Args: Record<PropertyKey, never>; Returns: string[]
                            },
@@ -254,7 +292,7 @@ isOneToOne: false
                            },
 "reserve_media":
 { Args: { "files": Json,"quota": number,"target_moment": string,"uploader": string }; Returns: {
-              "media_id": string,"storage_key": string,"thumb_key": string
+              "drive_connection_id": string,"folder_id": string,"media_id": string,"storage_key": string,"storage_provider": string,"thumb_key": string
             }[]
                            },
 "restore_couple":

@@ -322,7 +322,8 @@
       "previous": "Foto anterior",
       "next": "Próxima foto",
       "share": "Compartilhar",
-      "sharing": "Compartilhando…"
+      "sharing": "Compartilhando…",
+      "unavailable": "Esta foto está num Google Drive que não está mais conectado."
     }
   },
   "media": {
@@ -369,6 +370,35 @@
     "errors": {
       "photoFailed": "Não foi possível trocar a foto. Tente de novo.",
       "nameFailed": "Não foi possível salvar o nome. Tente de novo."
+    }
+  },
+  "drive": {
+    "callback": {
+      "connected": "Google Drive conectado. Você pode fechar esta página e voltar ao You & Me.",
+      "cancelled": "Nada foi alterado. Você pode fechar esta página e voltar ao You & Me.",
+      "failed": "Não foi possível conectar o Google Drive. Volte ao You & Me e tente de novo."
+    },
+    "storage": {
+      "title": "Armazenamento",
+      "app": "As fotos ficam no armazenamento do app.",
+      "drive": "As fotos ficam no Google Drive de {{name}}.",
+      "driveYou": "As fotos ficam no seu Google Drive.",
+      "someone": "seu par",
+      "connect": "Conectar Google Drive",
+      "connectTitle": "Guardar as fotos no seu Google Drive?",
+      "connectBody": "As novas fotos vão ficar numa pasta \"You & Me\" no seu Google Drive, que você pode ver e gerenciar fora do app. Seu par continua adicionando fotos com a própria conta. As fotos que já estão no app ficam onde estão.",
+      "connectConfirm": "Continuar no Google",
+      "connectWaiting": "Termine na página do Google que abriu e depois volte aqui.",
+      "disconnect": "Desconectar Google Drive",
+      "disconnectTitle": "Desconectar o Google Drive?",
+      "disconnectBody": "As novas fotos vão ficar no armazenamento do app. As fotos do seu Drive continuam lá, mas o app não consegue mais mostrá-las até você conectar a mesma conta de novo.",
+      "disconnectConfirm": "Desconectar",
+      "cancel": "Cancelar",
+      "errors": {
+        "connect": "Não foi possível conectar o Google Drive. Tente de novo.",
+        "disconnect": "Não foi possível desconectar o Google Drive. Tente de novo.",
+        "alreadyConnected": "Já existe um Google Drive conectado ao seu espaço."
+      }
     }
   }
 }

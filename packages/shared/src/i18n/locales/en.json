@@ -322,7 +322,8 @@
       "previous": "Previous photo",
       "next": "Next photo",
       "share": "Share",
-      "sharing": "Sharing…"
+      "sharing": "Sharing…",
+      "unavailable": "This photo is kept in a Google Drive that is no longer connected."
     }
   },
   "media": {
@@ -369,6 +370,35 @@
     "errors": {
       "photoFailed": "Could not change the photo. Try again.",
       "nameFailed": "Could not save the name. Try again."
+    }
+  },
+  "drive": {
+    "callback": {
+      "connected": "Google Drive connected. You can close this page and go back to You & Me.",
+      "cancelled": "Nothing was changed. You can close this page and go back to You & Me.",
+      "failed": "Google Drive could not be connected. Go back to You & Me and try again."
+    },
+    "storage": {
+      "title": "Storage",
+      "app": "Photos are kept in the app's storage.",
+      "drive": "Photos are kept in the Google Drive of {{name}}.",
+      "driveYou": "Photos are kept in your Google Drive.",
+      "someone": "your partner",
+      "connect": "Connect Google Drive",
+      "connectTitle": "Keep photos in your Google Drive?",
+      "connectBody": "New photos will be kept in a \"You & Me\" folder in your Google Drive, which you can see and manage outside the app. Your partner keeps adding photos with their own account. Photos already in the app stay where they are.",
+      "connectConfirm": "Continue to Google",
+      "connectWaiting": "Finish in the Google page that opened, then come back here.",
+      "disconnect": "Disconnect Google Drive",
+      "disconnectTitle": "Disconnect Google Drive?",
+      "disconnectBody": "New photos will be kept in the app's storage. Photos in your Drive stay there, but the app can no longer show them until you connect the same account again.",
+      "disconnectConfirm": "Disconnect",
+      "cancel": "Cancel",
+      "errors": {
+        "connect": "Google Drive could not be connected. Try again.",
+        "disconnect": "Google Drive could not be disconnected. Try again.",
+        "alreadyConnected": "A Google Drive is already connected for your space."
+      }
     }
   }
 }

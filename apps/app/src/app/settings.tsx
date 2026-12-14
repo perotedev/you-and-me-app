@@ -8,6 +8,7 @@ import { DeleteAccountDialog, SignOutControl, useAuth } from '@/auth';
 import { canInvite, CoupleSettings, InvitePanel, partnerOf } from '@/couple';
 import { Button } from '@/components/form';
 import { useLocale } from '@/i18n';
+import { StorageSettings } from '@/media';
 import { AppearanceSettings, ProfileSettings } from '@/profile';
 import { type Palette, useThemedStyles } from '@/theme';
 
@@ -48,6 +49,7 @@ export default function SettingsScreen() {
         {t('settings.title')}
       </Text>
       {couple ? <CoupleSettings couple={couple} /> : null}
+      {couple ? <StorageSettings coupleId={couple.id} /> : null}
       {couple && showInvite ? <InvitePanel couple={couple} /> : null}
       {user ? <ProfileSettings /> : null}
       <Text

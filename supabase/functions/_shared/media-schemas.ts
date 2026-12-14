@@ -60,9 +60,15 @@ export interface SignedUpload {
   token: string;
 }
 
+/**
+ * Where the full photo goes: a signed Supabase upload, or a Google Drive resumable session URL
+ * (a one-use upload credential, never logged) that takes one PUT of the JPEG.
+ */
+export type PhotoUpload = ({ kind: 'supabase' } & SignedUpload) | { kind: 'gdrive'; url: string };
+
 /** media-upload's answer: one entry per requested file, in the same order. */
 export interface MediaUploadResponse {
-  uploads: { mediaId: string; photo: SignedUpload; thumb: SignedUpload }[];
+  uploads: { mediaId: string; photo: PhotoUpload; thumb: SignedUpload }[];
 }
 
 /** media-complete's answer. */

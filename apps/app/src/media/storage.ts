@@ -1,4 +1,4 @@
-import type { MediaCompleteResponse, SignedUpload, UploadFileInfo } from 'shared';
+import type { MediaCompleteResponse, PhotoUpload, SignedUpload, UploadFileInfo } from 'shared';
 
 /** A stored photo as the screens use it (a ready `media` row). */
 export interface MediaItem {
@@ -6,6 +6,10 @@ export interface MediaItem {
   momentId: string;
   storageKey: string;
   thumbKey: string;
+  /** Where the full-size photo is kept; thumbnails are always in Supabase Storage. */
+  provider: 'supabase' | 'gdrive';
+  /** False for a Drive photo whose Drive is no longer connected: only its thumbnail shows. */
+  available: boolean;
   width: number;
   height: number;
   takenAt: string | null;
@@ -16,7 +20,7 @@ export interface MediaItem {
 /** Permission to upload one photo and its thumbnail. */
 export interface UploadSession {
   mediaId: string;
-  photo: SignedUpload;
+  photo: PhotoUpload;
   thumb: SignedUpload;
 }
 
@@ -28,8 +32,8 @@ export class StorageError extends Error {
 }
 
 /**
- * Where a couple's photos live. Couple-level and session based, so Google Drive (a later
- * change) can implement it with resumable sessions without changing screens or tables.
+ * Where a couple's photos live. Couple-level and session based: each photo goes to Supabase
+ * Storage or to the couple's connected Google Drive, as the server decides.
  */
 export interface StorageProvider {
   /** Reserves quota and returns one session per file, in order. Throws StorageError. */
@@ -44,6 +48,6 @@ export interface StorageProvider {
   complete(mediaIds: string[]): Promise<MediaCompleteResponse>;
   /** Short-lived links (1 h) to show photos; never stored or logged. */
   viewUrls(items: MediaItem[], variant: 'thumb' | 'full'): Promise<Map<string, string>>;
-  /** Deletes the files, then the rows. Throws StorageError when files cannot be removed. */
+  /** Deletes the photos (files, then rows) on the server. Throws StorageError on failure. */
   remove(items: MediaItem[]): Promise<void>;
 }

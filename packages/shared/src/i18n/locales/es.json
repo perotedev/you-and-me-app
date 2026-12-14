@@ -322,7 +322,8 @@
       "previous": "Foto anterior",
       "next": "Foto siguiente",
       "share": "Compartir",
-      "sharing": "Compartiendo…"
+      "sharing": "Compartiendo…",
+      "unavailable": "Esta foto está en un Google Drive que ya no está conectado."
     }
   },
   "media": {
@@ -369,6 +370,35 @@
     "errors": {
       "photoFailed": "No se pudo cambiar la foto. Inténtalo de nuevo.",
       "nameFailed": "No se pudo guardar el nombre. Inténtalo de nuevo."
+    }
+  },
+  "drive": {
+    "callback": {
+      "connected": "Google Drive conectado. Puedes cerrar esta página y volver a You & Me.",
+      "cancelled": "No se cambió nada. Puedes cerrar esta página y volver a You & Me.",
+      "failed": "No se pudo conectar Google Drive. Vuelve a You & Me e inténtalo de nuevo."
+    },
+    "storage": {
+      "title": "Almacenamiento",
+      "app": "Las fotos se guardan en el almacenamiento de la app.",
+      "drive": "Las fotos se guardan en el Google Drive de {{name}}.",
+      "driveYou": "Las fotos se guardan en tu Google Drive.",
+      "someone": "tu pareja",
+      "connect": "Conectar Google Drive",
+      "connectTitle": "¿Guardar las fotos en tu Google Drive?",
+      "connectBody": "Las nuevas fotos se guardarán en una carpeta \"You & Me\" de tu Google Drive, que puedes ver y gestionar fuera de la app. Tu pareja sigue añadiendo fotos con su propia cuenta. Las fotos que ya están en la app se quedan donde están.",
+      "connectConfirm": "Continuar en Google",
+      "connectWaiting": "Termina en la página de Google que se abrió y luego vuelve aquí.",
+      "disconnect": "Desconectar Google Drive",
+      "disconnectTitle": "¿Desconectar Google Drive?",
+      "disconnectBody": "Las nuevas fotos se guardarán en el almacenamiento de la app. Las fotos de tu Drive siguen allí, pero la app no podrá mostrarlas hasta que vuelvas a conectar la misma cuenta.",
+      "disconnectConfirm": "Desconectar",
+      "cancel": "Cancelar",
+      "errors": {
+        "connect": "No se pudo conectar Google Drive. Inténtalo de nuevo.",
+        "disconnect": "No se pudo desconectar Google Drive. Inténtalo de nuevo.",
+        "alreadyConnected": "Ya hay un Google Drive conectado a tu espacio."
+      }
     }
   }
 }

@@ -2,6 +2,7 @@
 // Copies the shared code the Edge Functions need into supabase/functions/_shared, because
 // the functions are bundled from supabase/functions only. Run after changing
 // packages/shared/src/account/schemas.ts, packages/shared/src/couple/schemas.ts,
+// packages/shared/src/drive/schemas.ts,
 // packages/shared/src/media/schemas.ts or the
 // `email.invite` catalog strings:
 //   pnpm functions:shared
@@ -24,6 +25,16 @@ function inviteEmailStrings() {
   return JSON.stringify(strings, null, 2) + '\n';
 }
 
+/** The `drive.callback` strings of every locale, as written to `_shared/drive-callback.json`. */
+function driveCallbackStrings() {
+  const strings = {};
+  for (const locale of locales) {
+    const file = join(root, 'packages', 'shared', 'src', 'i18n', 'locales', `${locale}.json`);
+    strings[locale] = JSON.parse(readFileSync(file, 'utf8')).drive.callback;
+  }
+  return JSON.stringify(strings, null, 2) + '\n';
+}
+
 const copies = {
   'account-schemas.ts': readFileSync(
     join(root, 'packages', 'shared', 'src', 'account', 'schemas.ts'),
@@ -31,6 +42,11 @@ const copies = {
   ),
   'couple-schemas.ts': readFileSync(
     join(root, 'packages', 'shared', 'src', 'couple', 'schemas.ts'),
+    'utf8',
+  ),
+  'drive-callback.json': driveCallbackStrings(),
+  'drive-schemas.ts': readFileSync(
+    join(root, 'packages', 'shared', 'src', 'drive', 'schemas.ts'),
     'utf8',
   ),
   'invite-email.json': inviteEmailStrings(),

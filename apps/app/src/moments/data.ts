@@ -17,7 +17,7 @@ export interface Moment {
 }
 
 const MEDIA_COLUMNS =
-  'id, moment_id, storage_key, thumb_key, width, height, taken_at, uploaded_by, created_at';
+  'id, moment_id, storage_key, thumb_key, storage_provider, width, height, taken_at, uploaded_by, created_at, drive_connections ( status )';
 const MOMENT_COLUMNS = `id, title, happened_on, ended_on, place, description, language, created_at, media (${MEDIA_COLUMNS})`;
 
 interface MediaRow {
@@ -25,6 +25,8 @@ interface MediaRow {
   moment_id: string;
   storage_key: string;
   thumb_key: string;
+  storage_provider: string;
+  drive_connections: { status: string } | null;
   width: number;
   height: number;
   taken_at: string | null;
@@ -50,6 +52,8 @@ function toMedia(row: MediaRow): MediaItem {
     momentId: row.moment_id,
     storageKey: row.storage_key,
     thumbKey: row.thumb_key,
+    provider: row.storage_provider === 'gdrive' ? 'gdrive' : 'supabase',
+    available: row.storage_provider !== 'gdrive' || row.drive_connections?.status === 'connected',
     width: row.width,
     height: row.height,
     takenAt: row.taken_at,

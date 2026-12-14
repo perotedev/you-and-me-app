@@ -78,7 +78,7 @@ the dashboard (Authentication → Emails, and Sign In / Providers → Email).
 Functions live in `supabase/functions/<name>/`. They run on Deno and are bundled from
 `supabase/functions` only, so code they share with the app is copied into
 `supabase/functions/_shared/` by `pnpm functions:shared` (run it after changing
-`packages/shared/src/couple/schemas.ts` or the `email.invite` strings; `pnpm test` fails
+`packages/shared` schemas or the `email.invite` and `drive.callback` strings; `pnpm test` fails
 while the copies are stale).
 
 `send-invite` e-mails a couple invite. It reads these variables:
@@ -207,12 +207,48 @@ order by start_time desc limit 5;
 select status_code, content from net._http_response order by created desc limit 5;
 ```
 
-The function answers with counts only (`purged`, `failed`, `files`); a space that fails
-is retried on the next run.
+The function answers with counts only (`purged`, `failed`, `files`, `driveFailed`); a space
+that fails is retried on the next run. Photos kept in a connected Google Drive are deleted
+from it first, best effort (`driveFailed` counts the ones left in their owner's Drive).
 
 **Local.** Add `PURGE_SECRET` to `supabase/functions/.env` and call the function with
 `curl -X POST -H "Authorization: Bearer <the secret>" http://127.0.0.1:54321/functions/v1/purge-deleted-couples`.
 The local stack has no Vault entries, so the hourly job does nothing there.
+
+### Google Drive storage
+
+A couple can keep new full-size photos in one member's Google Drive (thumbnails stay in
+Supabase Storage). The server is the OAuth client: Google's refresh token is stored in Vault
+and never reaches a device; devices upload to one-use Drive upload sessions and view photos
+through short-lived signed links served by `media-file`. The app asks only for the
+`drive.file` scope, so it sees only the files it created, in a "You & Me" folder.
+
+**Google Cloud setup** (once, in the project that has the Web OAuth client):
+
+1. Enable the **Google Drive API**.
+2. In the Web client, add the authorized redirect URIs
+   `https://<project-ref>.supabase.co/functions/v1/drive-oauth-callback` and, for local
+   tests, `http://127.0.0.1:54321/functions/v1/drive-oauth-callback`.
+3. On the consent screen, add the scope `https://www.googleapis.com/auth/drive.file`.
+4. Publish the app (**In production**). `drive.file` is not a sensitive scope, so no
+   verification is needed; while the app is in **Testing**, refresh tokens expire after 7 days
+   and only test users can connect.
+
+**Secrets** (never committed): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (the Web client)
+and `MEDIA_LINK_SECRET` (at least 32 random characters; it signs the OAuth state and the
+photo links, so changing it only makes open links expire). Locally they go in
+`supabase/functions/.env` together with `FUNCTIONS_PUBLIC_URL` (see `env.example`); in the
+cloud:
+
+```sh
+pnpm supabase secrets set --env-file supabase/functions/.env.cloud   # then delete the file
+pnpm supabase functions deploy drive-connect media-upload media-complete media-view-links media-remove delete-account
+pnpm supabase functions deploy drive-oauth-callback media-file purge-deleted-couples --no-verify-jwt
+```
+
+`drive-oauth-callback` (Google's redirect, trusted only through its signed 15-minute state)
+and `media-file` (opened by images, trusted only through its signed 1-hour link) run without
+JWT verification; `supabase/config.jsonc` sets this for the local stack.
 
 ## Secrets
 

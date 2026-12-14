@@ -1,16 +1,28 @@
-// media-upload: reserves quota for a moment's photos and returns signed upload permissions.
-// The bytes go from the device straight to Storage. Never log tokens or signed URLs.
+// media-upload: reserves quota for a moment's photos and returns upload permissions.
+// The bytes go from the device straight to Storage, or, when the couple has a connected Google
+// Drive, the full photo goes to a Drive resumable session and only the thumbnail to Storage.
+// Never log tokens, signed URLs or session URLs.
 import {
   MAX_PHOTOS_PER_UPLOAD,
   mediaUploadRequestSchema,
   SUPABASE_STORAGE_QUOTA_BYTES,
   type MediaUploadResponse,
 } from '../_shared/media-schemas.ts';
+import { accessToken, createUploadSession, DriveUnavailable } from '../_shared/drive.ts';
 import { caller, preflight, readJson, reply } from '../_shared/http.ts';
 
 const BUCKET = 'media';
 /** Pending uploads older than this are abandoned: their rows and files are removed. */
 const PENDING_TTL_MS = 60 * 60 * 1000;
+
+interface Reserved {
+  media_id: string;
+  storage_key: string;
+  thumb_key: string;
+  storage_provider: 'supabase' | 'gdrive';
+  drive_connection_id: string | null;
+  folder_id: string | null;
+}
 
 Deno.serve(async (request) => {
   const early = preflight(request);
@@ -28,6 +40,7 @@ Deno.serve(async (request) => {
   const parsed = mediaUploadRequestSchema.safeParse(body);
   if (!parsed.success) return reply(400, { error: 'invalid_input' });
   const { momentId } = parsed.data;
+  const sizes = parsed.data.files.map((file) => file.byteSize);
 
   // Through RLS: only members of the moment's couple see it.
   const { data: moment } = await asUser
@@ -38,18 +51,25 @@ Deno.serve(async (request) => {
   if (!moment) return reply(403, { error: 'not_member' });
   const coupleId = moment.couple_id as string;
 
-  // Abandoned uploads of this couple stop holding quota.
+  // Abandoned uploads of this couple stop holding quota. A Drive photo still pending has no
+  // file of ours to remove: an unfinished resumable session expires on Google's side.
   const cutoff = new Date(Date.now() - PENDING_TTL_MS).toISOString();
   const { data: stale } = await admin
     .from('media')
-    .select('id, storage_key, thumb_key')
+    .select('id, storage_key, thumb_key, storage_provider')
     .eq('couple_id', coupleId)
     .eq('status', 'pending')
     .lt('created_at', cutoff);
   if (stale && stale.length > 0) {
     await admin.storage
       .from(BUCKET)
-      .remove(stale.flatMap((row) => [row.storage_key as string, row.thumb_key as string]));
+      .remove(
+        stale.flatMap((row) =>
+          row.storage_provider === 'supabase'
+            ? [row.storage_key as string, row.thumb_key as string]
+            : [row.thumb_key as string],
+        ),
+      );
     await admin
       .from('media')
       .delete()
@@ -59,28 +79,61 @@ Deno.serve(async (request) => {
       );
   }
 
-  const { data: reserved, error: reserveError } = await admin.rpc('reserve_media', {
-    target_moment: momentId,
-    uploader: user.id,
-    files: parsed.data.files,
-    quota: SUPABASE_STORAGE_QUOTA_BYTES,
-  });
-  if (reserveError) {
-    if (reserveError.message === 'quota_exceeded') return reply(409, { error: 'quota_exceeded' });
-    if (reserveError.message === 'not_member') return reply(403, { error: 'not_member' });
-    console.error('media-upload: reserve failed', reserveError.code);
-    return reply(500, { error: 'generic' });
-  }
-  const rows = reserved as { media_id: string; storage_key: string; thumb_key: string }[];
+  const reserve = () =>
+    admin.rpc('reserve_media', {
+      target_moment: momentId,
+      uploader: user.id,
+      files: parsed.data.files,
+      quota: SUPABASE_STORAGE_QUOTA_BYTES,
+    });
 
-  const storage = admin.storage.from(BUCKET);
-  const uploads: MediaUploadResponse['uploads'] = [];
-  for (const row of rows) {
-    const [photo, thumb] = await Promise.all([
-      storage.createSignedUploadUrl(row.storage_key),
-      storage.createSignedUploadUrl(row.thumb_key),
-    ]);
-    if (photo.error || thumb.error) {
+  /** One upload permission per reserved row, in order. Throws when any cannot be made. */
+  async function sessions(rows: Reserved[]): Promise<MediaUploadResponse['uploads']> {
+    const storage = admin.storage.from(BUCKET);
+    const origin = request.headers.get('Origin');
+    const result: MediaUploadResponse['uploads'] = [];
+    for (const [index, row] of rows.entries()) {
+      const thumbUpload = await storage.createSignedUploadUrl(row.thumb_key);
+      if (thumbUpload.error) throw new Error('signed_url_failed');
+      const thumb = { path: thumbUpload.data.path, token: thumbUpload.data.token };
+      if (row.storage_provider === 'gdrive' && row.drive_connection_id && row.folder_id) {
+        const token = await accessToken(admin, row.drive_connection_id);
+        const url = await createUploadSession(
+          token,
+          row.folder_id,
+          row.media_id,
+          sizes[index]!,
+          origin,
+        );
+        result.push({ mediaId: row.media_id, photo: { kind: 'gdrive', url }, thumb });
+      } else {
+        const photo = await storage.createSignedUploadUrl(row.storage_key);
+        if (photo.error) throw new Error('signed_url_failed');
+        result.push({
+          mediaId: row.media_id,
+          photo: { kind: 'supabase', path: photo.data.path, token: photo.data.token },
+          thumb,
+        });
+      }
+    }
+    return result;
+  }
+
+  // A Drive whose access is gone becomes disconnected inside accessToken(), so one more
+  // reservation puts the photos in Supabase instead.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const { data: reserved, error: reserveError } = await reserve();
+    if (reserveError) {
+      if (reserveError.message === 'quota_exceeded') return reply(409, { error: 'quota_exceeded' });
+      if (reserveError.message === 'not_member') return reply(403, { error: 'not_member' });
+      console.error('media-upload: reserve failed', reserveError.code);
+      return reply(500, { error: 'generic' });
+    }
+    const rows = reserved as Reserved[];
+    try {
+      const uploads = await sessions(rows);
+      return reply(200, { uploads } satisfies MediaUploadResponse);
+    } catch (error) {
       // Give the reserved space back rather than leave rows nobody can upload to.
       await admin
         .from('media')
@@ -89,15 +142,9 @@ Deno.serve(async (request) => {
           'id',
           rows.map((r) => r.media_id),
         );
-      console.error('media-upload: signed upload URL failed');
-      return reply(500, { error: 'generic' });
+      if (!(error instanceof DriveUnavailable)) break;
     }
-    uploads.push({
-      mediaId: row.media_id,
-      photo: { path: photo.data.path, token: photo.data.token },
-      thumb: { path: thumb.data.path, token: thumb.data.token },
-    });
   }
-
-  return reply(200, { uploads } satisfies MediaUploadResponse);
+  console.error('media-upload: upload permission failed');
+  return reply(500, { error: 'generic' });
 });
