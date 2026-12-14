@@ -33,6 +33,7 @@ export function SignOutControl({ testID }: Props) {
     <View>
       <Button
         title={t('account.signOut')}
+        icon="signOut"
         onPress={() => setConfirming(true)}
         variant="secondary"
         testID={testID}

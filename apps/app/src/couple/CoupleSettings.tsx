@@ -88,6 +88,7 @@ export function CoupleSettings({ couple }: { couple: Couple }) {
         </Text>
         <Button
           title={t('couple.edit')}
+          icon="edit"
           onPress={() => setEditing(true)}
           variant="secondary"
           testID="couple-edit"
@@ -96,6 +97,7 @@ export function CoupleSettings({ couple }: { couple: Couple }) {
 
       <Button
         title={t('couple.leave.button')}
+        icon="leave"
         onPress={() => setConfirmingLeave(true)}
         variant="link"
         testID="couple-leave"
@@ -121,7 +123,7 @@ export function CoupleSettings({ couple }: { couple: Couple }) {
 
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
-    section: { gap: 12, marginTop: 16 },
+    section: { gap: 12 },
     sectionTitle: {
       fontSize: 14,
       fontWeight: '600',

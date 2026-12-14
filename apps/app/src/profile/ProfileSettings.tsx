@@ -114,12 +114,14 @@ export function ProfileSettings() {
       </View>
       <Button
         title={t('profile.editName')}
+        icon="edit"
         onPress={openNameDialog}
         variant="secondary"
         testID="profile-edit-name"
       />
       <Button
         title={hasPhoto ? t('profile.changePhoto') : t('profile.addPhoto')}
+        icon="camera"
         onPress={() => photoSource.open((source) => void changePhoto(source))}
         variant="secondary"
         loading={photoBusy}
@@ -129,6 +131,7 @@ export function ProfileSettings() {
       {hasPhoto ? (
         <Button
           title={t('profile.removePhoto')}
+          icon="delete"
           onPress={() => setConfirmingRemove(true)}
           variant="link"
           disabled={photoBusy}
@@ -185,7 +188,7 @@ export function ProfileSettings() {
 
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
-    section: { gap: 12, marginTop: 16 },
+    section: { gap: 12 },
     sectionTitle: {
       fontSize: 14,
       fontWeight: '600',

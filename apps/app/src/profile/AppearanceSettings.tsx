@@ -49,7 +49,7 @@ export function AppearanceSettings() {
 
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
-    section: { gap: 12, marginTop: 16 },
+    section: { gap: 12 },
     sectionTitle: {
       fontSize: 14,
       fontWeight: '600',

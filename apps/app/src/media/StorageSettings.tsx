@@ -76,6 +76,7 @@ export function StorageSettings({ coupleId }: { coupleId: string }) {
           ) : null}
           <Button
             title={t('drive.storage.connect')}
+            icon="drive"
             variant="secondary"
             onPress={() => setDialog(CONNECT)}
             testID="storage-connect"
@@ -85,6 +86,7 @@ export function StorageSettings({ coupleId }: { coupleId: string }) {
       {drive && isConnector ? (
         <Button
           title={t('drive.storage.disconnect')}
+          icon="disconnect"
           variant="link"
           onPress={() => setDialog(DISCONNECT)}
           testID="storage-disconnect"
@@ -117,7 +119,7 @@ export function StorageSettings({ coupleId }: { coupleId: string }) {
 
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
-    section: { gap: 8, marginTop: 16 },
+    section: { gap: 8 },
     sectionTitle: {
       fontSize: 14,
       fontWeight: '600',

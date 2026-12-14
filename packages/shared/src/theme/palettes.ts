@@ -1,11 +1,18 @@
 import type { ProfileGender } from '../profile';
 
-/** The colors every screen draws with. Only `primary` and `tint` differ between palettes. */
+/**
+ * The colors every screen draws with. Only `primary`, `tint` and `background` differ
+ * between palettes.
+ */
 export interface Palette {
-  /** Accent: buttons, links, selected items, spinners. */
+  /** Accent: buttons, links, selected items and tabs, action icons, spinners. */
   primary: string;
   /** Soft accent background: selected options, placeholders. */
   tint: string;
+  /** Screen background: a very light tint of the accent, behind the cards. */
+  background: string;
+  /** Cards, the tab bar and dialogs. */
+  surface: string;
   text: string;
   muted: string;
   border: string;
@@ -26,21 +33,19 @@ export const SHARED_COLORS = {
   border: '#c7c7cc',
   error: '#b42318',
   white: '#ffffff',
+  surface: '#ffffff',
   // Neutral greys, the same on every palette, so placeholders read as "loading".
   skeleton: '#d8d8dd',
   skeletonPulse: '#c4c4ca',
 } as const;
 
-/** The screens' background: the navigation default, which the app does not override. */
-export const SCREEN_BACKGROUND = '#f2f2f2';
-
 export const PALETTES: Record<PaletteName, Palette> = {
   // Blue tones.
-  male: { ...SHARED_COLORS, primary: '#1a5fb4', tint: '#eef4fc' },
+  male: { ...SHARED_COLORS, primary: '#1a5fb4', tint: '#eef4fc', background: '#f3f7fd' },
   // Light pink tints; the accent is a deeper rose so white labels stay readable.
-  female: { ...SHARED_COLORS, primary: '#b0306a', tint: '#fde8f0' },
+  female: { ...SHARED_COLORS, primary: '#b0306a', tint: '#fde8f0', background: '#fdf3f7' },
   // Graphite: "other", no gender chosen, and signed-out screens.
-  neutral: { ...SHARED_COLORS, primary: '#4a4a52', tint: '#f1f1f3' },
+  neutral: { ...SHARED_COLORS, primary: '#4a4a52', tint: '#f1f1f3', background: '#f4f4f6' },
 };
 
 export function paletteNameFor(gender: ProfileGender): PaletteName {

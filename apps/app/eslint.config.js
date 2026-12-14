@@ -47,6 +47,11 @@ module.exports = defineConfig([
               'keyboardShouldPersistTaps',
               'inputMode',
               'variant',
+              // Keys of the icon map (components/icons.ts) and icon colors.
+              'icon',
+              'iconSelected',
+              'tone',
+              'contentFit',
               'autoCapitalize',
               'autoComplete',
               'textContentType',

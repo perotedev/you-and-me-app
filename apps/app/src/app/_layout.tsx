@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AuthProvider, useAccountLocaleSync, useAuth } from '@/auth';
 import { LocaleProvider } from '@/i18n';
-import { ThemeProvider } from '@/theme';
+import { ThemeProvider, useTheme } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -32,6 +32,7 @@ export default function RootLayout() {
 function RootStack() {
   const { session, profile, couple, isLoading } = useAuth();
   const insets = useSafeAreaInsets();
+  const colors = useTheme();
   useAccountLocaleSync();
 
   // LocaleProvider renders nothing until the language is known, so reaching this point
@@ -58,8 +59,10 @@ function RootStack() {
 
   return (
     // Every screen starts below the status bar and notch.
-    <View style={{ flex: 1, paddingTop: insets.top }}>
-      <Stack screenOptions={{ headerShown: false }}>
+    <View style={{ flex: 1, paddingTop: insets.top, backgroundColor: colors.background }}>
+      <Stack
+        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
+      >
         <Stack.Protected guard={signedIn && profileComplete && hasCouple} redirectTo={home}>
           <Stack.Screen name="(app)" />
         </Stack.Protected>

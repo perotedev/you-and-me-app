@@ -68,6 +68,7 @@ export default function JoinCoupleScreen() {
       />
       <Button
         title={t('onboarding.join.submit')}
+        icon="join"
         onPress={() => void onJoin()}
         loading={busy}
         testID="join-submit"

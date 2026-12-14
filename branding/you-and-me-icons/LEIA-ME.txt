@@ -1,0 +1,9 @@
+YOU & ME — PACOTE DE ÍCONES
+
+PNG em sRGB, organizado por sistema, composição, formato e resolução.
+Transparente: sem placa de fundo. Círculo, squircle e quadrado arredondado: placa roxa com exterior transparente.
+Logo completa mantém o texto; símbolo remove o texto para facilitar a leitura em tamanhos pequenos.
+As variantes foram exportadas da arte original, não recortadas da prancha conceitual.
+As pastas publicacao_opaca_opcional, maskable_opaco_opcional e os arquivos background adaptativos são exceções opacas, incluídas para integração.
+Android adaptativo: camadas foreground/background separadas; configure o XML no projeto.
+As resoluções são uma biblioteca de uso geral, não uma certificação de conformidade com lojas ou SDKs. Windows Phone é legado. Não inclui selos de lojas nem mockups.

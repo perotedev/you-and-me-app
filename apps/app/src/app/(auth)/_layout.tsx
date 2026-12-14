@@ -1,5 +1,5 @@
-import { Stack } from 'expo-router';
+import { ThemedStack } from '@/components/ThemedStack';
 
 export default function GroupLayout() {
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return <ThemedStack />;
 }

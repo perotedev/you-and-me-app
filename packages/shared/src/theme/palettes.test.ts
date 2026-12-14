@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  contrastRatio,
-  PALETTES,
-  paletteFor,
-  paletteNameFor,
-  SCREEN_BACKGROUND,
-  SHARED_COLORS,
-} from './palettes';
+import { contrastRatio, PALETTES, paletteFor, paletteNameFor, SHARED_COLORS } from './palettes';
 
 describe('paletteNameFor', () => {
   it.each([
@@ -39,19 +32,44 @@ describe('palettes', () => {
     expect(contrastRatio(palette.primary, palette.tint)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(palette.text, palette.tint)).toBeGreaterThanOrEqual(4.5);
   });
+
+  it.each(Object.entries(PALETTES))(
+    '%s keeps text and icons readable on its screens',
+    (_name, p) => {
+      // Accent text and links on the screen background and on cards.
+      expect(contrastRatio(p.primary, p.background)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(p.primary, p.surface)).toBeGreaterThanOrEqual(4.5);
+      // Body text, and secondary text and unselected tab icons (3:1 for icons).
+      expect(contrastRatio(p.text, p.background)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(p.muted, p.background)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(p.muted, p.surface)).toBeGreaterThanOrEqual(4.5);
+    },
+  );
+
+  it.each(Object.entries(PALETTES))('%s sets cards apart from the screen', (_name, p) => {
+    // A soft tint: lighter than the selected-option tint, but not white.
+    expect(p.background).not.toBe(p.surface);
+    expect(contrastRatio(p.surface, p.background)).toBeLessThan(contrastRatio(p.surface, p.tint));
+  });
 });
 
 describe('skeleton colors', () => {
   // Placeholders must stand out from the screen and from white cards at every point of the pulse.
+  const backgrounds = Object.values(PALETTES).map((p) => p.background);
+
   it.each([SHARED_COLORS.skeleton, SHARED_COLORS.skeletonPulse])('%s is visible', (color) => {
-    expect(contrastRatio(color, SCREEN_BACKGROUND)).toBeGreaterThanOrEqual(1.25);
-    expect(contrastRatio(color, SHARED_COLORS.white)).toBeGreaterThanOrEqual(1.25);
+    for (const background of backgrounds) {
+      expect(contrastRatio(color, background)).toBeGreaterThanOrEqual(1.25);
+    }
+    expect(contrastRatio(color, SHARED_COLORS.surface)).toBeGreaterThanOrEqual(1.25);
   });
 
   it('pulses toward the darker grey', () => {
-    expect(contrastRatio(SHARED_COLORS.skeletonPulse, SCREEN_BACKGROUND)).toBeGreaterThan(
-      contrastRatio(SHARED_COLORS.skeleton, SCREEN_BACKGROUND),
-    );
+    for (const background of backgrounds) {
+      expect(contrastRatio(SHARED_COLORS.skeletonPulse, background)).toBeGreaterThan(
+        contrastRatio(SHARED_COLORS.skeleton, background),
+      );
+    }
   });
 });
 

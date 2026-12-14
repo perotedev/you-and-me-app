@@ -1,5 +1,5 @@
-import { Stack } from 'expo-router';
+import { ThemedStack } from '@/components/ThemedStack';
 
 export default function OnboardingLayout() {
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return <ThemedStack />;
 }

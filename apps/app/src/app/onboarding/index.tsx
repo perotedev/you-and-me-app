@@ -88,6 +88,7 @@ export default function OnboardingScreen() {
       <ErrorText>{error && t(error)}</ErrorText>
       <Button
         title={t('onboarding.index.create')}
+        icon="create"
         onPress={() => router.push(CREATE)}
         variant={deleted ? 'secondary' : 'primary'}
         disabled={restoring}
@@ -95,6 +96,7 @@ export default function OnboardingScreen() {
       />
       <Button
         title={t('onboarding.index.join')}
+        icon="join"
         onPress={() => router.push(JOIN)}
         variant="secondary"
         disabled={restoring}

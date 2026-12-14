@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -16,16 +17,16 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { IconButton } from '@/components/IconButton';
+import { ICONS } from '@/components/icons';
 import { sharePhoto, supabaseStorage, type MediaItem } from '@/media';
-import { type Palette, useThemedStyles } from '@/theme';
+import { type Palette, useTheme, useThemedStyles } from '@/theme';
 
 import { usePhotoUrls } from './usePhotoUrls';
 import { ZoomablePhoto } from './ZoomablePhoto';
 
 const FADE = 'fade';
 const IS_WEB = Platform.OS === 'web';
-const PREVIOUS_ARROW = '‹';
-const NEXT_ARROW = '›';
 
 interface Props {
   photos: MediaItem[];
@@ -109,6 +110,7 @@ interface GalleryProps {
 
 function Gallery({ photos, initialIndex, onClose, onDelete }: GalleryProps) {
   const styles = useThemedStyles(makeStyles);
+  const colors = useTheme();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const list = useRef<FlatList<MediaItem>>(null);
@@ -189,33 +191,34 @@ function Gallery({ photos, initialIndex, onClose, onDelete }: GalleryProps) {
       testID="photo-gallery"
     >
       <View style={styles.bar}>
-        <Pressable accessibilityRole="button" onPress={onClose} testID="photo-close">
-          <Text style={styles.action}>{t('moments.detail.close')}</Text>
-        </Pressable>
+        <IconButton
+          icon="close"
+          label={t('actions.close')}
+          onPress={onClose}
+          tone="onDark"
+          testID="photo-close"
+        />
         <Text style={styles.position} testID="photo-position">
           {t('moments.gallery.position', { current: current + 1, total: photos.length })}
         </Text>
         <View style={styles.actions}>
           {photo?.available ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ busy: sharing, disabled: sharing }}
-              disabled={sharing}
+            <IconButton
+              icon="share"
+              label={sharing ? t('moments.gallery.sharing') : t('actions.share')}
               onPress={() => void share()}
+              disabled={sharing}
+              tone="onDark"
               testID="photo-share"
-            >
-              <Text style={styles.action}>
-                {sharing ? t('moments.gallery.sharing') : t('moments.gallery.share')}
-              </Text>
-            </Pressable>
+            />
           ) : null}
-          <Pressable
-            accessibilityRole="button"
+          <IconButton
+            icon="delete"
+            label={t('moments.detail.deletePhoto')}
             onPress={() => setConfirming(true)}
+            tone="onDark"
             testID="photo-delete"
-          >
-            <Text style={styles.action}>{t('moments.detail.deletePhoto')}</Text>
-          </Pressable>
+          />
         </View>
       </View>
       {photo && !photo.available ? (
@@ -274,7 +277,7 @@ function Gallery({ photos, initialIndex, onClose, onDelete }: GalleryProps) {
                 style={[styles.arrow, styles.arrowLeft]}
                 testID="photo-previous"
               >
-                <Text style={styles.arrowText}>{PREVIOUS_ARROW}</Text>
+                <Ionicons name={ICONS.previous} size={32} color={colors.white} />
               </Pressable>
             ) : null}
             {current < photos.length - 1 ? (
@@ -285,7 +288,7 @@ function Gallery({ photos, initialIndex, onClose, onDelete }: GalleryProps) {
                 style={[styles.arrow, styles.arrowRight]}
                 testID="photo-next"
               >
-                <Text style={styles.arrowText}>{NEXT_ARROW}</Text>
+                <Ionicons name={ICONS.next} size={32} color={colors.white} />
               </Pressable>
             ) : null}
           </>
@@ -327,7 +330,6 @@ const makeStyles = (colors: Palette) =>
       gap: 8,
     },
     actions: { flexDirection: 'row', gap: 4 },
-    action: { color: colors.white, fontSize: 16, padding: 8 },
     position: { color: colors.white, fontSize: 15 },
     error: { color: colors.white, fontSize: 15, textAlign: 'center', paddingHorizontal: 16 },
     body: { flex: 1 },
@@ -344,5 +346,4 @@ const makeStyles = (colors: Palette) =>
     },
     arrowLeft: { left: 12 },
     arrowRight: { right: 12 },
-    arrowText: { color: colors.white, fontSize: 36, lineHeight: 40 },
   });

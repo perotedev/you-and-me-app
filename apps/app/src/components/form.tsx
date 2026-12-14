@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import {
   ActivityIndicator,
   Pressable,
@@ -7,6 +8,8 @@ import {
   View,
   type TextInputProps,
 } from 'react-native';
+
+import { ICONS, type IconName } from '@/components/icons';
 import { type Palette, useTheme, useThemedStyles } from '@/theme';
 
 interface FieldProps extends TextInputProps {
@@ -40,6 +43,8 @@ interface ButtonProps {
   title: string;
   onPress: () => void;
   variant?: 'primary' | 'secondary' | 'link';
+  /** Shown before the text. */
+  icon?: IconName;
   disabled?: boolean;
   loading?: boolean;
   testID?: string;
@@ -49,6 +54,7 @@ export function Button({
   title,
   onPress,
   variant = 'primary',
+  icon,
   disabled = false,
   loading = false,
   testID,
@@ -74,14 +80,23 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={variant === 'primary' ? colors.white : colors.primary} />
       ) : (
-        <Text
-          style={[
-            styles.buttonText,
-            variant === 'primary' ? styles.primaryText : styles.secondaryText,
-          ]}
-        >
-          {title}
-        </Text>
+        <View style={styles.buttonContent}>
+          {icon ? (
+            <Ionicons
+              name={ICONS[icon]}
+              size={20}
+              color={variant === 'primary' ? colors.white : colors.primary}
+            />
+          ) : null}
+          <Text
+            style={[
+              styles.buttonText,
+              variant === 'primary' ? styles.primaryText : styles.secondaryText,
+            ]}
+          >
+            {title}
+          </Text>
+        </View>
       )}
     </Pressable>
   );
@@ -104,7 +119,8 @@ const makeStyles = (colors: Palette) =>
     input: {
       borderWidth: 1,
       borderColor: colors.border,
-      borderRadius: 8,
+      borderRadius: 12,
+      backgroundColor: colors.surface,
       paddingHorizontal: 12,
       paddingVertical: 10,
       fontSize: 16,
@@ -116,12 +132,13 @@ const makeStyles = (colors: Palette) =>
       alignSelf: 'stretch',
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: 8,
+      borderRadius: 12,
       minHeight: 46,
       paddingHorizontal: 16,
     },
     primary: { backgroundColor: colors.primary },
-    secondary: { borderWidth: 1, borderColor: colors.primary },
+    secondary: { borderWidth: 1, borderColor: colors.primary, backgroundColor: colors.surface },
+    buttonContent: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
     linkButton: { minHeight: 36 },
     dimmed: { opacity: 0.6 },
     buttonText: { fontSize: 16, fontWeight: '600' },

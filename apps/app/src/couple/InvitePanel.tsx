@@ -131,6 +131,7 @@ export function InvitePanel({ couple }: { couple: Couple }) {
           {canShare ? (
             <Button
               title={t('invite.share.button')}
+              icon="share"
               onPress={() => void onShare(created)}
               loading={busy === 'share'}
               testID="invite-share"
@@ -164,6 +165,7 @@ export function InvitePanel({ couple }: { couple: Couple }) {
       />
       <Button
         title={t('invite.sendEmail')}
+        icon="mail"
         onPress={() => void onSendEmail()}
         loading={busy === 'email'}
         disabled={busy !== null && busy !== 'email'}
@@ -174,6 +176,7 @@ export function InvitePanel({ couple }: { couple: Couple }) {
       {pending || created ? <Text style={styles.note}>{t('invite.replaceNote')}</Text> : null}
       <Button
         title={pending || created ? t('invite.createNew') : t('invite.create')}
+        icon="invite"
         onPress={() => void onCreate()}
         loading={busy === 'create'}
         disabled={busy !== null && busy !== 'create'}

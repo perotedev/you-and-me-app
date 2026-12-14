@@ -57,7 +57,11 @@ export default function ChapterScreen() {
     );
   }
 
-  return <CenteredScreen title={title}>{body}</CenteredScreen>;
+  return (
+    <CenteredScreen title={title} onClose={() => backToStory(router)}>
+      {body}
+    </CenteredScreen>
+  );
 }
 
 const CUSTOM: ChapterKind = 'custom';
@@ -135,6 +139,7 @@ function ChapterForm({ chapter, defaultKind }: { chapter?: Chapter; defaultKind:
       <ErrorText>{error && t(error)}</ErrorText>
       <Button
         title={t('story.form.save')}
+        icon="save"
         onPress={() => void submit()}
         loading={busy}
         testID="chapter-save"

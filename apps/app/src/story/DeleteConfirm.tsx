@@ -35,6 +35,7 @@ export function DeleteConfirm({ buttonTitle, title, body, onConfirm, testID }: P
     return (
       <Button
         title={buttonTitle}
+        icon="delete"
         onPress={() => setConfirming(true)}
         variant="link"
         testID={testID}

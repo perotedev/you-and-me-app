@@ -57,7 +57,11 @@ export default function MilestoneScreen() {
     body = <MilestoneForm key={milestone?.id ?? 'new'} milestone={milestone} kinds={kinds} />;
   }
 
-  return <CenteredScreen title={title}>{body}</CenteredScreen>;
+  return (
+    <CenteredScreen title={title} onClose={() => backToStory(router)}>
+      {body}
+    </CenteredScreen>
+  );
 }
 
 type FieldErrors = {
@@ -147,6 +151,7 @@ function MilestoneForm({ milestone, kinds }: { milestone?: Milestone; kinds: Mil
       <ErrorText>{error && t(error)}</ErrorText>
       <Button
         title={t('story.form.save')}
+        icon="save"
         onPress={() => void submit()}
         loading={busy}
         testID="milestone-save"

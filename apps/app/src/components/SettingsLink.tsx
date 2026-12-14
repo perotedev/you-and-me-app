@@ -1,29 +1,30 @@
-import { Link } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { type Palette, useThemedStyles } from '@/theme';
+import { IconButton } from '@/components/IconButton';
 
 const SETTINGS = '/settings';
 
 /**
- * "Settings" at the top end of a screen: the way to Settings (and "Sign out") from the
- * screens that have no other way out.
+ * The Settings icon at the top end of a screen: the way to Settings (and "Sign out") from
+ * the screens without a tab bar (the first-access step and onboarding).
  */
 export function SettingsLink() {
-  const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
+  const router = useRouter();
   return (
     <View style={styles.row}>
-      <Link href={SETTINGS} style={styles.link} testID="open-settings">
-        {t('settings.open')}
-      </Link>
+      <IconButton
+        icon="settings"
+        label={t('actions.settings')}
+        onPress={() => router.push(SETTINGS)}
+        testID="open-settings"
+      />
     </View>
   );
 }
 
-const makeStyles = (colors: Palette) =>
-  StyleSheet.create({
-    row: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 12 },
-    link: { color: colors.primary, fontSize: 16, padding: 8 },
-  });
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 12, paddingTop: 4 },
+});

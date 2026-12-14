@@ -12,6 +12,7 @@ import {
 } from 'shared';
 
 import { useAuth } from '@/auth';
+import { Card } from '@/components/Card';
 import { Button, ErrorText, Field } from '@/components/form';
 import { SettingsLink } from '@/components/SettingsLink';
 import { supabase } from '@/lib/supabase';
@@ -58,7 +59,7 @@ export default function CompleteProfileScreen() {
     >
       <SettingsLink />
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <View style={styles.card}>
+        <Card style={styles.card}>
           <Text style={styles.title}>{t('auth.completeProfile.title')}</Text>
           <Text style={styles.body}>{t('auth.completeProfile.subtitle')}</Text>
           <Field
@@ -92,11 +93,12 @@ export default function CompleteProfileScreen() {
           </View>
           <Button
             title={t('auth.completeProfile.save')}
+            icon="save"
             onPress={() => void onSave()}
             loading={busy}
             testID="save-name"
           />
-        </View>
+        </Card>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -108,7 +110,7 @@ const makeStyles = (colors: Palette) =>
     genderError: { alignSelf: 'stretch' },
     genderLabel: { alignSelf: 'stretch', fontSize: 14, fontWeight: '600', color: colors.text },
     container: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-    card: { width: '100%', maxWidth: 420, gap: 16, alignItems: 'center' },
+    card: { width: '100%', maxWidth: 420, alignSelf: 'center', gap: 16, alignItems: 'center' },
     title: { fontSize: 28, fontWeight: '600', color: colors.text, textAlign: 'center' },
     body: { fontSize: 16, color: colors.muted, textAlign: 'center' },
   });

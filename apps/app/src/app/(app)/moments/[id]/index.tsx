@@ -1,10 +1,12 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LOCALE_NAMES, MAX_PHOTOS_PER_UPLOAD } from 'shared';
 
+import { Card } from '@/components/Card';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { IconButton } from '@/components/IconButton';
 import { usePhotoSource } from '@/components/PhotoSourceDialog';
 import { Button, ErrorText } from '@/components/form';
 import { useLocale } from '@/i18n';
@@ -115,59 +117,74 @@ export default function MomentScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Pressable accessibilityRole="button" onPress={() => backToMoments(router)}>
-        <Text style={styles.link}>{t('moments.back')}</Text>
-      </Pressable>
-      <Text style={styles.title} accessibilityRole="header" testID="moment-title">
-        {moment.title}
-      </Text>
-      <Text style={styles.muted} testID="moment-when">
-        {momentWhen(moment, t, formattingLocale)}
-      </Text>
-      {moment.place ? (
-        <Text style={styles.text} testID="moment-place">
-          {moment.place}
-        </Text>
-      ) : null}
-      {moment.description ? (
-        <Text style={styles.text} lang={moment.language} testID="moment-description">
-          {moment.description}
-        </Text>
-      ) : null}
-      <Text style={styles.muted}>{LOCALE_NAMES[moment.language]}</Text>
-      <Button
-        title={t('moments.detail.edit')}
-        onPress={() => router.push({ pathname: EDIT_MOMENT, params: { id: moment.id } })}
-        variant="secondary"
-        testID="moment-edit"
-      />
-
-      <Text style={styles.section}>{t('moments.detail.photos')}</Text>
-      {moment.photos.length === 0 && pending.length === 0 ? (
-        <Text style={styles.muted}>{t('moments.detail.noPhotos')}</Text>
-      ) : null}
-      <PhotoGrid photos={moment.photos} onOpen={setOpenIndex} testID="moment-grid" />
-      <PhotoUploadList
-        items={pending}
-        onRetry={uploads.busy ? undefined : () => void sendPhotos()}
-        testID="moment-uploads"
-      />
-      {room > 0 ? (
-        <Button
-          title={t('moments.detail.addPhotos')}
-          onPress={() => photoSource.open((source) => void addPhotos(source))}
-          variant="secondary"
-          loading={uploads.busy}
-          testID="moment-add-photos"
+      <View style={styles.topBar}>
+        <IconButton
+          icon="back"
+          label={t('actions.back')}
+          onPress={() => backToMoments(router)}
+          testID="moment-back"
         />
-      ) : null}
+        <View style={styles.topActions}>
+          <IconButton
+            icon="edit"
+            label={t('actions.edit')}
+            onPress={() => router.push({ pathname: EDIT_MOMENT, params: { id: moment.id } })}
+            testID="moment-edit"
+          />
+          <IconButton
+            icon="delete"
+            label={t('actions.delete')}
+            onPress={() => setConfirmingDelete(true)}
+            testID="moment-delete"
+          />
+        </View>
+      </View>
+      <Card>
+        <Text style={styles.title} accessibilityRole="header" testID="moment-title">
+          {moment.title}
+        </Text>
+        <Text style={styles.muted} testID="moment-when">
+          {momentWhen(moment, t, formattingLocale)}
+        </Text>
+        {moment.place ? (
+          <Text style={styles.text} testID="moment-place">
+            {moment.place}
+          </Text>
+        ) : null}
+        {moment.description ? (
+          <Text style={styles.text} lang={moment.language} testID="moment-description">
+            {moment.description}
+          </Text>
+        ) : null}
+        <Text style={styles.muted}>{LOCALE_NAMES[moment.language]}</Text>
+      </Card>
 
-      <Button
-        title={t('moments.detail.delete')}
-        onPress={() => setConfirmingDelete(true)}
-        variant="link"
-        testID="moment-delete"
-      />
+      <Card>
+        <View style={styles.sectionRow}>
+          <Text style={styles.section} accessibilityRole="header">
+            {t('moments.detail.photos')}
+          </Text>
+          {uploads.busy ? <ActivityIndicator color={colors.primary} /> : null}
+          {room > 0 ? (
+            <IconButton
+              icon="addPhoto"
+              label={t('actions.addPhoto')}
+              onPress={() => photoSource.open((source) => void addPhotos(source))}
+              disabled={uploads.busy}
+              testID="moment-add-photos"
+            />
+          ) : null}
+        </View>
+        {moment.photos.length === 0 && pending.length === 0 ? (
+          <Text style={styles.muted}>{t('moments.detail.noPhotos')}</Text>
+        ) : null}
+        <PhotoGrid photos={moment.photos} onOpen={setOpenIndex} testID="moment-grid" />
+        <PhotoUploadList
+          items={pending}
+          onRetry={uploads.busy ? undefined : () => void sendPhotos()}
+          testID="moment-uploads"
+        />
+      </Card>
 
       {photoSource.dialog}
       <PhotoGallery
@@ -201,10 +218,12 @@ export default function MomentScreen() {
 
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
-    container: { padding: 24, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' },
-    link: { color: colors.primary, fontSize: 16 },
-    title: { fontSize: 28, fontWeight: '600', color: colors.text },
+    container: { padding: 16, gap: 16, maxWidth: 560, width: '100%', alignSelf: 'center' },
+    topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    topActions: { flexDirection: 'row', gap: 4 },
+    sectionRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    title: { fontSize: 26, fontWeight: '700', color: colors.text },
     text: { fontSize: 16, color: colors.text },
     muted: { fontSize: 14, color: colors.muted },
-    section: { fontSize: 14, fontWeight: '600', color: colors.text, marginTop: 8 },
+    section: { flex: 1, fontSize: 18, fontWeight: '700', color: colors.text },
   });

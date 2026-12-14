@@ -66,7 +66,7 @@ export default function NewMomentScreen() {
   const room = MAX_PHOTOS_PER_UPLOAD - uploads.items.length;
 
   return (
-    <CenteredScreen title={t('moments.form.newTitle')}>
+    <CenteredScreen title={t('moments.form.newTitle')} onClose={() => backToMoments(router)}>
       <MomentFields form={form} locked={saved} />
 
       <Text style={styles.section}>{t('moments.detail.photos')}</Text>
@@ -79,6 +79,7 @@ export default function NewMomentScreen() {
       {!saved && room > 0 ? (
         <Button
           title={t('media.add')}
+          icon="addPhoto"
           onPress={() => photoSource.open((source) => void uploads.pick(room, source))}
           variant="secondary"
           disabled={busy}
@@ -110,6 +111,7 @@ export default function NewMomentScreen() {
         <>
           <Button
             title={t('moments.form.save')}
+            icon="save"
             onPress={() => void submit()}
             loading={busy || uploads.busy}
             disabled={preparing}

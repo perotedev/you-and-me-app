@@ -8,7 +8,12 @@
     "daysTogether_one": "{{count}} day together",
     "daysTogether_other": "{{count}} days together",
     "firstDay": "Your first day together",
-    "waitingForPartner": "Your partner hasn't joined yet."
+    "waitingForPartner": "Your partner hasn't joined yet.",
+    "daysLabel_one": "day together",
+    "daysLabel_other": "days together",
+    "latest": "Latest moments",
+    "seeAll": "See all",
+    "noMoments": "No moments yet. Tap + to add the first one."
   },
   "settings": {
     "title": "Settings",
@@ -400,5 +405,27 @@
         "alreadyConnected": "A Google Drive is already connected for your space."
       }
     }
+  },
+  "nav": {
+    "label": "Main sections",
+    "home": "Home",
+    "moments": "Moments",
+    "story": "Story",
+    "settings": "Settings"
+  },
+  "actions": {
+    "back": "Back",
+    "close": "Close",
+    "edit": "Edit",
+    "delete": "Delete",
+    "share": "Share",
+    "addPhoto": "Add photo",
+    "newMoment": "New moment",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "settings": "Settings"
+  },
+  "branding": {
+    "logo": "You & Me logo: a folder of photos and videos with a heart"
   }
 }

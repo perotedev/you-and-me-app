@@ -1,8 +1,9 @@
+import { Image } from 'expo-image';
 import * as Linking from 'expo-linking';
 import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text } from 'react-native';
 import {
   authErrorKey,
   emailSchema,
@@ -13,6 +14,7 @@ import {
 } from 'shared';
 
 import { signInWithGoogle } from '@/auth';
+import { Card } from '@/components/Card';
 import { Dialog } from '@/components/Dialog';
 import { Button, ErrorText, Field } from '@/components/form';
 import { useLocale } from '@/i18n';
@@ -22,6 +24,7 @@ import { type Palette, useThemedStyles } from '@/theme';
 /** Matches the server's minimum interval between e-mails (`max_frequency`). */
 const RESEND_SECONDS = 60;
 const CALLBACK_PATH = 'auth/callback';
+const LOGO = require('../../../assets/images/logo.webp') as number;
 
 type ErrorKey = AuthErrorKey | FormErrorKey;
 
@@ -142,7 +145,14 @@ export default function SignInScreen() {
         />
       </Dialog>
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <View style={styles.card}>
+        <Image
+          source={LOGO}
+          accessibilityLabel={t('branding.logo')}
+          contentFit="contain"
+          style={styles.logo}
+          testID="sign-in-logo"
+        />
+        <Card style={styles.card}>
           {step === 'email' ? (
             <>
               <Text style={styles.title}>{t('auth.signIn.title')}</Text>
@@ -164,6 +174,7 @@ export default function SignInScreen() {
               />
               <Button
                 title={t('auth.signIn.sendLink')}
+                icon="mail"
                 onPress={() => void onSend()}
                 loading={busy}
                 testID="send-link"
@@ -171,6 +182,7 @@ export default function SignInScreen() {
               <Text style={styles.or}>{t('auth.signIn.or')}</Text>
               <Button
                 title={t('auth.signIn.continueWithGoogle')}
+                icon="google"
                 onPress={() => void onGoogle()}
                 loading={googleBusy}
                 disabled={busy}
@@ -225,7 +237,7 @@ export default function SignInScreen() {
           <Link href="/settings" style={styles.link}>
             {t('auth.signIn.language')}
           </Link>
-        </View>
+        </Card>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -234,10 +246,24 @@ export default function SignInScreen() {
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
     flex: { flex: 1 },
-    container: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-    card: { width: '100%', maxWidth: 420, gap: 16, alignItems: 'center' },
-    title: { fontSize: 28, fontWeight: '600', color: colors.text, textAlign: 'center' },
-    body: { fontSize: 16, color: colors.muted, textAlign: 'center' },
+    container: {
+      flexGrow: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: 16,
+      gap: 12,
+    },
+    logo: { width: 140, height: 140 },
+    card: {
+      width: '100%',
+      maxWidth: 420,
+      alignSelf: 'center',
+      gap: 14,
+      alignItems: 'center',
+      padding: 20,
+    },
+    title: { fontSize: 24, fontWeight: '700', color: colors.text, textAlign: 'center' },
+    body: { fontSize: 15, color: colors.muted, textAlign: 'center' },
     or: { fontSize: 14, color: colors.muted },
     code: { fontSize: 24, letterSpacing: 8, textAlign: 'center' },
     link: { color: colors.primary, fontSize: 16, padding: 8 },

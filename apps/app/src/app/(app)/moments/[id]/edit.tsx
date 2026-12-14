@@ -58,7 +58,7 @@ export default function EditMomentScreen() {
     return <EditForm moment={state.moment} onDone={backToMoment} />;
   }
   return (
-    <CenteredScreen title={t('moments.form.editTitle')}>
+    <CenteredScreen title={t('moments.form.editTitle')} onClose={backToMoment}>
       {state.status === 'loading' ? (
         <ActivityIndicator color={colors.primary} />
       ) : (
@@ -95,11 +95,12 @@ function EditForm({ moment, onDone }: { moment: Moment; onDone: () => void }) {
   }
 
   return (
-    <CenteredScreen title={t('moments.form.editTitle')}>
+    <CenteredScreen title={t('moments.form.editTitle')} onClose={onDone}>
       <MomentFields form={form} />
       <ErrorText>{error && t(error)}</ErrorText>
       <Button
         title={t('moments.form.saveChanges')}
+        icon="save"
         onPress={() => void save()}
         loading={busy}
         testID="moment-save"
