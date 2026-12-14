@@ -30,6 +30,7 @@ export const ICONS = {
   disconnect: 'cloud-offline-outline',
   signOut: 'log-out-outline',
   invite: 'person-add-outline',
+  person: 'person-outline',
   leave: 'exit-outline',
   copy: 'copy-outline',
   mail: 'mail-outline',

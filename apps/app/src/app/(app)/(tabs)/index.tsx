@@ -18,7 +18,9 @@ import { Avatar } from '@/profile';
 import { chapterName, STORY, useStory } from '@/story';
 import { type Palette, useTheme, useThemedStyles } from '@/theme';
 
-const AVATAR_PX = 64;
+const AVATAR_PX = 72;
+const HIDDEN = 'no-hide-descendants';
+const HEART_PX = 22;
 /** How many of the newest moments Home lists. */
 const LATEST_COUNT = 3;
 
@@ -46,25 +48,44 @@ export default function HomeScreen() {
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.container}>
         <View style={styles.header}>
-          {partner ? (
-            <View style={styles.pair} testID="partner">
-              {[me, partner].map((person, index) =>
-                person ? (
-                  <View key={person.id} style={styles.pairItem}>
-                    {index === 1 ? (
-                      <Ionicons name={ICONS.heart} size={22} color={colors.primary} />
-                    ) : null}
-                    <View style={styles.person}>
-                      <Avatar profile={person} size={AVATAR_PX} testID={`avatar-${person.id}`} />
-                      <Text style={styles.partnerName} numberOfLines={1}>
-                        {person.display_name}
-                      </Text>
-                    </View>
-                  </View>
-                ) : null,
-              )}
-            </View>
-          ) : null}
+          {/* Both photos, or one with an empty place while the partner has not joined. */}
+          <View style={styles.pair} testID={partner ? 'partner' : 'pair'}>
+            {me ? (
+              <View style={styles.person}>
+                <Avatar profile={me} size={AVATAR_PX} testID={`avatar-${me.id}`} />
+                <Text style={styles.partnerName} numberOfLines={1}>
+                  {me.display_name}
+                </Text>
+              </View>
+            ) : null}
+            <Ionicons
+              name={ICONS.heart}
+              size={HEART_PX}
+              color={colors.primary}
+              style={styles.heart}
+            />
+            {partner ? (
+              <View style={styles.person}>
+                <Avatar profile={partner} size={AVATAR_PX} testID={`avatar-${partner.id}`} />
+                <Text style={styles.partnerName} numberOfLines={1}>
+                  {partner.display_name}
+                </Text>
+              </View>
+            ) : (
+              <View
+                style={styles.person}
+                accessibilityElementsHidden
+                importantForAccessibility={HIDDEN}
+                testID="avatar-empty"
+              >
+                <View style={styles.emptyAvatar}>
+                  <Ionicons name={ICONS.person} size={AVATAR_PX / 2} color={colors.primary} />
+                </View>
+                {/* Keeps both photos on the same line as the names below them. */}
+                <Text style={styles.partnerName}> </Text>
+              </View>
+            )}
+          </View>
           <Text style={styles.title} accessibilityRole="header" testID="couple-name">
             {couple.name}
           </Text>
@@ -194,8 +215,20 @@ const makeStyles = (colors: Palette) =>
     },
     header: { alignItems: 'center', gap: 12, paddingTop: 8 },
     title: { fontSize: 26, fontWeight: '700', color: colors.text, textAlign: 'center' },
-    pair: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
-    pairItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 12 },
+    pair: { flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', gap: 16 },
+    // Centered on the photos, not on the photos and names.
+    heart: { marginTop: (AVATAR_PX - HEART_PX) / 2 },
+    emptyAvatar: {
+      width: AVATAR_PX,
+      height: AVATAR_PX,
+      borderRadius: AVATAR_PX / 2,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.tint,
+      borderWidth: 2,
+      borderStyle: 'dashed',
+      borderColor: colors.primary,
+    },
     person: { alignItems: 'center', gap: 6, maxWidth: 120 },
     partnerName: { fontSize: 15, color: colors.text },
     counter: {
