@@ -296,6 +296,13 @@
       "futureDate": "The date cannot be in the future.",
       "invalidPeriod": "The end cannot be before the start.",
       "generic": "Could not save the moment. Try again."
+    },
+    "gallery": {
+      "position": "{{current}} of {{total}}",
+      "previous": "Previous photo",
+      "next": "Next photo",
+      "share": "Share",
+      "sharing": "Sharing…"
     }
   },
   "media": {
@@ -313,7 +320,9 @@
       "tooManyFiles": "Choose up to 20 photos at a time.",
       "notMember": "You are not in this space any more.",
       "uploadFailed": "This photo could not be uploaded. Try again.",
-      "generic": "Something went wrong with the photos. Try again."
-    }
+      "generic": "Something went wrong with the photos. Try again.",
+      "shareFailed": "Could not share the photo. Try again."
+    },
+    "loading": "Loading photo"
   }
 }

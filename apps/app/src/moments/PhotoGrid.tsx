@@ -1,14 +1,16 @@
 import { useTranslation } from 'react-i18next';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { MediaItem } from '@/media';
-import { type Palette, useThemedStyles } from '@/theme';
+import { useThemedStyles } from '@/theme';
 
+import { RemotePhoto } from './RemotePhoto';
 import { usePhotoUrls } from './usePhotoUrls';
 
 interface Props {
   photos: MediaItem[];
-  onOpen: (photo: MediaItem) => void;
+  /** Opens the photo at this position. */
+  onOpen: (index: number) => void;
   testID: string;
 }
 
@@ -16,7 +18,7 @@ interface Props {
 export function PhotoGrid({ photos, onOpen, testID }: Props) {
   const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
-  const urls = usePhotoUrls(photos, 'thumb');
+  const { urls, ready } = usePhotoUrls(photos, 'thumb');
   return (
     <View style={styles.grid} testID={testID}>
       {photos.map((photo, index) => {
@@ -26,11 +28,17 @@ export function PhotoGrid({ photos, onOpen, testID }: Props) {
             key={photo.id}
             accessibilityRole="button"
             accessibilityLabel={t('moments.detail.openPhoto')}
-            onPress={() => onOpen(photo)}
+            onPress={() => onOpen(index)}
             style={styles.cell}
             testID={`${testID}-${index}`}
           >
-            {uri ? <Image source={{ uri }} style={styles.image} /> : null}
+            <RemotePhoto
+              uri={uri}
+              cacheKey={`${photo.id}-thumb`}
+              failed={ready && !uri}
+              style={styles.image}
+              testID={`${testID}-${index}-photo`}
+            />
           </Pressable>
         );
       })}
@@ -38,7 +46,7 @@ export function PhotoGrid({ photos, onOpen, testID }: Props) {
   );
 }
 
-const makeStyles = (colors: Palette) =>
+const makeStyles = () =>
   StyleSheet.create({
     grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     cell: {
@@ -46,7 +54,6 @@ const makeStyles = (colors: Palette) =>
       aspectRatio: 1,
       borderRadius: 8,
       overflow: 'hidden',
-      backgroundColor: colors.tint,
     },
     image: { width: '100%', height: '100%' },
   });

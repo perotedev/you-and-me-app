@@ -296,6 +296,13 @@
       "futureDate": "A data não pode estar no futuro.",
       "invalidPeriod": "O fim não pode ser antes do início.",
       "generic": "Não foi possível salvar o momento. Tente de novo."
+    },
+    "gallery": {
+      "position": "{{current}} de {{total}}",
+      "previous": "Foto anterior",
+      "next": "Próxima foto",
+      "share": "Compartilhar",
+      "sharing": "Compartilhando…"
     }
   },
   "media": {
@@ -313,7 +320,9 @@
       "tooManyFiles": "Escolha até 20 fotos por vez.",
       "notMember": "Você não está mais neste espaço.",
       "uploadFailed": "Não foi possível enviar esta foto. Tente de novo.",
-      "generic": "Algo deu errado com as fotos. Tente de novo."
-    }
+      "generic": "Algo deu errado com as fotos. Tente de novo.",
+      "shareFailed": "Não foi possível compartilhar a foto. Tente de novo."
+    },
+    "loading": "Carregando foto"
   }
 }

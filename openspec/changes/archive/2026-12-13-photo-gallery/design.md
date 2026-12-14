@@ -5,8 +5,10 @@
 - `apps/app/src/moments/PhotoViewer.tsx` is a React Native `Modal` that shows one photo
   (`Image`, `resizeMode="contain"`) from a signed URL fetched with
   `usePhotoUrls([photo], 'full')`, plus "Close" and "Delete photo" (shared
-  `ConfirmDialog`). The moment screen (`app/(app)/moments/[id].tsx`) keeps the open photo in
+  `ConfirmDialog`). The moment screen (`app/(app)/moments/[id]/index.tsx`, moved by `moment-editing`) keeps the open photo in
   state and passes it in.
+- Thumbnails (`PhotoGrid`, the moments list cover) are React Native `Image`s that render
+  nothing until their signed URL arrives, over a `tint` box; the viewer shows a spinner.
 - Photos come from `supabaseStorage.viewUrls(items, variant)`: signed URLs valid for one
   hour, kept only in memory. The stored files are JPEG ≤ 2048 px with no EXIF
   (`moments-and-media-upload`).
@@ -83,7 +85,28 @@
    of the item.
 
 7. **Translations** (en, pt-BR, es) under `moments.gallery`: `position` ("{{current}} of
-   {{total}}"), `previous`, `next`, `share`, `sharing`; and `media.errors.shareFailed`.
+   {{total}}"), `previous`, `next`, `share`, `sharing`; `media.errors.shareFailed`; and `media.loading`
+   ("Loading photo"), the accessibility label of a photo placeholder.
+
+   Found while implementing: on web, gesture-handler does not follow a shared value given
+   to the pan's `enabled`, so the gallery passes a plain `panEnabled` prop (its own
+   `zoomed` state, for the photo on screen). The photo inside the gesture area has
+   `pointerEvents: 'none'`, because a mouse drag on an `<img>` starts the browser's
+   native image drag and cancels the pointer.
+
+8. **Skeleton placeholders.** A shared `Skeleton` (`components/Skeleton.tsx`) is an
+   `Animated.View` from Reanimated whose opacity pulses between 1 and 0.5
+   (`withRepeat(withTiming(...), -1, true)`, about 900 ms), filling its parent; colour
+   `tint` on light screens and a translucent white over the gallery's dark backdrop (a
+   `tone` prop). `useReducedMotion()` keeps it still, and a `paused` prop stops it.
+   `RemotePhoto({ uri, placeholderUri, contentFit, style })` stacks the skeleton under an
+   `expo-image` `Image` and drops the skeleton on `onLoad`; on `onError`, or when the
+   link request failed, it keeps the skeleton paused. `PhotoGrid`, the moments list cover
+   and each gallery page use it; the gallery passes the thumbnail as `placeholderUri`
+   (`expo-image` `placeholder`) so the thumbnail shows while the full photo loads. Upload
+   previews are local files and stay as they are. No skeleton library: Reanimated is
+   already installed. `usePhotoUrls` also reports whether the link request failed, so a
+   failed request pauses the skeletons.
 
 No data model, RLS, Storage or Edge Function changes.
 
@@ -100,6 +123,9 @@ No data model, RLS, Storage or Edge Function changes.
 - [A signed URL expires while the gallery stays open over an hour] → the share helper always
   creates a fresh signed URL; the displayed photos reload when `usePhotoUrls` is refreshed
   by reopening the gallery.
+
+- [Reanimated on web] → the pulse animates only opacity, which Reanimated supports on web;
+  checked in task 3.0.
 
 ## Migration Plan
 

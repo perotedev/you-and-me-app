@@ -1,20 +1,12 @@
 import { Link, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import {
-  ActivityIndicator,
-  Image,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { formatBytes, SUPABASE_STORAGE_QUOTA_BYTES } from 'shared';
 
 import { Button, ErrorText } from '@/components/form';
 import { useLocale } from '@/i18n';
 import type { MediaItem } from '@/media';
-import { MOMENT, momentWhen, NEW_MOMENT, useMoments, usePhotoUrls } from '@/moments';
+import { MOMENT, momentWhen, NEW_MOMENT, RemotePhoto, useMoments, usePhotoUrls } from '@/moments';
 import { type Palette, useTheme, useThemedStyles } from '@/theme';
 
 export default function MomentsScreen() {
@@ -27,7 +19,7 @@ export default function MomentsScreen() {
 
   // One request for every cover thumbnail on the list.
   const covers = moments.flatMap((moment) => moment.photos.slice(0, 1)) satisfies MediaItem[];
-  const coverUrls = usePhotoUrls(covers, 'thumb');
+  const { urls: coverUrls, ready: coversReady } = usePhotoUrls(covers, 'thumb');
 
   let list: React.ReactNode;
   if (status === 'loading') {
@@ -58,7 +50,15 @@ export default function MomentsScreen() {
           testID={`moment-${moment.id}`}
         >
           <View style={styles.cover}>
-            {coverUri ? <Image source={{ uri: coverUri }} style={styles.coverImage} /> : null}
+            {cover ? (
+              <RemotePhoto
+                uri={coverUri}
+                cacheKey={`${cover.id}-thumb`}
+                failed={coversReady && !coverUri}
+                style={styles.coverImage}
+                testID={`moment-${moment.id}-cover`}
+              />
+            ) : null}
           </View>
           <View style={styles.rowText}>
             <Text style={styles.rowTitle}>{moment.title}</Text>

@@ -23,6 +23,11 @@ This is a small follow-up to roadmap change 5 (`moments-and-media-upload`), plac
   Signed links are never shared: they expire in an hour and would expose a private photo.
 - "Delete photo" stays in the gallery, now applying to the photo on screen; after a
   delete the gallery shows the next photo (or closes when none is left).
+- Loading placeholders (added 2026-12-13 at the user's request): while a photo loads, in
+  the moments list, on the moment screen or in the gallery, a skeleton with the photo's
+  shape pulses in its place instead of a spinner or an empty box. It stays still when the
+  device asks for reduced motion. This becomes the rule for every later screen that shows
+  photos or videos.
 - New app dependencies, approved by the user: `expo-sharing` (system share sheet) and
   `expo-file-system` (download the photo to the app's cache before sharing). Pinch and
   swipe use `react-native-gesture-handler` and `react-native-reanimated`, which are
@@ -40,14 +45,23 @@ once, saving to the phone's gallery (`expo-media-library`), and public share lin
 
 ### Modified Capabilities
 
-None. `moment-photos` (from `moments-and-media-upload`) keeps "a member can open a photo
-full size"; the gallery builds on it.
+- `moment-photos`: adds "Photo loading placeholders" (skeletons while photos load). Its
+  existing "a member can open a photo full size" stays; the gallery builds on it.
+
+## Follow-up
+
+- Photos uploaded together get the same `created_at` (one insert), so their order relies
+  on the order the rows come back. It is the upload order in practice, but nothing
+  guarantees it. A `position` column (or ordering by upload sequence) would make the
+  gallery order explicit. Not in this change: it touches the data model.
 
 ## Impact
 
 - **Code:** `apps/app/src/moments/PhotoViewer.tsx` becomes a gallery (pager plus zoomable
-  photo), new share helper in `apps/app/src/media/`, the moment screen passes all photos
-  and the index. New translation keys in en, pt-BR and es.
+  photo), new share helper in `apps/app/src/media/`, the moment screen
+  (`app/(app)/moments/[id]/index.tsx`) passes all photos and the index. New shared
+  `components/Skeleton.tsx` and `moments/RemotePhoto.tsx` (an `expo-image` with a skeleton
+  until it loads), used by `PhotoGrid`, the moments list cover and the gallery. New translation keys in en, pt-BR and es.
 - **Dependencies:** `expo-sharing`, `expo-file-system` (Expo SDK, installed with
   `npx expo install`). Android and iOS need a new dev build only if a dev build is used;
   Expo Go already includes both.

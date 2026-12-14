@@ -10,6 +10,7 @@ export {
 export { backToMoments, EDIT_MOMENT, MOMENT, MOMENTS, NEW_MOMENT } from './navigation';
 export { PhotoGrid } from './PhotoGrid';
 export { PhotoUploadList } from './PhotoUploadList';
-export { PhotoViewer } from './PhotoViewer';
+export { PhotoGallery } from './PhotoGallery';
 export { useMoments } from './useMoments';
-export { usePhotoUrls } from './usePhotoUrls';
+export { RemotePhoto } from './RemotePhoto';
+export { usePhotoUrls, type PhotoUrls } from './usePhotoUrls';

@@ -15,8 +15,8 @@ import {
   fetchMoment,
   momentWhen,
   PhotoGrid,
+  PhotoGallery,
   PhotoUploadList,
-  PhotoViewer,
   type Moment,
 } from '@/moments';
 import { type Palette, useTheme, useThemedStyles } from '@/theme';
@@ -36,8 +36,10 @@ export default function MomentScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const uploads = usePhotoUploads();
   const [state, setState] = useState<LoadState>({ status: 'loading' });
-  const [open, setOpen] = useState<MediaItem | null>(null);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+
+  const closeGallery = useCallback(() => setOpenIndex(null), []);
 
   const reload = useCallback(async () => {
     const moment = await fetchMoment(id);
@@ -98,7 +100,7 @@ export default function MomentScreen() {
       if (error instanceof StorageError) return t('media.errors.generic');
       throw error;
     }
-    setOpen(null);
+    // The gallery stays open on the next photo, and closes itself when none is left.
     await reload();
     return null;
   }
@@ -136,7 +138,7 @@ export default function MomentScreen() {
       {moment.photos.length === 0 && pending.length === 0 ? (
         <Text style={styles.muted}>{t('moments.detail.noPhotos')}</Text>
       ) : null}
-      <PhotoGrid photos={moment.photos} onOpen={setOpen} testID="moment-grid" />
+      <PhotoGrid photos={moment.photos} onOpen={setOpenIndex} testID="moment-grid" />
       <PhotoUploadList
         items={pending}
         onRetry={uploads.busy ? undefined : () => void sendPhotos()}
@@ -159,7 +161,12 @@ export default function MomentScreen() {
         testID="moment-delete"
       />
 
-      <PhotoViewer photo={open} onClose={() => setOpen(null)} onDelete={removePhoto} />
+      <PhotoGallery
+        photos={moment.photos}
+        initialIndex={openIndex}
+        onClose={closeGallery}
+        onDelete={removePhoto}
+      />
       <ConfirmDialog
         visible={confirmingDelete}
         title={t('moments.detail.deleteTitle')}
