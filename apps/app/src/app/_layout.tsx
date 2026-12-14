@@ -3,8 +3,9 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AccountBar, AuthProvider, useAccountLocaleSync, useAuth } from '@/auth';
+import { AuthProvider, useAccountLocaleSync, useAuth } from '@/auth';
 import { LocaleProvider } from '@/i18n';
 import { ThemeProvider } from '@/theme';
 
@@ -30,6 +31,7 @@ export default function RootLayout() {
 
 function RootStack() {
   const { session, profile, couple, isLoading } = useAuth();
+  const insets = useSafeAreaInsets();
   useAccountLocaleSync();
 
   // LocaleProvider renders nothing until the language is known, so reaching this point
@@ -55,8 +57,8 @@ function RootStack() {
         : ONBOARDING;
 
   return (
-    <View style={{ flex: 1 }}>
-      {signedIn ? <AccountBar /> : null}
+    // Every screen starts below the status bar and notch.
+    <View style={{ flex: 1, paddingTop: insets.top }}>
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Protected guard={signedIn && profileComplete && hasCouple} redirectTo={home}>
           <Stack.Screen name="(app)" />

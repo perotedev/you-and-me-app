@@ -31,11 +31,12 @@
 ## Decisions
 
 1. **Top inset moves to the root, not to each screen.** The root `View` in `RootStack`
-   gets `paddingTop: insets.top` when signed in (the same value the bar used), so screens
-   keep their current layout minus the bar's row. Alternative: `SafeAreaView` in every
-   screen (many files, easy to forget in new screens). Signed-out screens keep their
-   current look (no inset), as today. The photo gallery's full-screen `Modal` already
-   applies its own insets and is outside this view.
+   gets `paddingTop: insets.top` (the same value the bar used), so screens keep their
+   current layout minus the bar's row. It applies signed out too: Settings opened from the
+   sign-in screen lost the native header that used to clear the status bar, and the
+   signed-out screens are centred cards, so the inset does not change them. Alternative:
+   `SafeAreaView` in every screen (many files, easy to forget in new screens). The photo
+   gallery's full-screen `Modal` already applies its own insets and is outside this view.
 
 2. **`SettingsLink` component** in `components/`: an `expo-router` `Link` to `/settings`
    styled as the app's text link, aligned to the end of the row, with
@@ -65,8 +66,8 @@ No data model, RLS, Storage or Edge Function changes.
 
 ## Risks / Trade-offs
 
-- [Someone in a deep screen needs two steps to sign out] → accepted: it was the user's
-  request, and every screen still leads to Settings within two steps.
+- [Someone in a deep screen, such as a story form, needs a few "Back" steps to reach
+  Settings] → accepted: it was the user's request, and every screen leads back to home.
 - [A future screen forgets a way back] → the spec requires it; the existing screens all
   have "Back", and task 3.1 walks every signed-in route.
 - [`router.replace('/')` while signed out] → the guards send it to sign-in, which is the

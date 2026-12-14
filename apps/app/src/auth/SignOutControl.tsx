@@ -10,13 +10,11 @@ import { signOut } from './signOut';
 import { type Palette, useThemedStyles } from '@/theme';
 
 interface Props {
-  /** `bar`: a compact link for the account bar; `section`: a full-width button. */
-  variant: 'bar' | 'section';
   testID: string;
 }
 
 /** "Sign out" that asks once, in a dialog, and warns that unsaved changes are lost. */
-export function SignOutControl({ variant, testID }: Props) {
+export function SignOutControl({ testID }: Props) {
   const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const router = useRouter();
@@ -32,11 +30,11 @@ export function SignOutControl({ variant, testID }: Props) {
   }
 
   return (
-    <View style={variant === 'bar' ? styles.barLink : null}>
+    <View>
       <Button
         title={t('account.signOut')}
         onPress={() => setConfirming(true)}
-        variant={variant === 'bar' ? 'link' : 'secondary'}
+        variant="secondary"
         testID={testID}
       />
       <Dialog
@@ -65,6 +63,5 @@ export function SignOutControl({ variant, testID }: Props) {
 
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
-    barLink: { alignSelf: 'flex-end' },
     body: { fontSize: 16, color: colors.text },
   });

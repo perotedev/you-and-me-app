@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Reaching Settings
-Settings SHALL be reachable from every signed-in screen in at most two steps, without a bar reserved for it on every screen. The first-access step, the "create or join a space" screen and the couple's home SHALL show a "Settings" link at the top; every other signed-in screen SHALL lead back to one of them. A signed-out person SHALL reach Settings from the sign-in screen, as today.
+Settings SHALL be reachable from every signed-in screen, without a bar reserved for it on every screen. The first-access step, the "create or join a space" screen and the couple's home SHALL show a "Settings" link at the top; every other signed-in screen SHALL lead back to one of them through its "Back" or "Close". A signed-out person SHALL reach Settings from the sign-in screen, as today.
 
 #### Scenario: From the create or join screen
 - **GIVEN** a signed-in person without a couple on the "create or join a space" screen

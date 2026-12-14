@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LOCALE_NAMES, SUPPORTED_LOCALES, type LocaleChoice } from 'shared';
@@ -7,14 +7,16 @@ import { SignOutControl, useAuth } from '@/auth';
 import { canInvite, CoupleSettings, InvitePanel, partnerOf } from '@/couple';
 import { useLocale } from '@/i18n';
 import { AppearanceSettings } from '@/profile';
-import { type Palette, useTheme, useThemedStyles } from '@/theme';
+import { type Palette, useThemedStyles } from '@/theme';
+
+const HOME = '/';
 
 export default function SettingsScreen() {
   const styles = useThemedStyles(makeStyles);
-  const colors = useTheme();
   const { t } = useTranslation();
   const { choice, setLocale } = useLocale();
   const { user, couple } = useAuth();
+  const router = useRouter();
   const showInvite = couple !== null && !partnerOf(couple, user?.id) && canInvite(couple);
 
   const options: { value: LocaleChoice; label: string; lang?: string }[] = [
@@ -29,9 +31,19 @@ export default function SettingsScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Stack.Screen
-        options={{ headerShown: true, title: t('settings.title'), headerTintColor: colors.primary }}
-      />
+      <Pressable
+        accessibilityRole="button"
+        // Opened directly (for example a reload on web): home sends the person to the
+        // right place for their state through the root guards.
+        onPress={() => (router.canGoBack() ? router.back() : router.replace(HOME))}
+        style={styles.back}
+        testID="settings-back"
+      >
+        <Text style={styles.link}>{t('settings.back')}</Text>
+      </Pressable>
+      <Text style={styles.title} accessibilityRole="header">
+        {t('settings.title')}
+      </Text>
       {couple ? <CoupleSettings couple={couple} /> : null}
       {couple && showInvite ? <InvitePanel couple={couple} /> : null}
       <Text style={[styles.sectionTitle, couple ? styles.spaced : null]} accessibilityRole="header">
@@ -65,7 +77,7 @@ export default function SettingsScreen() {
           <Text style={styles.optionLabel} testID="signed-in-as">
             {t('account.signedInAs', { email: user.email ?? '' })}
           </Text>
-          <SignOutControl variant="section" testID="sign-out" />
+          <SignOutControl testID="sign-out" />
         </>
       ) : null}
     </ScrollView>
@@ -78,6 +90,9 @@ const makeStyles = (colors: Palette) =>
       padding: 24,
       gap: 12,
     },
+    back: { alignSelf: 'flex-start' },
+    link: { color: colors.primary, fontSize: 16 },
+    title: { fontSize: 28, fontWeight: '600', color: colors.text },
     sectionTitle: {
       fontSize: 14,
       fontWeight: '600',

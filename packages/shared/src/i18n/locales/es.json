@@ -5,7 +5,6 @@
   "home": {
     "tagline": "Nuestra historia, guardada juntos.",
     "today": "Hoy es {{date}}",
-    "openSettings": "Ajustes",
     "daysTogether_one": "{{count}} día juntos",
     "daysTogether_other": "{{count}} días juntos",
     "firstDay": "Primer día juntos",
@@ -14,6 +13,8 @@
   },
   "settings": {
     "title": "Ajustes",
+    "open": "Ajustes",
+    "back": "Volver",
     "language": {
       "title": "Idioma",
       "useDevice": "Usar el idioma del dispositivo"

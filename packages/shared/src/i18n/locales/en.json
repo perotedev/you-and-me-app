@@ -5,7 +5,6 @@
   "home": {
     "tagline": "Our story, kept together.",
     "today": "Today is {{date}}",
-    "openSettings": "Settings",
     "daysTogether_one": "{{count}} day together",
     "daysTogether_other": "{{count}} days together",
     "firstDay": "Your first day together",
@@ -14,6 +13,8 @@
   },
   "settings": {
     "title": "Settings",
+    "open": "Settings",
+    "back": "Back",
     "language": {
       "title": "Language",
       "useDevice": "Use device language"

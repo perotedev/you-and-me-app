@@ -13,6 +13,7 @@ import {
 
 import { useAuth } from '@/auth';
 import { Button, ErrorText, Field } from '@/components/form';
+import { SettingsLink } from '@/components/SettingsLink';
 import { supabase } from '@/lib/supabase';
 import { GenderPicker } from '@/profile';
 import { type Palette, useThemedStyles } from '@/theme';
@@ -55,6 +56,7 @@ export default function CompleteProfileScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={styles.flex}
     >
+      <SettingsLink />
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={styles.card}>
           <Text style={styles.title}>{t('auth.completeProfile.title')}</Text>

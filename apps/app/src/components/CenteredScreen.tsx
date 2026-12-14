@@ -3,14 +3,19 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } fr
 import {} from '@/components/form';
 import { type Palette, useThemedStyles } from '@/theme';
 
-/** A centered, scrollable column with a title, used by the onboarding steps. */
+/**
+ * A centered, scrollable column with a title, used by the onboarding steps. `topAction`
+ * sits above the column, at the top of the screen (for example the Settings link).
+ */
 export function CenteredScreen({
   title,
   subtitle,
+  topAction,
   children,
 }: {
   title: string;
   subtitle?: string;
+  topAction?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const styles = useThemedStyles(makeStyles);
@@ -19,6 +24,7 @@ export function CenteredScreen({
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={styles.flex}
     >
+      {topAction}
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={styles.card}>
           <Text style={styles.title}>{title}</Text>

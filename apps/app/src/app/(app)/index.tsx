@@ -5,6 +5,7 @@ import { daysTogether, formatDate } from 'shared';
 
 import { useAuth } from '@/auth';
 import { dateFromIso } from '@/components/dates';
+import { SettingsLink } from '@/components/SettingsLink';
 import {} from '@/components/form';
 import { canInvite, InvitePanel, partnerOf } from '@/couple';
 import { useLocale } from '@/i18n';
@@ -34,73 +35,74 @@ export default function HomeScreen() {
     : null;
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title} testID="couple-name">
-        {couple.name}
-      </Text>
-      <Text style={styles.days} testID="days-together">
-        {days === 0 ? t('home.firstDay') : t('home.daysTogether', { count: days })}
-      </Text>
-
-      {currentChapter ? (
-        <Text style={styles.chapter} testID="current-chapter">
-          {currentChapter}
+    <View style={styles.screen}>
+      <SettingsLink />
+      <ScrollView contentContainerStyle={styles.container}>
+        <Text style={styles.title} testID="couple-name">
+          {couple.name}
         </Text>
-      ) : null}
-      <View style={styles.links}>
-        <Link href={STORY} style={styles.link} testID="open-story">
-          {t('story.open')}
-        </Link>
-        <Link href={MOMENTS} style={styles.link} testID="open-moments">
-          {t('moments.open')}
-        </Link>
-      </View>
+        <Text style={styles.days} testID="days-together">
+          {days === 0 ? t('home.firstDay') : t('home.daysTogether', { count: days })}
+        </Text>
 
-      {partner ? (
-        <View style={styles.partner} testID="partner">
-          {partner.avatar_url ? (
-            <Image
-              source={{ uri: partner.avatar_url }}
-              style={styles.avatar}
-              accessibilityIgnoresInvertColors
-            />
-          ) : (
-            <View style={[styles.avatar, styles.avatarEmpty]}>
-              <Text style={styles.initial}>{partner.display_name.slice(0, 1).toUpperCase()}</Text>
-            </View>
-          )}
-          <Text style={styles.partnerName}>
-            {t('home.withPartner', { name: partner.display_name })}
+        {currentChapter ? (
+          <Text style={styles.chapter} testID="current-chapter">
+            {currentChapter}
           </Text>
+        ) : null}
+        <View style={styles.links}>
+          <Link href={STORY} style={styles.link} testID="open-story">
+            {t('story.open')}
+          </Link>
+          <Link href={MOMENTS} style={styles.link} testID="open-moments">
+            {t('moments.open')}
+          </Link>
         </View>
-      ) : canInvite(couple) ? (
-        <>
-          <Text style={styles.waiting}>
-            {couple.hasFormerPartner
-              ? t('couple.partnerLeftReinvite')
-              : t('home.waitingForPartner')}
-          </Text>
-          <InvitePanel couple={couple} />
-        </>
-      ) : (
-        <Text style={styles.waiting}>{t('couple.partnerLeft')}</Text>
-      )}
 
-      <Link href="/settings" style={styles.link}>
-        {t('home.openSettings')}
-      </Link>
-      {!envResult.success && (
-        // Developer diagnostics for a missing .env, not user-facing copy.
-        <Text style={styles.warning}>
-          {envResult.error.issues.map((issue) => issue.message).join('\n')}
-        </Text>
-      )}
-    </ScrollView>
+        {partner ? (
+          <View style={styles.partner} testID="partner">
+            {partner.avatar_url ? (
+              <Image
+                source={{ uri: partner.avatar_url }}
+                style={styles.avatar}
+                accessibilityIgnoresInvertColors
+              />
+            ) : (
+              <View style={[styles.avatar, styles.avatarEmpty]}>
+                <Text style={styles.initial}>{partner.display_name.slice(0, 1).toUpperCase()}</Text>
+              </View>
+            )}
+            <Text style={styles.partnerName}>
+              {t('home.withPartner', { name: partner.display_name })}
+            </Text>
+          </View>
+        ) : canInvite(couple) ? (
+          <>
+            <Text style={styles.waiting}>
+              {couple.hasFormerPartner
+                ? t('couple.partnerLeftReinvite')
+                : t('home.waitingForPartner')}
+            </Text>
+            <InvitePanel couple={couple} />
+          </>
+        ) : (
+          <Text style={styles.waiting}>{t('couple.partnerLeft')}</Text>
+        )}
+
+        {!envResult.success && (
+          // Developer diagnostics for a missing .env, not user-facing copy.
+          <Text style={styles.warning}>
+            {envResult.error.issues.map((issue) => issue.message).join('\n')}
+          </Text>
+        )}
+      </ScrollView>
+    </View>
   );
 }
 
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
+    screen: { flex: 1 },
     container: {
       flexGrow: 1,
       alignItems: 'center',

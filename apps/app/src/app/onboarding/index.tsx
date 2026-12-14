@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { CenteredScreen } from '@/components/CenteredScreen';
+import { SettingsLink } from '@/components/SettingsLink';
 import { Button } from '@/components/form';
 import { loadPendingCode } from '@/couple';
 
@@ -25,7 +26,11 @@ export default function OnboardingScreen() {
   }, [router]);
 
   return (
-    <CenteredScreen title={t('onboarding.index.title')} subtitle={t('onboarding.index.subtitle')}>
+    <CenteredScreen
+      title={t('onboarding.index.title')}
+      subtitle={t('onboarding.index.subtitle')}
+      topAction={<SettingsLink />}
+    >
       <Button
         title={t('onboarding.index.create')}
         onPress={() => router.push(CREATE)}

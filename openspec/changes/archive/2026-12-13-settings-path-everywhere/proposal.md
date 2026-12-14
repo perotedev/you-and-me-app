@@ -16,7 +16,7 @@ This is a follow-up to `sign-out-anywhere` (roadmap phase 1, accounts), placed a
 - **Removed:** the account bar above signed-in screens (and its "Sign out" link). Screens
   get that space back; the top safe-area inset the bar used to add is kept, so content
   still clears the status bar and notch.
-- Every signed-in screen has a path to Settings in at most two steps:
+- Every signed-in screen has a path to Settings:
   - Screens before the couple's home, which have no other way out, show a "Settings" link
     at the top: the first-access step (name and gender), the "create or join a space"
     screen, and creating or joining a space (which already go back to it).
