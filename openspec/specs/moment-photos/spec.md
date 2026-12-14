@@ -72,11 +72,11 @@ Photos SHALL be stored privately in the couple's storage: Supabase Storage, or t
 - **THEN** it is refused
 
 ### Requirement: Storage quota
-Each couple SHALL have a quota for files kept in Supabase Storage, set by one constant whose current value is 50 MB. The server MUST refuse an upload that would take the couple over the quota, counting photos and thumbnails stored in Supabase Storage and only the thumbnails of photos stored in Google Drive, and the app SHALL say that the space is full in the app language. The moments screen SHALL show the space used and the quota while the couple stores photos in Supabase Storage, and SHALL show that photos are kept in the connected Google Drive otherwise.
+Each couple SHALL have a quota for files kept in Supabase Storage, set by one constant whose current value is 50 MB. The server MUST refuse an upload that would take the couple over the quota, counting photos and thumbnails stored in Supabase Storage and only the thumbnails of photos stored in Google Drive, and the app SHALL say that the space is full in the app language. The Gallery tab SHALL show the space used and the quota while the couple stores photos in Supabase Storage, and SHALL show that photos are kept in the connected Google Drive otherwise.
 
 #### Scenario: Space shown
 - **GIVEN** a couple using 12 MB
-- **WHEN** a member opens the moments list
+- **WHEN** a member opens the Gallery tab
 - **THEN** they see that 12 MB of 50 MB are used
 
 #### Scenario: Quota full
@@ -91,8 +91,13 @@ Each couple SHALL have a quota for files kept in Supabase Storage, set by one co
 
 #### Scenario: Storage shown in Drive mode
 - **GIVEN** a couple whose storage is Ana's Google Drive
-- **WHEN** a member opens the moments list
+- **WHEN** a member opens the Gallery tab
 - **THEN** they see that photos are kept in Ana's Google Drive
+
+#### Scenario: Another couple's usage
+- **GIVEN** Cid, a member of another couple
+- **WHEN** he opens his Gallery tab
+- **THEN** he sees only his own couple's space used, never Ana's couple's
 
 ### Requirement: Viewing and deleting photos
 A moment SHALL show its photos as thumbnails, and a member SHALL be able to open a photo full size. A photo kept in a Google Drive that is no longer connected SHALL show its thumbnail and, in place of the full photo, a notice that it is kept in a disconnected Google Drive. Either member SHALL be able to delete a photo after confirming, which frees its space; for a Drive photo the file SHALL be deleted from the Drive when it is connected, and otherwise left in that person's Drive while the photo leaves the app.

@@ -87,9 +87,14 @@ The timeline SHALL reflect adding, editing or deleting a chapter, milestone or m
 - **THEN** "First dinner" appears in engaged
 
 #### Scenario: Partner adds a moment
-- **GIVEN** Ana on the Moments tab while Bia creates "Picnic" on her phone
+- **GIVEN** Ana on the Gallery tab while Bia creates "Picnic" on her phone
 - **WHEN** Ana opens the Story tab
 - **THEN** "Picnic" appears in its chapter
+
+#### Scenario: Another couple does not see the change
+- **GIVEN** Bia creates "Picnic" in the couple she shares with Ana
+- **WHEN** Cid, a member of another couple, opens his Story tab
+- **THEN** "Picnic" does not appear
 
 ### Requirement: Only members see the timeline
 The timeline SHALL show only the chapters, milestones and moments of the person's own couple. A person from another couple, a former partner who left and a signed-out person MUST NOT see any of them.

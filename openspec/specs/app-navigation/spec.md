@@ -16,9 +16,9 @@ A signed-in member of a couple SHALL see a tab bar at the bottom of the app's ma
 - **THEN** the gallery opens and the Gallery tab is marked as selected
 
 #### Scenario: Back to the tab's list
-- **GIVEN** Ana viewing a moment she opened from the "Moments" view of the Gallery tab
+- **GIVEN** Ana viewing a moment she opened from the Story tab
 - **WHEN** she chooses "Back"
-- **THEN** the Gallery tab opens on its "Moments" view with the tab bar visible
+- **THEN** the Story tab opens with the tab bar visible
 
 #### Scenario: Screen reader
 - **GIVEN** a member using a screen reader on Home
@@ -44,13 +44,13 @@ Home and the Gallery tab SHALL show a floating round "+" button above the tab ba
 - **THEN** the app asks for the photo source
 
 #### Scenario: Starting from the Gallery
-- **GIVEN** a member on the Gallery tab, on either view
+- **GIVEN** a member on the Gallery tab
 - **WHEN** they choose the "+" button
 - **THEN** the app asks for the photo source
 
 #### Scenario: End of a long list
-- **GIVEN** a couple with more photos or moments than fit on the screen
-- **WHEN** a member scrolls to the end of the Gallery's photos or moments
+- **GIVEN** a couple with more photos than fit on the screen
+- **WHEN** a member scrolls to the end of the Gallery's photos
 - **THEN** the last item is fully visible above the "+" button
 
 ### Requirement: Icon buttons

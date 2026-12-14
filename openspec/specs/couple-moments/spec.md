@@ -40,17 +40,27 @@ A moment SHALL store its language (en, pt-BR or es). It SHALL default to the aut
 - **THEN** the moment's language is en
 
 ### Requirement: Moments list
-The couple's moments SHALL be listed newest first by date, each with its title, date or period, and a thumbnail of its first photo when it has photos. The list SHALL be reachable from home and SHALL show an empty state with a way to create the first moment.
+The couple's moments SHALL be listed in the Story tab's timeline, newest first inside each chapter, each with its title, date or period, and a thumbnail of its first photo when it has photos. Home SHALL show the latest moments with "See all", which opens the Story tab, and SHALL say when there are no moments yet.
 
 #### Scenario: Newest first
-- **GIVEN** moments on 2023-02-14 and 2024-06-12
-- **WHEN** a member opens the moments list
+- **GIVEN** moments on 2023-02-14 and 2024-06-12 in the same chapter
+- **WHEN** a member opens the Story tab
 - **THEN** the 2024-06-12 moment is shown first
+
+#### Scenario: See all from Home
+- **GIVEN** a member on Home with moments
+- **WHEN** they choose "See all"
+- **THEN** the Story tab opens
 
 #### Scenario: No moments
 - **GIVEN** a couple with no moments
-- **WHEN** a member opens the moments list
-- **THEN** they see that there are no moments yet and a way to create one
+- **WHEN** a member opens Home
+- **THEN** they see that there are no moments yet
+
+#### Scenario: Another couple's moments
+- **GIVEN** Cid, a member of another couple
+- **WHEN** he opens his Story tab
+- **THEN** none of Ana's couple's moments are listed
 
 ### Requirement: Members manage moments
 Either member of a couple SHALL be able to create, view, edit and delete its moments, deletion only after confirming; deleting a moment SHALL delete its photos. Moments SHALL be visible only to the members of their couple and MUST be deleted with the couple's space. Anyone else, including a person from another couple, a former partner who left, and a signed-out caller, MUST NOT read, create, change or delete them.

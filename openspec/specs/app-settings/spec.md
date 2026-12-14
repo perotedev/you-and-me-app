@@ -83,5 +83,5 @@ When Settings is opened outside the tab bar (signed out, on the first-access ste
 
 #### Scenario: Leaving the Settings tab
 - **GIVEN** a member on the Settings tab
-- **WHEN** they choose the Moments tab
-- **THEN** the moments list opens
+- **WHEN** they choose the Gallery tab
+- **THEN** the couple's photos open
