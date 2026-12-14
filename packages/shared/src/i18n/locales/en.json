@@ -80,6 +80,7 @@
       "confirm": "Delete account"
     },
     "deleted": "Your account was deleted.",
+    "deletedOk": "OK",
     "errors": {
       "deleteFailed": "We could not delete your account. Please try again."
     }

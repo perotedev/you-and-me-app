@@ -80,6 +80,7 @@
       "confirm": "Excluir conta"
     },
     "deleted": "Sua conta foi excluída.",
+    "deletedOk": "OK",
     "errors": {
       "deleteFailed": "Não foi possível excluir sua conta. Tente de novo."
     }

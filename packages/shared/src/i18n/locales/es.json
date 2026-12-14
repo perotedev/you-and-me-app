@@ -80,6 +80,7 @@
       "confirm": "Eliminar cuenta"
     },
     "deleted": "Tu cuenta fue eliminada.",
+    "deletedOk": "Aceptar",
     "errors": {
       "deleteFailed": "No pudimos eliminar tu cuenta. Inténtalo de nuevo."
     }

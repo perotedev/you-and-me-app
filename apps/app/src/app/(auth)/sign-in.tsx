@@ -1,5 +1,5 @@
 import * as Linking from 'expo-linking';
-import { Link, useLocalSearchParams } from 'expo-router';
+import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -13,6 +13,7 @@ import {
 } from 'shared';
 
 import { signInWithGoogle } from '@/auth';
+import { Dialog } from '@/components/Dialog';
 import { Button, ErrorText, Field } from '@/components/form';
 import { useLocale } from '@/i18n';
 import { supabase } from '@/lib/supabase';
@@ -30,6 +31,7 @@ export default function SignInScreen() {
   const { locale } = useLocale();
   // Set once by the account deletion, which lands here.
   const { deleted } = useLocalSearchParams<{ deleted?: string }>();
+  const router = useRouter();
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [email, setEmail] = useState('');
   const [sentTo, setSentTo] = useState('');
@@ -126,15 +128,23 @@ export default function SignInScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={styles.flex}
     >
+      <Dialog
+        visible={deleted === '1'}
+        title={t('account.deleted')}
+        // Clearing the parameter shows the dialog only once, also after a reload on web.
+        onClose={() => router.setParams({ deleted: undefined })}
+        testID="account-deleted-dialog"
+      >
+        <Button
+          title={t('account.deletedOk')}
+          onPress={() => router.setParams({ deleted: undefined })}
+          testID="account-deleted-ok"
+        />
+      </Dialog>
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={styles.card}>
           {step === 'email' ? (
             <>
-              {deleted === '1' ? (
-                <Text role="status" style={styles.notice} testID="account-deleted-notice">
-                  {t('account.deleted')}
-                </Text>
-              ) : null}
               <Text style={styles.title}>{t('auth.signIn.title')}</Text>
               <Text style={styles.body}>{t('auth.signIn.subtitle')}</Text>
               <Field
@@ -228,16 +238,6 @@ const makeStyles = (colors: Palette) =>
     card: { width: '100%', maxWidth: 420, gap: 16, alignItems: 'center' },
     title: { fontSize: 28, fontWeight: '600', color: colors.text, textAlign: 'center' },
     body: { fontSize: 16, color: colors.muted, textAlign: 'center' },
-    notice: {
-      fontSize: 16,
-      color: colors.text,
-      textAlign: 'center',
-      padding: 12,
-      borderRadius: 10,
-      borderWidth: 1,
-      borderColor: colors.border,
-      backgroundColor: colors.tint,
-    },
     or: { fontSize: 14, color: colors.muted },
     code: { fontSize: 24, letterSpacing: 8, textAlign: 'center' },
     link: { color: colors.primary, fontSize: 16, padding: 8 },
