@@ -223,6 +223,9 @@ isOneToOne: false
 "leave_couple":
 { Args: { "couple_id": string }; Returns: string
                            },
+"leave_couple_as":
+{ Args: { "couple_id": string,"user_id": string }; Returns: string
+                           },
 "media_path_couple":
 { Args: { "path": string }; Returns: string
                            },
@@ -240,8 +243,11 @@ isOneToOne: false
 "normalize_locale":
 { Args: { "value": string }; Returns: string
                            },
+"prepare_account_deletion":
+{ Args: { "user_id": string }; Returns: string[]
+                           },
 "purge_couple":
-{ Args: { "couple_id": string }; Returns: boolean
+{ Args: { "couple_id": string,"immediate"?: boolean }; Returns: boolean
                            },
 "request_couple_purge":
 { Args: Record<PropertyKey, never>; Returns: undefined

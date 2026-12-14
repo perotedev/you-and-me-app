@@ -1,5 +1,5 @@
 import * as Linking from 'expo-linking';
-import { Link } from 'expo-router';
+import { Link, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -28,6 +28,8 @@ export default function SignInScreen() {
   const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const { locale } = useLocale();
+  // Set once by the account deletion, which lands here.
+  const { deleted } = useLocalSearchParams<{ deleted?: string }>();
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [email, setEmail] = useState('');
   const [sentTo, setSentTo] = useState('');
@@ -128,6 +130,11 @@ export default function SignInScreen() {
         <View style={styles.card}>
           {step === 'email' ? (
             <>
+              {deleted === '1' ? (
+                <Text role="status" style={styles.notice} testID="account-deleted-notice">
+                  {t('account.deleted')}
+                </Text>
+              ) : null}
               <Text style={styles.title}>{t('auth.signIn.title')}</Text>
               <Text style={styles.body}>{t('auth.signIn.subtitle')}</Text>
               <Field
@@ -221,6 +228,16 @@ const makeStyles = (colors: Palette) =>
     card: { width: '100%', maxWidth: 420, gap: 16, alignItems: 'center' },
     title: { fontSize: 28, fontWeight: '600', color: colors.text, textAlign: 'center' },
     body: { fontSize: 16, color: colors.muted, textAlign: 'center' },
+    notice: {
+      fontSize: 16,
+      color: colors.text,
+      textAlign: 'center',
+      padding: 12,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.tint,
+    },
     or: { fontSize: 14, color: colors.muted },
     code: { fontSize: 24, letterSpacing: 8, textAlign: 'center' },
     link: { color: colors.primary, fontSize: 16, padding: 8 },

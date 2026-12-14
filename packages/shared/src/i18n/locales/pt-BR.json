@@ -69,7 +69,20 @@
     "signOutConfirmTitle": "Sair da conta?",
     "signOutConfirmBody": "O que não foi salvo nesta tela será perdido.",
     "signOutConfirm": "Sair",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "delete": {
+      "button": "Excluir conta",
+      "title": "Excluir sua conta?",
+      "bodyAlone": "Sua conta, sua foto de perfil e o seu espaço, com todos os momentos e fotos, serão excluídos agora. Não dá para desfazer.",
+      "bodyPartner": "Sua conta e sua foto de perfil serão excluídas agora. {{name}} fica com o espaço e tudo o que há nele. Não dá para desfazer.",
+      "prompt": "Digite {{word}} para confirmar",
+      "word": "EXCLUIR",
+      "confirm": "Excluir conta"
+    },
+    "deleted": "Sua conta foi excluída.",
+    "errors": {
+      "deleteFailed": "Não foi possível excluir sua conta. Tente de novo."
+    }
   },
   "onboarding": {
     "index": {

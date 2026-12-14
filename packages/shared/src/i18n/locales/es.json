@@ -69,7 +69,20 @@
     "signOutConfirmTitle": "¿Cerrar sesión?",
     "signOutConfirmBody": "Se perderá lo que no se haya guardado en esta pantalla.",
     "signOutConfirm": "Cerrar sesión",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "delete": {
+      "button": "Eliminar cuenta",
+      "title": "¿Eliminar tu cuenta?",
+      "bodyAlone": "Tu cuenta, tu foto de perfil y tu espacio, con todos sus momentos y fotos, se eliminarán ahora. No se puede deshacer.",
+      "bodyPartner": "Tu cuenta y tu foto de perfil se eliminarán ahora. {{name}} se queda con el espacio y todo lo que hay en él. No se puede deshacer.",
+      "prompt": "Escribe {{word}} para confirmar",
+      "word": "ELIMINAR",
+      "confirm": "Eliminar cuenta"
+    },
+    "deleted": "Tu cuenta fue eliminada.",
+    "errors": {
+      "deleteFailed": "No pudimos eliminar tu cuenta. Inténtalo de nuevo."
+    }
   },
   "onboarding": {
     "index": {

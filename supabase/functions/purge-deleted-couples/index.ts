@@ -6,8 +6,9 @@
 // no input. Never log names, file names, ids or URLs: only counts.
 import { createClient } from '@supabase/supabase-js';
 
+import { removeFolder } from '../_shared/storage.ts';
+
 const BUCKET = 'media';
-const PAGE = 100;
 
 /** Constant-time comparison, so the secret cannot be guessed byte by byte. */
 function sameSecret(given: string, expected: string): boolean {
@@ -53,18 +54,7 @@ Deno.serve(async (request) => {
     try {
       // Remove the space's photo files first; its rows go only once the folder is empty, so
       // a failure leaves everything for the next run instead of orphaning files.
-      for (;;) {
-        const { data: page, error: listError } = await admin.storage
-          .from(BUCKET)
-          .list(coupleId, { limit: PAGE });
-        if (listError) throw new Error('list');
-        if (!page || page.length === 0) break;
-        const { error: removeError } = await admin.storage
-          .from(BUCKET)
-          .remove(page.map((file) => `${coupleId}/${file.name}`));
-        if (removeError) throw new Error('remove');
-        files += page.length;
-      }
+      files += await removeFolder(admin, BUCKET, coupleId);
       const { data: done, error: purgeError } = await admin.rpc('purge_couple', {
         couple_id: coupleId,
       });

@@ -69,7 +69,20 @@
     "signOutConfirmTitle": "Sign out?",
     "signOutConfirmBody": "Anything not saved on this screen will be lost.",
     "signOutConfirm": "Sign out",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "delete": {
+      "button": "Delete account",
+      "title": "Delete your account?",
+      "bodyAlone": "Your account, your profile photo and your space with all its moments and photos will be deleted now. This cannot be undone.",
+      "bodyPartner": "Your account and your profile photo will be deleted now. {{name}} keeps the space and everything in it. This cannot be undone.",
+      "prompt": "Type {{word}} to confirm",
+      "word": "DELETE",
+      "confirm": "Delete account"
+    },
+    "deleted": "Your account was deleted.",
+    "errors": {
+      "deleteFailed": "We could not delete your account. Please try again."
+    }
   },
   "onboarding": {
     "index": {

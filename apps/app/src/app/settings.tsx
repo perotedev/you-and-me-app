@@ -1,10 +1,12 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LOCALE_NAMES, SUPPORTED_LOCALES, type LocaleChoice } from 'shared';
 
-import { SignOutControl, useAuth } from '@/auth';
+import { DeleteAccountDialog, SignOutControl, useAuth } from '@/auth';
 import { canInvite, CoupleSettings, InvitePanel, partnerOf } from '@/couple';
+import { Button } from '@/components/form';
 import { useLocale } from '@/i18n';
 import { AppearanceSettings, ProfileSettings } from '@/profile';
 import { type Palette, useThemedStyles } from '@/theme';
@@ -17,6 +19,7 @@ export default function SettingsScreen() {
   const { choice, setLocale } = useLocale();
   const { user, couple } = useAuth();
   const router = useRouter();
+  const [deleting, setDeleting] = useState(false);
   const showInvite = couple !== null && !partnerOf(couple, user?.id) && canInvite(couple);
 
   const options: { value: LocaleChoice; label: string; lang?: string }[] = [
@@ -82,6 +85,17 @@ export default function SettingsScreen() {
             {t('account.signedInAs', { email: user.email ?? '' })}
           </Text>
           <SignOutControl testID="sign-out" />
+          <Button
+            title={t('account.delete.button')}
+            onPress={() => setDeleting(true)}
+            variant="link"
+            testID="delete-account"
+          />
+          <DeleteAccountDialog
+            visible={deleting}
+            partnerName={couple ? (partnerOf(couple, user.id)?.display_name ?? null) : null}
+            onClose={() => setDeleting(false)}
+          />
         </>
       ) : null}
     </ScrollView>
