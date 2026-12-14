@@ -21,4 +21,4 @@
 ## 4. Cloud and devices
 
 - [x] 4.1 With the user: `pnpm supabase db push --remote`, deploy the function with `PURGE_SECRET`, set the Vault entries; verify with read-only queries the columns, functions, grants and the scheduled job, and one successful run in `cron.job_run_details`
-- [ ] 4.2 Walk through on a phone and web against the cloud: delete a test space as last member, restore it, delete it again and confirm with the user that it is purged after 24 h (rows and files); verify that `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm format:check` and `pnpm supabase test db` pass
+- [x] 4.2 Walk through on a phone and web against the cloud: delete a test space as last member, restore it, delete it again and confirm with the user that it is purged after 24 h (rows and files); verify that `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm format:check` and `pnpm supabase test db` pass
