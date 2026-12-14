@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatDate, formatNumber } from './format';
+import { formatDate, formatDateTime, formatNumber } from './format';
 
 // February 14, 2026, as a local calendar date.
 const valentines = new Date(2026, 1, 14);
@@ -18,6 +18,21 @@ describe('formatDate', () => {
     expect(formatDate(valentines, 'long', 'pt-BR')).toBe('14 de fevereiro de 2026');
     expect(formatDate(valentines, 'long', 'en-US')).toBe('February 14, 2026');
     expect(formatDate(valentines, 'long', 'es')).toBe('14 de febrero de 2026');
+  });
+});
+
+describe('formatDateTime', () => {
+  const deadline = new Date('2026-12-15T21:30:00Z');
+
+  it.each([
+    ['pt-BR', 'dezembro', '21:30'],
+    ['en-US', 'December', '9:30'],
+    ['es', 'diciembre', '21:30'],
+  ])('shows the day, the month name and the time in %s', (locale, month, time) => {
+    const text = formatDateTime(deadline, locale, 'UTC');
+    expect(text).toContain('15');
+    expect(text).toContain(month);
+    expect(text).toContain(time);
   });
 });
 

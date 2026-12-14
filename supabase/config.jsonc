@@ -473,6 +473,13 @@
     },
   },
 
+  // Called by pg_cron with its own secret, not by users (see the function's header).
+  "functions": {
+    "purge-deleted-couples": {
+      "verify_jwt": false,
+    },
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.

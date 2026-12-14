@@ -14,6 +14,8 @@ export type CoupleErrorKey =
   | 'couple.errors.inviteLimit'
   | 'couple.errors.tooManyAttempts'
   | 'couple.errors.emailFailed'
+  | 'couple.errors.restoreNotFound'
+  | 'couple.errors.restoreExpired'
   | 'couple.errors.generic';
 
 /** Error codes raised by the database functions and the send-invite function. */
@@ -29,6 +31,8 @@ const KEY_BY_CODE: Readonly<Record<string, CoupleErrorKey>> = {
   too_many_attempts: 'couple.errors.tooManyAttempts',
   invalid_email: 'couple.errors.invalidEmail',
   email_failed: 'couple.errors.emailFailed',
+  not_found: 'couple.errors.restoreNotFound',
+  expired: 'couple.errors.restoreExpired',
 };
 
 const FORM_KEYS: ReadonlySet<string> = new Set<CoupleErrorKey>([

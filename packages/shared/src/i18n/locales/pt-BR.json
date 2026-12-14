@@ -109,7 +109,7 @@
       "button": "Sair do casal",
       "title": "Sair do casal?",
       "bodyPartner": "Você perderá o acesso a este espaço e a tudo o que há nele. {{name}} continua com o espaço, e você não poderá voltar.",
-      "bodyLast": "Você é o último membro. O espaço e tudo o que há nele serão apagados. Isso não pode ser desfeito.",
+      "bodyLast": "Você é o último membro. O espaço e tudo o que há nele serão excluídos. Você pode restaurá-lo por 24 horas; depois disso ele é excluído para sempre.",
       "confirm": "Sair",
       "confirmDelete": "Sair e apagar"
     },
@@ -128,7 +128,13 @@
       "inviteLimit": "Convites demais hoje. Tente novamente amanhã.",
       "tooManyAttempts": "Códigos errados demais. Espere uma hora e tente novamente.",
       "emailFailed": "Não foi possível enviar o e-mail. Compartilhe o código com seu par.",
-      "generic": "Algo deu errado. Tente novamente."
+      "generic": "Algo deu errado. Tente novamente.",
+      "restoreNotFound": "Este espaço não pode mais ser restaurado.",
+      "restoreExpired": "As 24 horas para restaurar este espaço acabaram. Ele será excluído para sempre."
+    },
+    "restore": {
+      "body": "“{{name}}” foi excluído. Você pode restaurá-lo até {{time}}, com tudo o que havia nele.",
+      "button": "Restaurar o espaço"
     }
   },
   "invite": {

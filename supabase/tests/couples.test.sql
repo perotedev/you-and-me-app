@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(33);
+select plan(37);
 
 -- Ana creates the space, Bia joins it, Cid is an outsider, Dan has no couple.
 insert into auth.users (instance_id, id, aud, role, email)
@@ -17,6 +17,7 @@ values
 -- Values shared across role switches (temporary, readable by the test roles).
 create temporary table vals (k text primary key, v text);
 grant select, insert, update on vals to authenticated;
+grant select on vals to service_role;
 
 create function pg_temp.sign_in(uid text) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, true);
@@ -183,15 +184,36 @@ select lives_ok(
   'a space whose partner left can invite again (only that partner can accept)'
 );
 
--- The last member leaves: the space is deleted.
+-- The last member leaves: the space is marked as deleted, then purged after 24 hours.
 select is(public.leave_couple(pg_temp.val('couple')::uuid), 'deleted', 'the last member leaves');
+select is_empty(
+  $$ select 1 from public.couples where id = pg_temp.val('couple')::uuid $$,
+  'nobody can read the deleted space'
+);
 
+reset role;
+select is_empty(
+  $$ select 1 from public.couple_invites
+     where couple_id = (select v from vals where k = 'couple')::uuid and accepted_at is null $$,
+  'its open invites are deleted'
+);
+select isnt_empty(
+  $$ select 1 from public.couples
+     where id = (select v from vals where k = 'couple')::uuid and deleted_at is not null $$,
+  'the space is kept, marked as deleted'
+);
+
+-- After 24 hours the purge removes it (set back in time here).
+update public.couples set deleted_at = now() - interval '25 hours'
+  where id = (select v from vals where k = 'couple')::uuid;
+set local role service_role;
+select ok(public.purge_couple((select v from vals where k = 'couple')::uuid), 'the expired space is purged');
 reset role;
 select is_empty(
   $$ select 1 from public.couples where id = (select v from vals where k = 'couple')::uuid
      union all
      select 1 from public.couple_invites where couple_id = (select v from vals where k = 'couple')::uuid $$,
-  'the space and its invites are deleted'
+  'the space and its invites are gone after the purge'
 );
 
 select * from finish();

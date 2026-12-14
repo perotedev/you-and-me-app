@@ -85,14 +85,14 @@ isOneToOne: false
                   ]
                 },"couples": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"former_partner_id": string | null,"id": string,"name": string,"partner_joined_at": string | null,"started_on": string,"updated_at": string
+                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"former_partner_id": string | null,"id": string,"name": string,"partner_joined_at": string | null,"started_on": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"former_partner_id"?: string | null,"id"?: string,"name": string,"partner_joined_at"?: string | null,"started_on": string,"updated_at"?: string
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"former_partner_id"?: string | null,"id"?: string,"name": string,"partner_joined_at"?: string | null,"started_on": string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"former_partner_id"?: string | null,"id"?: string,"name"?: string,"partner_joined_at"?: string | null,"started_on"?: string,"updated_at"?: string
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"former_partner_id"?: string | null,"id"?: string,"name"?: string,"partner_joined_at"?: string | null,"started_on"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -214,6 +214,9 @@ isOneToOne: false
               "code": string,"expires_at": string,"invite_id": string
             }[]
                            },
+"expired_deleted_couples":
+{ Args: Record<PropertyKey, never>; Returns: string[]
+                           },
 "is_couple_member":
 { Args: { "target": string }; Returns: boolean
                            },
@@ -226,16 +229,30 @@ isOneToOne: false
 "media_usage":
 { Args: { "target": string }; Returns: number
                            },
+"my_deleted_couple":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "deleted_at": string,"id": string,"name": string,"restore_until": string
+            }[]
+                           },
 "normalize_invite_code":
 { Args: { "code": string }; Returns: string
                            },
 "normalize_locale":
 { Args: { "value": string }; Returns: string
                            },
+"purge_couple":
+{ Args: { "couple_id": string }; Returns: boolean
+                           },
+"request_couple_purge":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "reserve_media":
 { Args: { "files": Json,"quota": number,"target_moment": string,"uploader": string }; Returns: {
               "media_id": string,"storage_key": string,"thumb_key": string
             }[]
+                           },
+"restore_couple":
+{ Args: { "couple_id": string }; Returns: string
                            },
 "shares_couple_with":
 { Args: { "other": string }; Returns: boolean

@@ -169,6 +169,51 @@ To add a string:
 3. Use it with `t('group.key')`.
 4. Run `pnpm test`: the catalog test fails if a key is missing or empty in any language.
 
+### Purging deleted spaces
+
+When the last member leaves, the space is marked as deleted and can be restored for 24 hours.
+Every hour `pg_cron` runs `public.request_couple_purge()`, which calls the
+`purge-deleted-couples` function; the function deletes the photo files of spaces deleted
+more than 24 hours ago and then their rows. It has no user, so it is deployed without JWT
+verification and accepts only the bearer token `PURGE_SECRET` (at least 32 characters).
+
+**Cloud setup** (once; the secret is never committed):
+
+1. Generate a secret, for example `openssl rand -hex 32`.
+2. Set it for the function and deploy:
+
+   ```sh
+   pnpm supabase secrets set PURGE_SECRET=<the secret>
+   pnpm supabase functions deploy purge-deleted-couples --no-verify-jwt
+   ```
+
+3. In the Supabase SQL editor, store the function URL and the same secret in Vault, which is
+   where the hourly job reads them (without both, the job does nothing):
+
+   ```sql
+   select vault.create_secret('https://<project-ref>.supabase.co/functions/v1/purge-deleted-couples', 'purge_function_url');
+   select vault.create_secret('<the secret>', 'purge_secret');
+   ```
+
+   To change the secret later, use `vault.update_secret` with the id from
+   `select id, name from vault.secrets`, and set the function secret again.
+
+**Checking runs:**
+
+```sql
+select status, return_message, start_time from cron.job_run_details
+where jobid = (select jobid from cron.job where jobname = 'purge-deleted-couples')
+order by start_time desc limit 5;
+select status_code, content from net._http_response order by created desc limit 5;
+```
+
+The function answers with counts only (`purged`, `failed`, `files`); a space that fails
+is retried on the next run.
+
+**Local.** Add `PURGE_SECRET` to `supabase/functions/.env` and call the function with
+`curl -X POST -H "Authorization: Bearer <the secret>" http://127.0.0.1:54321/functions/v1/purge-deleted-couples`.
+The local stack has no Vault entries, so the hourly job does nothing there.
+
 ## Secrets
 
 Keys and passwords live only in `.env` files (ignored by git) or in Supabase secrets.

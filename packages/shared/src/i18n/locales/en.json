@@ -109,7 +109,7 @@
       "button": "Leave the couple",
       "title": "Leave the couple?",
       "bodyPartner": "You will lose access to this space and everything in it. {{name}} keeps the space, and you cannot come back to it.",
-      "bodyLast": "You are the last member. The space and everything in it will be deleted. This cannot be undone.",
+      "bodyLast": "You are the last member. The space and everything in it will be deleted. You can restore it for 24 hours; after that it is deleted forever.",
       "confirm": "Leave",
       "confirmDelete": "Leave and delete"
     },
@@ -128,7 +128,13 @@
       "inviteLimit": "Too many invites today. Try again tomorrow.",
       "tooManyAttempts": "Too many wrong codes. Wait an hour and try again.",
       "emailFailed": "We couldn't send the e-mail. Share the code with your partner instead.",
-      "generic": "Something went wrong. Try again."
+      "generic": "Something went wrong. Try again.",
+      "restoreNotFound": "This space can no longer be restored.",
+      "restoreExpired": "The 24 hours to restore this space are over. It will be deleted forever."
+    },
+    "restore": {
+      "body": "“{{name}}” was deleted. You can restore it until {{time}}, with everything in it.",
+      "button": "Restore the space"
     }
   },
   "invite": {

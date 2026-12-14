@@ -2,12 +2,13 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
-import { formatDate, type CoupleErrorKey } from 'shared';
+import { formatDate } from 'shared';
 
 import { useAuth } from '@/auth';
 import { dateFromIso } from '@/components/dates';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Dialog } from '@/components/Dialog';
-import { Button, ErrorText } from '@/components/form';
+import { Button } from '@/components/form';
 import { useLocale } from '@/i18n';
 
 import { leaveCouple, updateCouple } from './actions';
@@ -26,24 +27,17 @@ export function CoupleSettings({ couple }: { couple: Couple }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [confirmingLeave, setConfirmingLeave] = useState(false);
-  const [leaving, setLeaving] = useState(false);
-  const [leaveError, setLeaveError] = useState<CoupleErrorKey | null>(null);
 
   const partner = partnerOf(couple, user?.id);
 
-  async function onLeave() {
-    setLeaving(true);
-    setLeaveError(null);
+  async function onLeave(): Promise<string | null> {
     const result = await leaveCouple(couple.id);
-    if (result.error) {
-      setLeaving(false);
-      setLeaveError(result.error);
-      return;
-    }
+    if (result.error) return t(result.error);
     await refreshCouple();
-    setLeaving(false);
+    setConfirmingLeave(false);
     // Without a couple, home leads to onboarding.
     router.replace(HOME);
+    return null;
   }
 
   return (
@@ -100,39 +94,27 @@ export function CoupleSettings({ couple }: { couple: Couple }) {
         />
       </View>
 
-      {confirmingLeave ? (
-        <View style={styles.confirm} testID="leave-confirm">
-          <Text style={styles.confirmTitle}>{t('couple.leave.title')}</Text>
-          <Text style={styles.text}>
-            {partner
-              ? t('couple.leave.bodyPartner', { name: partner.display_name })
-              : t('couple.leave.bodyLast')}
-          </Text>
-          <ErrorText>{leaveError && t(leaveError)}</ErrorText>
-          <Button
-            title={partner ? t('couple.leave.confirm') : t('couple.leave.confirmDelete')}
-            onPress={() => void onLeave()}
-            loading={leaving}
-            testID="leave-confirm-button"
-          />
-          <Button
-            title={t('couple.cancel')}
-            onPress={() => {
-              setConfirmingLeave(false);
-              setLeaveError(null);
-            }}
-            variant="link"
-            testID="leave-cancel"
-          />
-        </View>
-      ) : (
-        <Button
-          title={t('couple.leave.button')}
-          onPress={() => setConfirmingLeave(true)}
-          variant="link"
-          testID="couple-leave"
-        />
-      )}
+      <Button
+        title={t('couple.leave.button')}
+        onPress={() => setConfirmingLeave(true)}
+        variant="link"
+        testID="couple-leave"
+      />
+
+      <ConfirmDialog
+        visible={confirmingLeave}
+        title={t('couple.leave.title')}
+        body={
+          partner
+            ? t('couple.leave.bodyPartner', { name: partner.display_name })
+            : t('couple.leave.bodyLast')
+        }
+        confirmTitle={partner ? t('couple.leave.confirm') : t('couple.leave.confirmDelete')}
+        cancelTitle={t('couple.cancel')}
+        onConfirm={onLeave}
+        onClose={() => setConfirmingLeave(false)}
+        testID="leave-confirm"
+      />
     </View>
   );
 }
@@ -150,12 +132,4 @@ const makeStyles = (colors: Palette) =>
     name: { fontSize: 20, fontWeight: '600', color: colors.text },
     text: { fontSize: 16, color: colors.text },
     label: { fontSize: 14, fontWeight: '600', color: colors.muted, marginTop: 4 },
-    confirm: {
-      gap: 12,
-      padding: 16,
-      borderRadius: 12,
-      borderWidth: 1,
-      borderColor: colors.error,
-    },
-    confirmTitle: { fontSize: 18, fontWeight: '600', color: colors.text },
   });

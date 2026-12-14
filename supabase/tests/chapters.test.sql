@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(30);
+select plan(32);
 
 -- Ana creates the space, Bia joins and later leaves, Cid has his own couple.
 insert into auth.users (instance_id, id, aud, role, email)
@@ -13,13 +13,14 @@ values
 
 create temporary table vals (k text primary key, v text);
 grant select, insert, update on vals to authenticated;
+grant select on vals to service_role;
 
 create function pg_temp.sign_in(uid text) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, true);
 $$;
 grant execute on function pg_temp.sign_in(text) to authenticated;
 create function pg_temp.val(key text) returns text language sql as $$ select v from vals where k = key $$;
-grant execute on function pg_temp.val(text) to authenticated;
+grant execute on function pg_temp.val(text) to authenticated, service_role;
 
 -- First chapter -----------------------------------------------------------------------------
 
@@ -182,6 +183,21 @@ select throws_ok(
 -- Deleted with the space --------------------------------------------------------------------
 
 select public.leave_couple(pg_temp.val('couple')::uuid);
+select is_empty(
+  $$ select id from public.chapters where couple_id = pg_temp.val('couple')::uuid $$,
+  'the chapters of a deleted space are hidden'
+);
+reset role;
+select isnt_empty(
+  $$ select id from public.chapters where couple_id = pg_temp.val('couple')::uuid $$,
+  'they are kept while the space can be restored'
+);
+
+-- After 24 hours the purge removes them (set back in time here).
+update public.couples set deleted_at = now() - interval '25 hours'
+  where id = pg_temp.val('couple')::uuid;
+set local role service_role;
+select public.purge_couple(pg_temp.val('couple')::uuid);
 reset role;
 
 select is(

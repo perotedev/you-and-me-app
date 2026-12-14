@@ -55,6 +55,28 @@ export async function updateCouple(
   return error ? fail(error) : { error: null, data: null };
 }
 
+/** A space the caller deleted less than 24 hours ago, which they may restore. */
+export interface DeletedCouple {
+  id: string;
+  name: string;
+  restoreUntil: string;
+}
+
+/** The caller's restorable space, or null; errors count as none (the card is optional). */
+export async function fetchDeletedCouple(): Promise<DeletedCouple | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc('my_deleted_couple');
+  const row = error ? undefined : data[0];
+  return row ? { id: row.id, name: row.name, restoreUntil: row.restore_until } : null;
+}
+
+/** Restores a deleted space and makes the caller its member again. */
+export async function restoreCouple(coupleId: string): Promise<ActionResult> {
+  if (!supabase) return GENERIC;
+  const { error } = await supabase.rpc('restore_couple', { couple_id: coupleId });
+  return error ? fail(error) : { error: null, data: null };
+}
+
 /** Joins with a code; an unusable invite comes back as `invalid_invite`. */
 export async function acceptInvite(code: string): Promise<ActionResult> {
   if (!supabase) return GENERIC;

@@ -109,7 +109,7 @@
       "button": "Salir de la pareja",
       "title": "¿Salir de la pareja?",
       "bodyPartner": "Perderás el acceso a este espacio y a todo lo que contiene. {{name}} conserva el espacio y no podrás volver a él.",
-      "bodyLast": "Eres el último miembro. El espacio y todo lo que contiene se eliminarán. Esto no se puede deshacer.",
+      "bodyLast": "Eres el último miembro. El espacio y todo lo que contiene se eliminarán. Puedes restaurarlo durante 24 horas; después se elimina para siempre.",
       "confirm": "Salir",
       "confirmDelete": "Salir y eliminar"
     },
@@ -128,7 +128,13 @@
       "inviteLimit": "Demasiadas invitaciones hoy. Inténtalo de nuevo mañana.",
       "tooManyAttempts": "Demasiados códigos incorrectos. Espera una hora e inténtalo de nuevo.",
       "emailFailed": "No se pudo enviar el correo. Comparte el código con tu pareja.",
-      "generic": "Algo salió mal. Inténtalo de nuevo."
+      "generic": "Algo salió mal. Inténtalo de nuevo.",
+      "restoreNotFound": "Este espacio ya no se puede restaurar.",
+      "restoreExpired": "Las 24 horas para restaurar este espacio terminaron. Se eliminará para siempre."
+    },
+    "restore": {
+      "body": "“{{name}}” se eliminó. Puedes restaurarlo hasta el {{time}}, con todo lo que contenía.",
+      "button": "Restaurar el espacio"
     }
   },
   "invite": {

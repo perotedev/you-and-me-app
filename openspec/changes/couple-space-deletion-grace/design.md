@@ -32,18 +32,21 @@
 ```
 couples
   + deleted_at  timestamptz null
-  + deleted_by  uuid null references auth.users(id) on delete set null
+  + deleted_by  uuid null
   + check ((deleted_at is null) = (deleted_by is null))
   + index couples_deleted (deleted_at) where deleted_at is not null
 ```
 
-Clients have no grant on the new columns. RLS is unchanged: with no members, the space and
+`deleted_by` has no foreign key: an `on delete set null` would break the pair check once
+that account is deleted (account-deletion handles its spaces itself). Clients have no grant
+on the new columns. RLS is unchanged: with no members, the space and
 everything in it are already unreachable.
 
 ### 2. Leaving and restoring
 
 - `leave_couple`: when the caller is the last member, instead of deleting it sets
-  `deleted_at = now()`, `deleted_by = caller`, deletes the couple's open invites, and still
+  `deleted_at = now()`, `deleted_by = caller`, deletes the couple's open invites (not yet accepted;
+  accepted ones are history), and still
   returns `'deleted'`. The other branch (partner leaves) is unchanged.
 - `accept_invite` refuses a code whose couple has `deleted_at` set (same error as an invalid
   code, so nothing leaks).
@@ -53,7 +56,7 @@ everything in it are already unreachable.
   columns. Errors: `not_found` (wrong person, unknown id or purged — one code so others
   learn nothing), `expired`, `already_in_couple`.
 - `my_deleted_couple()` (security definer, `authenticated`): returns `id`, `name`,
-  `deleted_at` of the caller's space still inside the 24 hours, or nothing. Onboarding
+  `deleted_at` and `restore_until` (`deleted_at + 24 hours`, so the app does no date math) of the caller's space still inside the 24 hours, or nothing. Onboarding
   uses it; RLS cannot show the row because the caller is no longer a member.
 
 ### 3. Purge in SQL
@@ -79,7 +82,9 @@ ids of files or URLs.
 - Migration enables `pg_cron` and `pg_net` and schedules `purge-deleted-couples` hourly
   (`cron.schedule` by name, so rerunning replaces it). The job reads the function URL and a
   secret from Vault (`purge_function_url`, `purge_secret`) and calls it with
-  `net.http_post` and `Authorization: Bearer <secret>`. When the Vault entries are missing
+  `net.http_post` and `Authorization: Bearer <secret>`, through
+  `public.request_couple_purge()` (security definer, no client grant), so the job command
+  stays one line and the function can be tested. When the Vault entries are missing
   (fresh local stack), the job does nothing.
 - **Exception to "Edge Functions verify the user's JWT":** this function has no user. It is
   deployed with `verify_jwt = false` and accepts only a request whose bearer token equals
@@ -92,8 +97,11 @@ ids of files or URLs.
 
 - Onboarding (`onboarding/index`) calls `my_deleted_couple()`; when it returns a space it
   shows a card: "‘{{name}}’ was deleted. You can restore it until {{time}}." with
-  "Restore". Restoring calls `restore_couple`, refreshes the couple and goes home.
+  "Restore". `{{time}}` uses a new shared `formatDateTime` (day, month, hour, minute in the
+  device locale). Restoring calls `restore_couple`, refreshes the couple and goes home.
 - The last-member leave confirmation text changes to the 24-hour wording in en, pt-BR, es.
+- The leave confirmation moves from an inline box in Settings to the shared `ConfirmDialog`
+  modal, the same one used to delete a moment or a photo (feedback from the device test).
 - Errors map through the existing couple error keys plus `expired` and
   `already_in_couple`.
 

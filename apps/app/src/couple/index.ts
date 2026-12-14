@@ -6,11 +6,14 @@ export {
   cancelInvite,
   createCouple,
   createInvite,
+  fetchDeletedCouple,
   inviteLinkBase,
   leaveCouple,
+  restoreCouple,
   sendInviteEmail,
   updateCouple,
   type CreatedInvite,
+  type DeletedCouple,
 } from './actions';
 export { CoupleDetailsForm } from './CoupleDetailsForm';
 export { CoupleSettings } from './CoupleSettings';
