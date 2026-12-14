@@ -8,7 +8,6 @@
     "daysTogether_one": "{{count}} día juntos",
     "daysTogether_other": "{{count}} días juntos",
     "firstDay": "Primer día juntos",
-    "withPartner": "Con {{name}}",
     "waitingForPartner": "Tu pareja todavía no se ha unido."
   },
   "settings": {
@@ -322,8 +321,34 @@
       "notMember": "Ya no estás en este espacio.",
       "uploadFailed": "No se pudo subir esta foto. Inténtalo de nuevo.",
       "generic": "Algo salió mal con las fotos. Inténtalo de nuevo.",
-      "shareFailed": "No se pudo compartir la foto. Inténtalo de nuevo."
+      "shareFailed": "No se pudo compartir la foto. Inténtalo de nuevo.",
+      "cameraDenied": "La app no tiene permiso para usar la cámara. Permítelo en los ajustes del teléfono e inténtalo de nuevo."
     },
-    "loading": "Cargando foto"
+    "loading": "Cargando foto",
+    "source": {
+      "title": "Añadir una foto",
+      "camera": "Hacer foto",
+      "library": "Elegir de la galería",
+      "cancel": "Cancelar"
+    }
+  },
+  "profile": {
+    "title": "Tu perfil",
+    "editName": "Editar nombre",
+    "editNameTitle": "Tu nombre",
+    "nameLabel": "Nombre",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "changePhoto": "Cambiar foto",
+    "addPhoto": "Añadir foto",
+    "removePhoto": "Quitar foto",
+    "removePhotoTitle": "¿Quitar tu foto?",
+    "removePhotoBody": "Se mostrará tu inicial en su lugar.",
+    "confirmRemove": "Quitar",
+    "photoOf": "Foto de {{name}}",
+    "errors": {
+      "photoFailed": "No se pudo cambiar la foto. Inténtalo de nuevo.",
+      "nameFailed": "No se pudo guardar el nombre. Inténtalo de nuevo."
+    }
   }
 }

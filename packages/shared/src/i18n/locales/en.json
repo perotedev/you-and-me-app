@@ -8,7 +8,6 @@
     "daysTogether_one": "{{count}} day together",
     "daysTogether_other": "{{count}} days together",
     "firstDay": "Your first day together",
-    "withPartner": "With {{name}}",
     "waitingForPartner": "Your partner hasn't joined yet."
   },
   "settings": {
@@ -322,8 +321,34 @@
       "notMember": "You are not in this space any more.",
       "uploadFailed": "This photo could not be uploaded. Try again.",
       "generic": "Something went wrong with the photos. Try again.",
-      "shareFailed": "Could not share the photo. Try again."
+      "shareFailed": "Could not share the photo. Try again.",
+      "cameraDenied": "The app is not allowed to use the camera. Allow it in your phone settings and try again."
     },
-    "loading": "Loading photo"
+    "loading": "Loading photo",
+    "source": {
+      "title": "Add a photo",
+      "camera": "Take photo",
+      "library": "Choose from gallery",
+      "cancel": "Cancel"
+    }
+  },
+  "profile": {
+    "title": "Your profile",
+    "editName": "Edit name",
+    "editNameTitle": "Your name",
+    "nameLabel": "Name",
+    "save": "Save",
+    "cancel": "Cancel",
+    "changePhoto": "Change photo",
+    "addPhoto": "Add photo",
+    "removePhoto": "Remove photo",
+    "removePhotoTitle": "Remove your photo?",
+    "removePhotoBody": "Your initial will be shown instead.",
+    "confirmRemove": "Remove",
+    "photoOf": "Photo of {{name}}",
+    "errors": {
+      "photoFailed": "Could not change the photo. Try again.",
+      "nameFailed": "Could not save the name. Try again."
+    }
   }
 }

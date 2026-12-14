@@ -5,9 +5,16 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text } from 'reac
 import { LOCALE_NAMES, MAX_PHOTOS_PER_UPLOAD } from 'shared';
 
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { usePhotoSource } from '@/components/PhotoSourceDialog';
 import { Button, ErrorText } from '@/components/form';
 import { useLocale } from '@/i18n';
-import { StorageError, supabaseStorage, usePhotoUploads, type MediaItem } from '@/media';
+import {
+  StorageError,
+  supabaseStorage,
+  usePhotoUploads,
+  type MediaItem,
+  type PhotoSource,
+} from '@/media';
 import {
   backToMoments,
   deleteMoment,
@@ -35,6 +42,7 @@ export default function MomentScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const uploads = usePhotoUploads();
+  const photoSource = usePhotoSource('moment-photo-source');
   const [state, setState] = useState<LoadState>({ status: 'loading' });
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -82,8 +90,8 @@ export default function MomentScreen() {
   const pending = uploads.items.filter((item) => item.status !== 'done');
   const room = MAX_PHOTOS_PER_UPLOAD - pending.length;
 
-  async function addPhotos() {
-    await uploads.pick(room);
+  async function addPhotos(source: PhotoSource) {
+    await uploads.pick(room, source);
     await sendPhotos();
   }
 
@@ -147,7 +155,7 @@ export default function MomentScreen() {
       {room > 0 ? (
         <Button
           title={t('moments.detail.addPhotos')}
-          onPress={() => void addPhotos()}
+          onPress={() => photoSource.open((source) => void addPhotos(source))}
           variant="secondary"
           loading={uploads.busy}
           testID="moment-add-photos"
@@ -161,6 +169,7 @@ export default function MomentScreen() {
         testID="moment-delete"
       />
 
+      {photoSource.dialog}
       <PhotoGallery
         photos={moment.photos}
         initialIndex={openIndex}

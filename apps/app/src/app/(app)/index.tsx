@@ -1,6 +1,6 @@
 import { Link } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { daysTogether, formatDate } from 'shared';
 
 import { useAuth } from '@/auth';
@@ -11,13 +11,16 @@ import { canInvite, InvitePanel, partnerOf } from '@/couple';
 import { useLocale } from '@/i18n';
 import { envResult } from '@/lib/env';
 import { MOMENTS } from '@/moments';
+import { Avatar } from '@/profile';
 import { chapterName, STORY, useStory } from '@/story';
 import { type Palette, useThemedStyles } from '@/theme';
+
+const AVATAR_PX = 72;
 
 export default function HomeScreen() {
   const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
-  const { couple, user } = useAuth();
+  const { couple, user, profile } = useAuth();
   const { formattingLocale } = useLocale();
   const { story } = useStory();
 
@@ -60,21 +63,18 @@ export default function HomeScreen() {
         </View>
 
         {partner ? (
-          <View style={styles.partner} testID="partner">
-            {partner.avatar_url ? (
-              <Image
-                source={{ uri: partner.avatar_url }}
-                style={styles.avatar}
-                accessibilityIgnoresInvertColors
-              />
-            ) : (
-              <View style={[styles.avatar, styles.avatarEmpty]}>
-                <Text style={styles.initial}>{partner.display_name.slice(0, 1).toUpperCase()}</Text>
-              </View>
+          <View style={styles.pair} testID="partner">
+            {[profile ?? couple.members.find((member) => member.id === user?.id), partner].map(
+              (person) =>
+                person ? (
+                  <View key={person.id} style={styles.person}>
+                    <Avatar profile={person} size={AVATAR_PX} testID={`avatar-${person.id}`} />
+                    <Text style={styles.partnerName} numberOfLines={1}>
+                      {person.display_name}
+                    </Text>
+                  </View>
+                ) : null,
             )}
-            <Text style={styles.partnerName}>
-              {t('home.withPartner', { name: partner.display_name })}
-            </Text>
           </View>
         ) : canInvite(couple) ? (
           <>
@@ -116,10 +116,8 @@ const makeStyles = (colors: Palette) =>
     title: { fontSize: 32, fontWeight: '600', color: colors.text, textAlign: 'center' },
     days: { fontSize: 20, color: colors.primary },
     chapter: { fontSize: 16, color: colors.text, textAlign: 'center' },
-    partner: { alignItems: 'center', gap: 8 },
-    avatar: { width: 72, height: 72, borderRadius: 36 },
-    avatarEmpty: { backgroundColor: colors.tint, alignItems: 'center', justifyContent: 'center' },
-    initial: { fontSize: 28, fontWeight: '600', color: colors.primary },
+    pair: { flexDirection: 'row', justifyContent: 'center', gap: 24 },
+    person: { alignItems: 'center', gap: 8, maxWidth: 140 },
     partnerName: { fontSize: 16, color: colors.text },
     waiting: { fontSize: 16, color: colors.muted, textAlign: 'center' },
     links: { flexDirection: 'row', gap: 8 },

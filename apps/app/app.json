@@ -35,7 +35,15 @@
           "imageWidth": 76
         }
       ],
-      "expo-localization"
+      "expo-localization",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "You & Me uses your photos so you can add them to your moments and profile.",
+          "cameraPermission": "You & Me uses the camera so you can take photos for your moments and profile.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

@@ -6,6 +6,7 @@ import { MAX_PHOTOS_PER_UPLOAD, type MomentErrorKey } from 'shared';
 
 import { useAuth } from '@/auth';
 import { CenteredScreen } from '@/components/CenteredScreen';
+import { usePhotoSource } from '@/components/PhotoSourceDialog';
 import { Button, ErrorText } from '@/components/form';
 import { useLocale } from '@/i18n';
 import { usePhotoUploads } from '@/media';
@@ -27,6 +28,7 @@ export default function NewMomentScreen() {
   const { couple } = useAuth();
   const { locale } = useLocale();
   const uploads = usePhotoUploads();
+  const photoSource = usePhotoSource('moment-photo-source');
 
   const [initial] = useState(() => emptyMoment(locale));
   const form = useMomentForm(initial);
@@ -77,12 +79,13 @@ export default function NewMomentScreen() {
       {!saved && room > 0 ? (
         <Button
           title={t('media.add')}
-          onPress={() => void uploads.pick(room)}
+          onPress={() => photoSource.open((source) => void uploads.pick(room, source))}
           variant="secondary"
           disabled={busy}
           testID="moment-add-photos"
         />
       ) : null}
+      {photoSource.dialog}
       {preparing ? <Text style={styles.muted}>{t('media.preparing')}</Text> : null}
 
       <ErrorText>{error && t(error)}</ErrorText>

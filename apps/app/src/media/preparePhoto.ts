@@ -1,5 +1,4 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
-import * as ImagePicker from 'expo-image-picker';
 import { Platform } from 'react-native';
 import {
   exifTakenAt,
@@ -8,6 +7,8 @@ import {
   THUMB_MAX_SIDE,
   type UploadFileInfo,
 } from 'shared';
+
+import { launchPicker, type PhotoSource } from './photoSource';
 
 /** A photo the person picked, before any processing. Only the EXIF date is kept. */
 export interface PickedPhoto {
@@ -26,10 +27,16 @@ export interface PreparedPhoto {
 
 let pickCounter = 0;
 
-/** Opens the gallery (or file chooser on web) for up to `limit` images. */
-export async function pickPhotos(limit: number): Promise<PickedPhoto[]> {
+/**
+ * Opens the gallery (or file chooser on web) for up to `limit` images, or the camera for
+ * one. The camera permission is asked for before, by `ensureCameraPermission`.
+ */
+export async function pickPhotos(
+  limit: number,
+  source: PhotoSource = 'library',
+): Promise<PickedPhoto[]> {
   if (limit < 1) return [];
-  const result = await ImagePicker.launchImageLibraryAsync({
+  const result = await launchPicker(source, {
     mediaTypes: ['images'],
     allowsMultipleSelection: true,
     selectionLimit: limit,
@@ -68,7 +75,7 @@ async function encode(
  * Reads a local image into a Blob. On native, the global `fetch` is `expo/fetch`, which does
  * not read `file://` URIs into a usable Blob, so React Native's XHR (which does) is used there.
  */
-async function readFileBlob(uri: string): Promise<Blob> {
+export async function readFileBlob(uri: string): Promise<Blob> {
   if (Platform.OS === 'web') return (await fetch(uri)).blob();
   return new Promise((resolve, reject) => {
     const request = new XMLHttpRequest();

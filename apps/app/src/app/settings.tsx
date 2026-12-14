@@ -6,7 +6,7 @@ import { LOCALE_NAMES, SUPPORTED_LOCALES, type LocaleChoice } from 'shared';
 import { SignOutControl, useAuth } from '@/auth';
 import { canInvite, CoupleSettings, InvitePanel, partnerOf } from '@/couple';
 import { useLocale } from '@/i18n';
-import { AppearanceSettings } from '@/profile';
+import { AppearanceSettings, ProfileSettings } from '@/profile';
 import { type Palette, useThemedStyles } from '@/theme';
 
 const HOME = '/';
@@ -46,7 +46,11 @@ export default function SettingsScreen() {
       </Text>
       {couple ? <CoupleSettings couple={couple} /> : null}
       {couple && showInvite ? <InvitePanel couple={couple} /> : null}
-      <Text style={[styles.sectionTitle, couple ? styles.spaced : null]} accessibilityRole="header">
+      {user ? <ProfileSettings /> : null}
+      <Text
+        style={[styles.sectionTitle, couple || user ? styles.spaced : null]}
+        accessibilityRole="header"
+      >
         {t('settings.language.title')}
       </Text>
       <View accessibilityRole="radiogroup" style={styles.group}>

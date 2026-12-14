@@ -22,6 +22,8 @@ interface Props {
   contentFit?: ImageContentFit;
   tone?: 'light' | 'dark';
   style?: StyleProp<ViewStyle>;
+  /** The image could not be loaded, for example to show a fallback instead. */
+  onError?: () => void;
   testID?: string;
 }
 
@@ -39,6 +41,7 @@ export function RemotePhoto({
   contentFit = 'cover',
   tone = 'light',
   style,
+  onError,
   testID,
 }: Props) {
   // Status belongs to one link; a new link starts loading again.
@@ -64,7 +67,10 @@ export function RemotePhoto({
           transition={FADE_MS}
           accessibilityIgnoresInvertColors
           onLoad={() => setLoaded({ uri, status: LOADED })}
-          onError={() => setLoaded({ uri, status: FAILED })}
+          onError={() => {
+            setLoaded({ uri, status: FAILED });
+            onError?.();
+          }}
           style={StyleSheet.absoluteFill}
           testID={testID ? `${testID}-image` : undefined}
         />

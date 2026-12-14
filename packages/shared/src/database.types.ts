@@ -179,14 +179,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_url": string | null,"created_at": string,"display_name": string,"gender": string | null,"id": string,"locale": string,"updated_at": string
+                    "avatar_path": string | null,"avatar_url": string | null,"created_at": string,"display_name": string,"gender": string | null,"id": string,"locale": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_url"?: string | null,"created_at"?: string,"display_name"?: string,"gender"?: string | null,"id": string,"locale"?: string,"updated_at"?: string
+                    "avatar_path"?: string | null,"avatar_url"?: string | null,"created_at"?: string,"display_name"?: string,"gender"?: string | null,"id": string,"locale"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "avatar_url"?: string | null,"created_at"?: string,"display_name"?: string,"gender"?: string | null,"id"?: string,"locale"?: string,"updated_at"?: string
+                    "avatar_path"?: string | null,"avatar_url"?: string | null,"created_at"?: string,"display_name"?: string,"gender"?: string | null,"id"?: string,"locale"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -199,6 +199,9 @@ isOneToOne: false
           Functions: {
             "accept_invite":
 { Args: { "code": string }; Returns: string
+                           },
+"avatar_path_owner":
+{ Args: { "path": string }; Returns: string
                            },
 "cancel_invite":
 { Args: { "couple_id": string }; Returns: undefined

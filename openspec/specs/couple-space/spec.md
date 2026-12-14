@@ -83,12 +83,12 @@ Either member SHALL be able to change the couple name and the relationship start
 - **THEN** nothing changes and Settings says what to fix
 
 ### Requirement: Partner and home summary
-The home screen SHALL show the couple name, the partner's name and photo when there is a partner, how many days the couple has been together counted from the start date, using the app language's plural rules, and the current chapter with the date it started. It SHALL open the couple's story. Settings SHALL show the couple details and the partner. A member without a partner SHALL see that the partner has not joined yet and how to invite them.
+The home screen SHALL show the couple name, both members' photos side by side with their names when there is a partner (the initial for a member without a photo), how many days the couple has been together counted from the start date, using the app language's plural rules, and the current chapter with the date it started. It SHALL open the couple's story. Settings SHALL show the couple details and the partner. A member without a partner SHALL see that the partner has not joined yet and how to invite them.
 
 #### Scenario: Couple with a partner
 - **GIVEN** a couple "Ana & Bia" that started 100 days ago, with both members
 - **WHEN** Ana opens the home screen
-- **THEN** she sees "Ana & Bia", Bia's name and photo, and that they have been together for 100 days
+- **THEN** she sees "Ana & Bia", her photo and Bia's side by side with their names, and that they have been together for 100 days
 
 #### Scenario: Current chapter on home
 - **GIVEN** a couple whose latest chapter is "engaged", started on 2024-12-24
@@ -104,6 +104,16 @@ The home screen SHALL show the couple name, the partner's name and photo when th
 - **GIVEN** a couple with only its creator
 - **WHEN** the creator opens the home screen
 - **THEN** they see that their partner has not joined yet and a way to invite them
+
+#### Scenario: Partner without a photo
+- **GIVEN** Ana with a profile photo and Bia without one
+- **WHEN** Ana opens the home screen
+- **THEN** she sees her photo and Bia's initial side by side
+
+#### Scenario: Outsider
+- **GIVEN** Cid, who is not a member of the couple
+- **WHEN** he opens the address of the couple's home
+- **THEN** he sees his own onboarding, not the couple's names or photos
 
 ### Requirement: Leaving the couple
 Either member SHALL be able to leave the couple from Settings after confirming, losing access to it and everything in it at once and returning to onboarding. If the other member stays, the space stays with them and SHALL remember who left (the former partner): from then on it MUST accept only that person back. If the person leaving is the last member, the space and everything in it SHALL be deleted, and the confirmation MUST say that this cannot be undone.

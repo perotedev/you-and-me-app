@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { mediaErrorKey, type MediaErrorKey } from 'shared';
 
+import type { PhotoSource } from './photoSource';
 import { pickPhotos, preparePhoto, type PickedPhoto, type PreparedPhoto } from './preparePhoto';
 import { StorageError, type StorageProvider, type UploadSession } from './storage';
 import { supabaseStorage } from './supabaseStorage';
@@ -23,7 +24,7 @@ export interface UsePhotoUploads {
   items: UploadItem[];
   busy: boolean;
   /** Opens the picker for as many photos as are still allowed. */
-  pick: (limit: number) => Promise<void>;
+  pick: (limit: number, source?: PhotoSource) => Promise<void>;
   remove: (key: string) => void;
   /** Uploads waiting and failed photos to the moment; true when every photo is stored. */
   upload: (momentId: string) => Promise<boolean>;
@@ -68,8 +69,8 @@ export function usePhotoUploads(provider: StorageProvider = supabaseStorage): Us
   );
 
   const pick = useCallback(
-    async (limit: number) => {
-      const picked = await pickPhotos(limit);
+    async (limit: number, source: PhotoSource = 'library') => {
+      const picked = await pickPhotos(limit, source);
       if (picked.length === 0) return;
       commit([
         ...current.current,
