@@ -8,7 +8,7 @@ comes first and personal preferences and the account come after it.
 ## Requirements
 
 ### Requirement: Settings order
-Settings SHALL show its sections in this order, each only when it applies: the couple's details (name, start date, partner, edit and leave), inviting the partner (only while the couple has no partner and can still invite one), the person's profile (their photo and name), the app language, the appearance (the person's gender: "Male", "Female" or "Other", which sets the app colors and can be changed but not cleared), and the account (the signed-in e-mail and "Sign out"). A signed-out person SHALL see only the language section.
+Settings SHALL show its sections in this order, each only when it applies: the couple's details (name, start date, partner, edit and leave), inviting the partner (only while the couple has no partner and can still invite one), the person's profile (their photo and name), the app language, the appearance (the person's gender: "Male", "Female" or "Other", which sets the app colors and can be changed but not cleared), and the account (the signed-in e-mail, "Sign out" and, below it, "Delete account"). A signed-out person SHALL see only the language section.
 
 #### Scenario: Member with a partner
 - **GIVEN** a member of a couple with both members
@@ -29,6 +29,11 @@ Settings SHALL show its sections in this order, each only when it applies: the c
 - **GIVEN** a person on the sign-in screen
 - **WHEN** they open Settings
 - **THEN** they see only the language section
+
+#### Scenario: Account section
+- **GIVEN** any signed-in person
+- **WHEN** they open Settings
+- **THEN** the account section shows their e-mail, "Sign out" and, below it, "Delete account"
 
 ### Requirement: Reaching Settings
 Settings SHALL be reachable from every signed-in screen, without a bar reserved for it on every screen. The first-access step, the "create or join a space" screen and the couple's home SHALL show a "Settings" link at the top; every other signed-in screen SHALL lead back to one of them through its "Back" or "Close". A signed-out person SHALL reach Settings from the sign-in screen, as today.
