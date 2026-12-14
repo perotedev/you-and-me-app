@@ -28,4 +28,4 @@
 ## 5. Checks and devices
 
 - [x] 5.1 Update local check scripts and test ids that referred to the removed links; verify `pnpm typecheck`, `pnpm lint`, `pnpm test` and `pnpm format:check` pass
-- [ ] 5.2 Walk through on a phone in Expo Go (tabs, "+", icons, safe areas), and check the home-screen icon and splash in a development or preview build when one is made
+- [x] 5.2 Walk through on a phone in Expo Go (tabs, "+", icons, safe areas), and check the home-screen icon and splash in a development or preview build when one is made
