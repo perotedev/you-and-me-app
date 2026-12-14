@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { contrastRatio, PALETTES, paletteFor, paletteNameFor, SHARED_COLORS } from './palettes';
+import {
+  contrastRatio,
+  PALETTES,
+  paletteFor,
+  paletteNameFor,
+  SCREEN_BACKGROUND,
+  SHARED_COLORS,
+} from './palettes';
 
 describe('paletteNameFor', () => {
   it.each([
@@ -31,6 +38,20 @@ describe('palettes', () => {
     expect(contrastRatio(palette.white, palette.primary)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(palette.primary, palette.tint)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(palette.text, palette.tint)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe('skeleton colors', () => {
+  // Placeholders must stand out from the screen and from white cards at every point of the pulse.
+  it.each([SHARED_COLORS.skeleton, SHARED_COLORS.skeletonPulse])('%s is visible', (color) => {
+    expect(contrastRatio(color, SCREEN_BACKGROUND)).toBeGreaterThanOrEqual(1.25);
+    expect(contrastRatio(color, SHARED_COLORS.white)).toBeGreaterThanOrEqual(1.25);
+  });
+
+  it('pulses toward the darker grey', () => {
+    expect(contrastRatio(SHARED_COLORS.skeletonPulse, SCREEN_BACKGROUND)).toBeGreaterThan(
+      contrastRatio(SHARED_COLORS.skeleton, SCREEN_BACKGROUND),
+    );
   });
 });
 

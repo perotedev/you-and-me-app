@@ -11,6 +11,10 @@ export interface Palette {
   border: string;
   error: string;
   white: string;
+  /** Loading placeholder, light end of its pulse. */
+  skeleton: string;
+  /** Loading placeholder, dark end of its pulse; also its color when still. */
+  skeletonPulse: string;
 }
 
 export type PaletteName = 'male' | 'female' | 'neutral';
@@ -22,7 +26,13 @@ export const SHARED_COLORS = {
   border: '#c7c7cc',
   error: '#b42318',
   white: '#ffffff',
+  // Neutral greys, the same on every palette, so placeholders read as "loading".
+  skeleton: '#d8d8dd',
+  skeletonPulse: '#c4c4ca',
 } as const;
+
+/** The screens' background: the navigation default, which the app does not override. */
+export const SCREEN_BACKGROUND = '#f2f2f2';
 
 export const PALETTES: Record<PaletteName, Palette> = {
   // Blue tones.

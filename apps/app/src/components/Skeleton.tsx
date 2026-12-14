@@ -4,6 +4,7 @@ import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
+  interpolateColor,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -13,8 +14,10 @@ import Animated, {
 
 import { useTheme } from '@/theme';
 
-const PULSE_MS = 900;
-const DIM = 0.5;
+const PULSE_MS = 1100;
+// Over the gallery's black backdrop: translucent white, faint and strong ends of the pulse.
+const DARK_FAINT = 'rgba(255, 255, 255, 0.16)';
+const DARK_STRONG = 'rgba(255, 255, 255, 0.3)';
 
 interface Props {
   /** `light` on the app's screens, `dark` over the gallery's dark backdrop. */
@@ -26,43 +29,47 @@ interface Props {
 }
 
 /**
- * A placeholder that fills its parent and pulses gently while something loads. It stays
- * still when the device asks for reduced motion or when `paused`.
+ * A placeholder that fills its parent and pulses gently between two greys while something
+ * loads. It stays opaque, so it is visible at every point of the pulse, and still (at the
+ * stronger color) when the device asks for reduced motion or when `paused`.
  */
 export function Skeleton({ tone = 'light', paused = false, style, testID }: Props) {
   const colors = useTheme();
   const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
-  const opacity = useSharedValue(1);
+  // 0 is the faint end of the pulse, 1 the strong end (and the still color).
+  const progress = useSharedValue(1);
   const still = paused || reduceMotion;
+  const faint = tone === 'dark' ? DARK_FAINT : colors.skeleton;
+  const strong = tone === 'dark' ? DARK_STRONG : colors.skeletonPulse;
 
   useEffect(() => {
     if (still) {
-      cancelAnimation(opacity);
-      opacity.set(1);
+      cancelAnimation(progress);
+      progress.set(1);
       return;
     }
-    opacity.set(
+    progress.set(0);
+    progress.set(
       withRepeat(
-        withTiming(DIM, { duration: PULSE_MS, easing: Easing.inOut(Easing.ease) }),
+        withTiming(1, { duration: PULSE_MS, easing: Easing.inOut(Easing.ease) }),
         -1,
         true,
       ),
     );
-    return () => cancelAnimation(opacity);
-  }, [still, opacity]);
+    return () => cancelAnimation(progress);
+  }, [still, progress]);
 
-  const pulse = useAnimatedStyle(() => ({ opacity: opacity.get() }));
-  const backgroundColor = tone === 'dark' ? DARK_TONE : colors.tint;
+  const pulse = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(progress.get(), [0, 1], [faint, strong]),
+  }));
 
   return (
     <Animated.View
       accessibilityLabel={t('media.loading')}
       aria-busy={!paused}
-      style={[StyleSheet.absoluteFill, { backgroundColor }, pulse, style]}
+      style={[StyleSheet.absoluteFill, pulse, style]}
       testID={testID}
     />
   );
 }
-
-const DARK_TONE = 'rgba(255, 255, 255, 0.14)';
