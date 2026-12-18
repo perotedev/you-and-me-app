@@ -5,7 +5,8 @@
 // packages/shared/src/couple/schemas.ts,
 // packages/shared/src/drive/schemas.ts,
 // packages/shared/src/media/schemas.ts or the
-// `email.invite`, `email.celebrations`, `celebrations.lines` or story kind catalog strings:
+// `email.invite`, `email.celebrations`, `celebrations.lines`, `web.pushTest` or story kind
+// catalog strings:
 //   pnpm functions:shared
 // `--check` (run by `pnpm test` in packages/shared) fails when the copies are out of date.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -56,6 +57,16 @@ function celebrationsEmailStrings() {
   return JSON.stringify(strings, null, 2) + '\n';
 }
 
+/** The `web.pushTest` strings of every locale, as written to `_shared/push-test.json`. */
+function pushTestStrings() {
+  const strings = {};
+  for (const locale of locales) {
+    const file = join(root, 'packages', 'shared', 'src', 'i18n', 'locales', `${locale}.json`);
+    strings[locale] = JSON.parse(readFileSync(file, 'utf8')).web.pushTest;
+  }
+  return JSON.stringify(strings, null, 2) + '\n';
+}
+
 const copies = {
   'account-schemas.ts': readFileSync(
     join(root, 'packages', 'shared', 'src', 'account', 'schemas.ts'),
@@ -76,6 +87,7 @@ const copies = {
     'utf8',
   ),
   'invite-email.json': inviteEmailStrings(),
+  'push-test.json': pushTestStrings(),
   'media-schemas.ts': readFileSync(
     join(root, 'packages', 'shared', 'src', 'media', 'schemas.ts'),
     'utf8',

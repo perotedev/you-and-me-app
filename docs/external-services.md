@@ -21,6 +21,7 @@ change often: if a menu name differs, search the linked page for the field name.
 | Push notifications (APNs, FCM) | Reminders                                             | Free                       | Change 12                                                    |
 | Apple Developer Program        | iOS builds on real devices outside Expo Go, App Store | US$99/year                 | When testing iOS development builds                          |
 | Google Play Console            | Play Store                                            | US$25 once                 | Before publishing on Android                                 |
+| Cloudflare Pages               | Hosting the PWA preview                               | Free                       | Web preview (`web-pwa-proof-of-concept`)                     |
 
 ## Where secrets live
 
@@ -238,9 +239,30 @@ Open decision: Expo Notifications or another provider. With Expo Notifications:
   accounts must run a closed test with testers for a period before production access, so
   start early if Android publishing is planned.
 
+## 11. Cloudflare Pages (web preview)
+
+The PWA preview (`apps/web`) is a static site on Cloudflare Pages, built from GitHub.
+
+1. **VAPID keys** (web push): generate one pair, for example with
+   `npx web-push generate-vapid-keys`. Keep the private key out of the repository.
+   - Supabase secrets (cloud): `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT`
+     (`mailto:` address or `https:` URL), set in Dashboard > Edge Functions > Secrets or
+     with `pnpm supabase secrets set`.
+2. **Pages project:** Workers & Pages > Create > Pages > connect the GitHub repository.
+   - Build command: `pnpm install --frozen-lockfile && pnpm --filter web build`
+   - Build output directory: `apps/web/dist`
+   - Environment variables: `NODE_VERSION=22`, `VITE_SUPABASE_URL`,
+     `VITE_SUPABASE_ANON_KEY` and `VITE_VAPID_PUBLIC_KEY` (all three are public values).
+3. **Auth redirect URL:** in Supabase > Authentication > URL Configuration, add
+   `https://<project>.pages.dev/**` to the redirect URLs, so e-mail links and Google return
+   to the site. Locally, `http://localhost:5173/**` is already in `supabase/config.jsonc`.
+4. The site is marked `noindex` and `robots.txt` blocks crawlers; the address is only
+   shared with the couple.
+
 ## Checklist
 
 - [ ] GitHub repository created, first push done, CI green
+- [ ] Web preview: VAPID secrets set, Cloudflare Pages project built, Pages URL in Auth redirect URLs
 - [ ] Supabase cloud project created (São Paulo), keys saved, CLI linked
 - [ ] Google Cloud project, branding, audience with test users, sign-in scopes
 - [ ] Google OAuth web client and Supabase Google provider configured

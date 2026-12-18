@@ -127,9 +127,26 @@ pnpm supabase functions deploy send-invite
 | Path              | What it is                                                    |
 | ----------------- | ------------------------------------------------------------- |
 | `apps/app`        | Expo app (Expo Router, routes in `src/app`)                   |
+| `apps/web`        | PWA preview (Vite, React, Tailwind); see below                |
 | `packages/shared` | Zod schemas, generated database types, Supabase client, i18n  |
 | `supabase`        | Local Supabase project: migrations, functions, seed, DB tests |
 | `openspec`        | Specs and planned changes                                     |
+
+## Web preview (PWA)
+
+`apps/web` is a proof of concept of the app as an installable web app, on the same
+backend (change `web-pwa-proof-of-concept`). It has sign-in, the Home hero, a read-only
+Story, a photo metadata check and a push test.
+
+1. Copy `apps/web/.env.example` to `apps/web/.env` and fill in the local URL and anon key
+   (`pnpm supabase status`) and the VAPID public key.
+2. For the push test, put the VAPID pair and subject in `supabase/functions/.env` (see
+   `supabase/functions/env.example`) and run `pnpm supabase functions serve --env-file supabase/functions/.env`.
+3. `pnpm --filter web dev` serves it on http://localhost:5173 (`build` and `preview` for
+   the production bundle and the service worker).
+
+Hosting on Cloudflare Pages and the VAPID keys are described in
+[docs/external-services.md](docs/external-services.md#11-cloudflare-pages-web-preview).
 
 ## Commands
 

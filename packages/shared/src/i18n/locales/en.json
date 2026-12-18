@@ -559,5 +559,89 @@
       "more_other": "And {{count}} more celebrations today.",
       "channel": "Celebrations"
     }
+  },
+  "web": {
+    "nav": {
+      "home": "Home",
+      "story": "Story",
+      "photos": "Photos",
+      "app": "App"
+    },
+    "signIn": {
+      "title": "Welcome",
+      "subtitle": "Sign in with the same account you use in the app.",
+      "codeHint": "Type the 6-digit code from the e-mail here."
+    },
+    "notInCouple": {
+      "title": "Finish setting up in the app",
+      "body": "Create or join your couple's space in the You & Me app, then come back here."
+    },
+    "signOut": "Sign out",
+    "loading": "Loading…",
+    "error": "Something went wrong. Try again.",
+    "retry": "Try again",
+    "hero": {
+      "together": "Together for",
+      "years_one": "year",
+      "years_other": "years",
+      "months_one": "month",
+      "months_other": "months",
+      "days_one": "day",
+      "days_other": "days",
+      "since": "Since {{date}}",
+      "next": "Next special date",
+      "inDays_one": "in {{count}} day",
+      "inDays_other": "in {{count}} days",
+      "today": "today",
+      "noChapters": "Add your first chapter in the app to start counting your days together."
+    },
+    "story": {
+      "readOnly": "This is a preview. Changes are made in the app.",
+      "empty": "No chapters yet.",
+      "photos_one": "{{count}} photo",
+      "photos_other": "{{count}} photos"
+    },
+    "photos": {
+      "title": "Photo check",
+      "intro": "Pick photos to see whether this phone keeps their date and location. Nothing is uploaded.",
+      "pick": "Pick photos",
+      "date": "Date taken",
+      "location": "Location",
+      "present": "present",
+      "missing": "missing",
+      "failed": "This photo could not be read."
+    },
+    "install": {
+      "title": "Install the app",
+      "hint": "Add You & Me to your home screen to open it like an app.",
+      "button": "Install app",
+      "iosTitle": "On iPhone",
+      "iosStep1": "Tap the Share button in Safari.",
+      "iosStep2": "Choose \"Add to Home Screen\".",
+      "iosStep3": "Tap \"Add\", then open You & Me from your home screen.",
+      "iosNotSafari": "Open this page in Safari to install it.",
+      "installed": "You & Me is installed on this device.",
+      "otherBrowser": "Use your browser's menu to install it or add it to the home screen."
+    },
+    "push": {
+      "title": "Notifications",
+      "intro": "Test notifications on this device.",
+      "turnOn": "Turn on notifications",
+      "turnOff": "Turn off notifications",
+      "on": "Notifications are on for this device.",
+      "off": "Notifications are off for this device.",
+      "denied": "Notifications are blocked. Allow them for this site in your browser settings.",
+      "installFirst": "On iPhone, add the app to your home screen first and open it from there to turn on notifications.",
+      "unsupported": "This browser does not support notifications.",
+      "sendTest": "Send test notification",
+      "sent_one": "Sent to {{count}} device.",
+      "sent_other": "Sent to {{count}} devices.",
+      "tooSoon": "Wait a few seconds before sending another test.",
+      "notConfigured": "Notifications are not set up yet."
+    },
+    "pushTest": {
+      "title": "You & Me",
+      "body": "Your test notification arrived. Tap to open the app."
+    }
   }
 }

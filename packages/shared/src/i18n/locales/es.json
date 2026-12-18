@@ -559,5 +559,89 @@
       "more_other": "Y {{count}} celebraciones más hoy.",
       "channel": "Celebraciones"
     }
+  },
+  "web": {
+    "nav": {
+      "home": "Inicio",
+      "story": "Historia",
+      "photos": "Fotos",
+      "app": "App"
+    },
+    "signIn": {
+      "title": "Te damos la bienvenida",
+      "subtitle": "Inicia sesión con la misma cuenta que usas en la app.",
+      "codeHint": "Escribe aquí el código de 6 dígitos del correo."
+    },
+    "notInCouple": {
+      "title": "Termina la configuración en la app",
+      "body": "Crea o únete al espacio de la pareja en la app You & Me y luego vuelve aquí."
+    },
+    "signOut": "Cerrar sesión",
+    "loading": "Cargando…",
+    "error": "Algo salió mal. Inténtalo de nuevo.",
+    "retry": "Intentar de nuevo",
+    "hero": {
+      "together": "Juntos desde hace",
+      "years_one": "año",
+      "years_other": "años",
+      "months_one": "mes",
+      "months_other": "meses",
+      "days_one": "día",
+      "days_other": "días",
+      "since": "Desde el {{date}}",
+      "next": "Próxima fecha especial",
+      "inDays_one": "en {{count}} día",
+      "inDays_other": "en {{count}} días",
+      "today": "hoy",
+      "noChapters": "Agreguen su primer capítulo en la app para empezar a contar sus días juntos."
+    },
+    "story": {
+      "readOnly": "Esta es una vista previa. Los cambios se hacen en la app.",
+      "empty": "Todavía no hay capítulos.",
+      "photos_one": "{{count}} foto",
+      "photos_other": "{{count}} fotos"
+    },
+    "photos": {
+      "title": "Prueba de fotos",
+      "intro": "Elige fotos para ver si este teléfono conserva su fecha y ubicación. No se sube nada.",
+      "pick": "Elegir fotos",
+      "date": "Fecha de la foto",
+      "location": "Ubicación",
+      "present": "presente",
+      "missing": "ausente",
+      "failed": "No se pudo leer esta foto."
+    },
+    "install": {
+      "title": "Instalar la app",
+      "hint": "Agrega You & Me a la pantalla de inicio para abrirla como una app.",
+      "button": "Instalar app",
+      "iosTitle": "En iPhone",
+      "iosStep1": "Toca el botón Compartir de Safari.",
+      "iosStep2": "Elige \"Agregar a pantalla de inicio\".",
+      "iosStep3": "Toca \"Agregar\" y abre You & Me desde la pantalla de inicio.",
+      "iosNotSafari": "Abre esta página en Safari para instalarla.",
+      "installed": "You & Me está instalada en este dispositivo.",
+      "otherBrowser": "Usa el menú del navegador para instalarla o agregarla a la pantalla de inicio."
+    },
+    "push": {
+      "title": "Notificaciones",
+      "intro": "Prueba las notificaciones en este dispositivo.",
+      "turnOn": "Activar notificaciones",
+      "turnOff": "Desactivar notificaciones",
+      "on": "Las notificaciones están activas en este dispositivo.",
+      "off": "Las notificaciones están desactivadas en este dispositivo.",
+      "denied": "Las notificaciones están bloqueadas. Permítelas para este sitio en la configuración del navegador.",
+      "installFirst": "En iPhone, agrega la app a la pantalla de inicio y ábrela desde allí para activar las notificaciones.",
+      "unsupported": "Este navegador no admite notificaciones.",
+      "sendTest": "Enviar notificación de prueba",
+      "sent_one": "Enviada a {{count}} dispositivo.",
+      "sent_other": "Enviada a {{count}} dispositivos.",
+      "tooSoon": "Espera unos segundos antes de enviar otra prueba.",
+      "notConfigured": "Las notificaciones todavía no están configuradas."
+    },
+    "pushTest": {
+      "title": "You & Me",
+      "body": "Llegó tu notificación de prueba. Tócala para abrir la app."
+    }
   }
 }
