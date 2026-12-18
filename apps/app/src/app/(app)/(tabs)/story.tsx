@@ -1,33 +1,40 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { formatDate, type StoryEntry } from 'shared';
+import {
+  formatDate,
+  matchingMilestoneKinds,
+  MILESTONE_KINDS,
+  milestoneKindKey,
+  type StoryEntry,
+} from 'shared';
+
+import { useAuth } from '@/auth';
 
 import { dateFromIso } from '@/components/dates';
 import { Button, ErrorText } from '@/components/form';
 import { IconButton } from '@/components/IconButton';
-import { ICONS } from '@/components/icons';
 import { useLocale } from '@/i18n';
 import { type MediaItem } from '@/media';
 import { type Moment } from '@/moments/data';
-import { MOMENT, momentWhen, NEW_MOMENT } from '@/moments';
-import { RemotePhoto, usePhotoUrls } from '@/photos';
+import { NEW_MOMENT } from '@/moments';
+import { usePhotoUrls } from '@/photos';
 import {
   CHAPTER_FORM,
   chapterName,
-  MILESTONE,
+  EntryRow,
   MILESTONE_FORM,
-  milestoneName,
+  NO_FILTERS,
+  SearchBar,
   useStory,
+  useStorySearch,
+  type StoryFilters,
   type Milestone,
 } from '@/story';
 import { type Palette, useTheme, useThemedStyles } from '@/theme';
 
 type Entry = StoryEntry<Milestone, Moment>;
-
-/** Size of an entry's cover or icon, in points. */
-const THUMB_PX = 56;
 
 export default function StoryScreen() {
   const styles = useThemedStyles(makeStyles);
@@ -35,7 +42,38 @@ export default function StoryScreen() {
   const { t } = useTranslation();
   const { formattingLocale } = useLocale();
   const router = useRouter();
-  const { status, story, moments, milestones } = useStory();
+  const { couple } = useAuth();
+  const { status, story, chapters: allChapters, moments, milestones } = useStory();
+  const [query, setQuery] = useState('');
+  const [filters, setFilters] = useState<StoryFilters>(NO_FILTERS);
+
+  // A chapter filter is its dates: from its start to its last day (open while current).
+  const filterChapter = story.chapters.find(({ chapter }) => chapter.id === filters.chapterId);
+  const search = useStorySearch(couple?.id ?? null, {
+    query,
+    milestoneKinds: matchingMilestoneKinds(query, MILESTONE_KINDS, (kind) =>
+      t(milestoneKindKey(kind)),
+    ),
+    filters,
+    chapterRange: filterChapter
+      ? { from: filterChapter.chapter.startedOn, to: filterChapter.endsOn }
+      : null,
+  });
+  const momentsById = new Map(moments.map((moment) => [moment.id, moment]));
+  const milestonesById = new Map(milestones.map((milestone) => [milestone.id, milestone]));
+  // Results whose entry is not loaded yet are skipped until the next focus reload.
+  const results = search.hits.flatMap<Entry>((hit) => {
+    if (hit.kind === 'moment') {
+      const moment = momentsById.get(hit.id);
+      return moment ? [{ kind: 'moment', moment }] : [];
+    }
+    const milestone = milestonesById.get(hit.id);
+    return milestone ? [{ kind: 'milestone', milestone }] : [];
+  });
+  const clearSearch = () => {
+    setQuery('');
+    setFilters(NO_FILTERS);
+  };
 
   // One request for every cover thumbnail on the timeline.
   const covers = [...moments, ...milestones].flatMap((entry) =>
@@ -45,88 +83,14 @@ export default function StoryScreen() {
 
   const formatted = (iso: string) => formatDate(dateFromIso(iso), 'long', formattingLocale);
 
-  function momentRow(moment: Moment) {
-    const cover = moment.photos[0];
-    const coverUri = cover ? coverUrls.get(cover.id) : undefined;
-    const when = momentWhen(moment, t, formattingLocale);
-    return (
-      <Pressable
-        key={`moment-${moment.id}`}
-        accessibilityRole="link"
-        accessibilityLabel={`${moment.title}, ${when}`}
-        onPress={() => router.push({ pathname: MOMENT, params: { id: moment.id } })}
-        style={styles.entry}
-        testID={`story-moment-${moment.id}`}
-      >
-        <View style={styles.thumb}>
-          {cover ? (
-            <RemotePhoto
-              uri={coverUri}
-              cacheKey={`${cover.id}-thumb`}
-              failed={coversReady && !coverUri}
-              style={styles.thumbImage}
-              testID={`story-moment-${moment.id}-cover`}
-            />
-          ) : (
-            <Ionicons name={ICONS.calendar} size={24} color={colors.primary} />
-          )}
-        </View>
-        <View style={styles.entryText}>
-          <Text style={styles.entryTitle}>{moment.title}</Text>
-          <Text style={styles.muted}>{when}</Text>
-          {moment.photos.length > 0 ? (
-            <Text style={styles.muted}>
-              {t('moments.photoCount', { count: moment.photos.length })}
-            </Text>
-          ) : null}
-        </View>
-      </Pressable>
-    );
-  }
-
-  function milestoneRow(milestone: Milestone) {
-    const name = milestoneName(milestone, t);
-    const date = formatted(milestone.happenedOn);
-    const cover = milestone.photos[0];
-    const coverUri = cover ? coverUrls.get(cover.id) : undefined;
-    return (
-      <Pressable
-        key={`milestone-${milestone.id}`}
-        accessibilityRole="link"
-        accessibilityLabel={`${name}, ${date}`}
-        onPress={() => router.push({ pathname: MILESTONE, params: { id: milestone.id } })}
-        style={styles.entry}
-        testID={`milestone-${milestone.id}`}
-      >
-        <View style={styles.thumb}>
-          {cover ? (
-            <RemotePhoto
-              uri={coverUri}
-              cacheKey={`${cover.id}-thumb`}
-              failed={coversReady && !coverUri}
-              style={styles.thumbImage}
-              testID={`milestone-${milestone.id}-cover`}
-            />
-          ) : (
-            <Ionicons name={ICONS.milestone} size={24} color={colors.primary} />
-          )}
-        </View>
-        <View style={styles.entryText}>
-          <Text style={styles.entryTitle}>{name}</Text>
-          <Text style={styles.muted}>{date}</Text>
-          {milestone.photos.length > 0 ? (
-            <Text style={styles.muted}>
-              {t('moments.photoCount', { count: milestone.photos.length })}
-            </Text>
-          ) : null}
-          {milestone.note ? <Text style={styles.note}>{milestone.note}</Text> : null}
-        </View>
-      </Pressable>
-    );
-  }
-
-  const entryRow = (entry: Entry) =>
-    entry.kind === 'milestone' ? milestoneRow(entry.milestone) : momentRow(entry.moment);
+  const entryRow = (entry: Entry) => (
+    <EntryRow
+      key={`${entry.kind}-${entry.kind === 'moment' ? entry.moment.id : entry.milestone.id}`}
+      entry={entry}
+      coverUrls={coverUrls}
+      coversReady={coversReady}
+    />
+  );
 
   const title = t('story.title');
   const loadError = status === 'error' ? t('story.errors.generic') : null;
@@ -134,6 +98,7 @@ export default function StoryScreen() {
   // Newest chapter first; the entries before the first chapter come last.
   const chapters = [...story.chapters].reverse();
   const hasBefore = story.beforeEntries.length > 0;
+  const searching = search.status !== 'idle';
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -157,16 +122,59 @@ export default function StoryScreen() {
         />
       </View>
 
+      {status === 'ready' ? (
+        <SearchBar
+          query={query}
+          onQuery={setQuery}
+          filters={filters}
+          onFilters={setFilters}
+          chapters={allChapters}
+        />
+      ) : null}
+
       <ErrorText>{loadError}</ErrorText>
       {status === 'loading' ? <ActivityIndicator color={colors.primary} /> : null}
 
-      {status === 'ready' && !hasChapters ? (
+      {searching ? (
+        <View style={styles.results} testID="story-results">
+          {search.status === 'error' ? <ErrorText>{t('story.search.error')}</ErrorText> : null}
+          {search.status === 'loading' && results.length === 0 ? (
+            <ActivityIndicator color={colors.primary} />
+          ) : null}
+          {search.status === 'ready' && results.length === 0 ? (
+            <>
+              <Text style={styles.empty} testID="story-results-empty">
+                {t('story.search.none')}
+              </Text>
+              <Button
+                title={t('story.search.clear')}
+                variant="secondary"
+                onPress={clearSearch}
+                testID="story-results-clear"
+              />
+            </>
+          ) : null}
+          {results.length > 0 ? (
+            <Text style={styles.muted} testID="story-results-count">
+              {t('story.search.results', { count: results.length })}
+            </Text>
+          ) : null}
+          {results.map(entryRow)}
+          {search.more ? (
+            <Text style={styles.muted} testID="story-results-more">
+              {t('story.search.more', { count: results.length })}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
+
+      {!searching && status === 'ready' && !hasChapters ? (
         <Text style={styles.empty} testID="story-empty">
           {t('story.empty')}
         </Text>
       ) : null}
 
-      <View testID="story-timeline">
+      <View testID="story-timeline" style={searching ? styles.hidden : undefined}>
         {chapters.map(({ chapter, endsOn, isCurrent, entries }, index) => {
           const name = chapterName(chapter, t);
           const period = endsOn
@@ -276,6 +284,9 @@ const makeStyles = (colors: Palette) =>
     },
     title: { fontSize: 28, fontWeight: '700', color: colors.text },
     actions: { gap: 12 },
+    results: { gap: 8 },
+    // Kept mounted (scroll position, cover requests) while a search shows instead.
+    hidden: { display: 'none' },
     empty: { fontSize: 16, color: colors.muted },
     section: { flexDirection: 'row', gap: 8 },
     rail: { width: RAIL_PX, alignItems: 'center' },
@@ -335,25 +346,4 @@ const makeStyles = (colors: Palette) =>
     },
     muted: { fontSize: 14, color: colors.muted },
     emptyChapter: { fontSize: 14, color: colors.muted, paddingHorizontal: 4 },
-    entry: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 12,
-      padding: 10,
-      borderRadius: 14,
-      backgroundColor: colors.surface,
-    },
-    thumb: {
-      width: THUMB_PX,
-      height: THUMB_PX,
-      borderRadius: 12,
-      overflow: 'hidden',
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: colors.tint,
-    },
-    thumbImage: { width: '100%', height: '100%' },
-    entryText: { flex: 1, gap: 2 },
-    entryTitle: { fontSize: 16, fontWeight: '600', color: colors.text },
-    note: { fontSize: 15, color: colors.text },
   });

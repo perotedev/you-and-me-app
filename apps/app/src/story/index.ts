@@ -25,3 +25,6 @@ export {
   type MilestoneFormInitial,
   useMilestoneForm,
 } from './MilestoneFields';
+export { EntryRow } from './EntryRow';
+export { SearchBar } from './SearchControls';
+export { activeFilterCount, NO_FILTERS, useStorySearch, type StoryFilters } from './search';

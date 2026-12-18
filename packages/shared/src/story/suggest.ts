@@ -89,3 +89,25 @@ export function matchesName(query: string, name: string): boolean {
   const needle = folded(query.trim());
   return needle === '' || folded(name).includes(needle);
 }
+
+/** Shortest query that is compared with milestone kind names. */
+export const KIND_QUERY_MIN_LENGTH = 3;
+
+/**
+ * The listed milestone kinds (not `custom`) whose translated name matches a search: the
+ * name contains the query, or the query contains the name ("our wedding" finds "Wedding"),
+ * ignoring case and accents. Short queries match none, to avoid noise.
+ */
+export function matchingMilestoneKinds<K extends string>(
+  query: string,
+  kinds: readonly K[],
+  nameOf: (kind: K) => string,
+): K[] {
+  const needle = folded(query.trim());
+  if (needle.length < KIND_QUERY_MIN_LENGTH) return [];
+  return kinds.filter((kind) => {
+    if (kind === 'custom') return false;
+    const name = folded(nameOf(kind).trim());
+    return name !== '' && (name.includes(needle) || needle.includes(name));
+  });
+}

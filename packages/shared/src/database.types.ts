@@ -171,14 +171,14 @@ isOneToOne: false
                   ]
                 },"milestones": {
                   Row: {
-                    "couple_id": string,"created_at": string,"created_by": string | null,"happened_on": string,"id": string,"kind": string,"note": string | null,"title": string | null,"updated_at": string
+                    "couple_id": string,"created_at": string,"created_by": string | null,"happened_on": string,"id": string,"kind": string,"note": string | null,"search_text": string | null,"search_vector": unknown,"title": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "couple_id": string,"created_at"?: string,"created_by"?: string | null,"happened_on": string,"id"?: string,"kind": string,"note"?: string | null,"title"?: string | null,"updated_at"?: string
+                    "couple_id": string,"created_at"?: string,"created_by"?: string | null,"happened_on": string,"id"?: string,"kind": string,"note"?: string | null,"search_text"?: never,"search_vector"?: never,"title"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "couple_id"?: string,"created_at"?: string,"created_by"?: string | null,"happened_on"?: string,"id"?: string,"kind"?: string,"note"?: string | null,"title"?: string | null,"updated_at"?: string
+                    "couple_id"?: string,"created_at"?: string,"created_by"?: string | null,"happened_on"?: string,"id"?: string,"kind"?: string,"note"?: string | null,"search_text"?: never,"search_vector"?: never,"title"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -191,14 +191,14 @@ isOneToOne: false
                   ]
                 },"moments": {
                   Row: {
-                    "couple_id": string,"created_at": string,"created_by": string | null,"description": string | null,"ended_on": string | null,"happened_on": string,"id": string,"language": string,"place": string | null,"title": string,"updated_at": string
+                    "couple_id": string,"created_at": string,"created_by": string | null,"description": string | null,"ended_on": string | null,"happened_on": string,"id": string,"language": string,"place": string | null,"search_text": string | null,"search_vector": unknown,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "couple_id": string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"ended_on"?: string | null,"happened_on": string,"id"?: string,"language": string,"place"?: string | null,"title": string,"updated_at"?: string
+                    "couple_id": string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"ended_on"?: string | null,"happened_on": string,"id"?: string,"language": string,"place"?: string | null,"search_text"?: never,"search_vector"?: never,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "couple_id"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"ended_on"?: string | null,"happened_on"?: string,"id"?: string,"language"?: string,"place"?: string | null,"title"?: string,"updated_at"?: string
+                    "couple_id"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"ended_on"?: string | null,"happened_on"?: string,"id"?: string,"language"?: string,"place"?: string | null,"search_text"?: never,"search_vector"?: never,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -308,6 +308,17 @@ isOneToOne: false
                            },
 "restore_couple":
 { Args: { "couple_id": string }; Returns: string
+                           },
+"search_config":
+{ Args: { "language": string }; Returns: unknown
+                           },
+"search_story":
+{ Args: { "chapter_from"?: string,"chapter_to"?: string,"entry_type"?: string,"from_on"?: string,"milestone_kinds"?: (string)[],"query"?: string,"target_couple": string,"to_on"?: string,"with_photos"?: boolean }; Returns: {
+              "happened_on": string,"id": string,"kind": string,"rank": number
+            }[]
+                           },
+"search_unaccent":
+{ Args: { "value": string }; Returns: string
                            },
 "shares_couple_with":
 { Args: { "other": string }; Returns: boolean

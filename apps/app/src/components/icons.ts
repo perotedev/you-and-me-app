@@ -44,6 +44,8 @@ export const ICONS = {
   create: 'add-circle-outline',
   photo: 'camera-outline',
   split: 'albums-outline',
+  search: 'search-outline',
+  filters: 'options-outline',
 } as const satisfies Record<string, Glyph>;
 
 export type IconName = keyof typeof ICONS;

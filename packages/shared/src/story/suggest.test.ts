@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { earliestPhotoDay, matchesName, photoDay, suggestDestinations } from './suggest';
+import {
+  earliestPhotoDay,
+  matchesName,
+  matchingMilestoneKinds,
+  photoDay,
+  suggestDestinations,
+} from './suggest';
 import { chapterFor } from './timeline';
 
 const moment = (
@@ -120,5 +126,37 @@ describe('chapterFor', () => {
   it('is null before the first chapter or without chapters', () => {
     expect(chapterFor(chapters, '2015-05-31')).toBeNull();
     expect(chapterFor([], '2020-01-01')).toBeNull();
+  });
+});
+
+describe('matchingMilestoneKinds', () => {
+  const kinds = ['first_date', 'wedding', 'proposal', 'custom'] as const;
+  const names: Record<(typeof kinds)[number], string> = {
+    first_date: 'Primeiro encontro',
+    wedding: 'Casamento',
+    proposal: 'Pedido de casamento',
+    custom: 'Outro',
+  };
+  const match = (query: string) => matchingMilestoneKinds(query, kinds, (kind) => names[kind]);
+
+  it('finds kinds whose name contains the query, ignoring case and accents', () => {
+    expect(match('CASAMENTO')).toEqual(['wedding', 'proposal']);
+    expect(match('encontro')).toEqual(['first_date']);
+  });
+
+  it('finds a kind whose whole name is inside the query', () => {
+    expect(match('nosso casamento em 2019')).toEqual(['wedding']);
+  });
+
+  it('ignores accents in the names', () => {
+    expect(
+      matchingMilestoneKinds('mudanca', ['moved_in'] as const, () => 'Mudança para casa'),
+    ).toEqual(['moved_in']);
+  });
+
+  it('never returns custom, and nothing for short or unrelated queries', () => {
+    expect(match('outro')).toEqual([]);
+    expect(match('ca')).toEqual([]);
+    expect(match('praia')).toEqual([]);
   });
 });
