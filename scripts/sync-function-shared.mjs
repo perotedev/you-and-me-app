@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // Copies the shared code the Edge Functions need into supabase/functions/_shared, because
 // the functions are bundled from supabase/functions only. Run after changing
-// packages/shared/src/account/schemas.ts, packages/shared/src/couple/schemas.ts,
+// packages/shared/src/account/schemas.ts, packages/shared/src/celebrations/celebrations.ts,
+// packages/shared/src/couple/schemas.ts,
 // packages/shared/src/drive/schemas.ts,
 // packages/shared/src/media/schemas.ts or the
-// `email.invite` catalog strings:
+// `email.invite`, `email.celebrations`, `celebrations.lines` or story kind catalog strings:
 //   pnpm functions:shared
 // `--check` (run by `pnpm test` in packages/shared) fails when the copies are out of date.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -35,9 +36,34 @@ function driveCallbackStrings() {
   return JSON.stringify(strings, null, 2) + '\n';
 }
 
+/**
+ * The strings the celebration e-mail needs, per locale, as written to
+ * `_shared/celebrations-email.json`: the e-mail itself, the celebration lines and the
+ * chapter and milestone kind names.
+ */
+function celebrationsEmailStrings() {
+  const strings = {};
+  for (const locale of locales) {
+    const file = join(root, 'packages', 'shared', 'src', 'i18n', 'locales', `${locale}.json`);
+    const catalog = JSON.parse(readFileSync(file, 'utf8'));
+    strings[locale] = {
+      email: catalog.email.celebrations,
+      lines: catalog.celebrations.lines,
+      chapterKinds: catalog.story.chapterKinds,
+      milestoneKinds: catalog.story.milestoneKinds,
+    };
+  }
+  return JSON.stringify(strings, null, 2) + '\n';
+}
+
 const copies = {
   'account-schemas.ts': readFileSync(
     join(root, 'packages', 'shared', 'src', 'account', 'schemas.ts'),
+    'utf8',
+  ),
+  'celebrations-email.json': celebrationsEmailStrings(),
+  'celebrations.ts': readFileSync(
+    join(root, 'packages', 'shared', 'src', 'celebrations', 'celebrations.ts'),
     'utf8',
   ),
   'couple-schemas.ts': readFileSync(

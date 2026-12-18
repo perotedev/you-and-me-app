@@ -22,6 +22,18 @@
     "language": {
       "title": "Idioma",
       "useDevice": "Usar el idioma del dispositivo"
+    },
+    "celebrations": {
+      "title": "Celebraciones",
+      "monthiversary": "Mesiversario",
+      "monthiversaryHint": "Celebrar cada mes el día en que empezó el capítulo de noviazgo.",
+      "notifications": "Notificaciones en este dispositivo",
+      "notificationsHint": "A las 9:00 los días con algo que celebrar.",
+      "email": "Correo diario",
+      "emailHint": "Hacia las 9:00, solo los días con algo que celebrar.",
+      "permissionTitle": "Notificaciones no permitidas",
+      "permissionBody": "Para recibir las notificaciones de celebraciones, permite las notificaciones de You & Me en los ajustes del dispositivo y vuelve a activarlas.",
+      "saveError": "No se pudo guardar. Inténtalo de nuevo."
     }
   },
   "auth": {
@@ -191,6 +203,13 @@
       "linkIntro": "En una computadora también puedes abrir este enlace:",
       "expires": "El código funciona una vez y es válido hasta el {{date}}.",
       "ignore": "Si no esperabas esta invitación, puedes ignorar este correo."
+    },
+    "celebrations": {
+      "subject_one": "Hoy en su historia: {{first}}",
+      "subject_other": "Hoy en su historia: {{first}} y más",
+      "heading": "Hoy tienen algo que celebrar",
+      "intro": "Esto es lo que hoy significa en su historia:",
+      "footer": "Recibes este correo porque los correos diarios de celebraciones están activados. Para dejar de recibirlos, abre You & Me y ve a Ajustes → Celebraciones."
     }
   },
   "story": {
@@ -507,6 +526,35 @@
       "stored": "Guardado",
       "uploading": "Subiendo… {{done}} de {{total}}",
       "failed": "Algunas fotos de este grupo no se guardaron."
+    }
+  },
+  "celebrations": {
+    "today": "Hoy",
+    "nothingToday": "Nada que celebrar hoy.",
+    "upcoming": "Próximas fechas",
+    "seeAll": "Ver todas las celebraciones",
+    "title": "Celebraciones",
+    "back": "Volver",
+    "onThisDay": "Un día como hoy",
+    "nextMonths": "Próximos doce meses",
+    "empty": "No hay fechas que celebrar en los próximos doce meses.",
+    "loadError": "No se pudieron cargar las celebraciones. Inténtalo más tarde.",
+    "lines": {
+      "anniversary_one": "{{name}} · {{count}} año",
+      "anniversary_other": "{{name}} · {{count}} años",
+      "monthiversary_one": "Mesiversario · {{count}} mes",
+      "monthiversary_other": "Mesiversario · {{count}} meses",
+      "days_one": "{{formatted}} día juntos",
+      "days_other": "{{formatted}} días juntos",
+      "onThisDay_one": "{{name}} · hace {{count}} año",
+      "onThisDay_other": "{{name}} · hace {{count}} años",
+      "couplesDayBrazil": "Día de los Enamorados (Brasil)",
+      "couplesDayValentine": "San Valentín"
+    },
+    "notification": {
+      "more_one": "Y {{count}} celebración más hoy.",
+      "more_other": "Y {{count}} celebraciones más hoy.",
+      "channel": "Celebraciones"
     }
   }
 }

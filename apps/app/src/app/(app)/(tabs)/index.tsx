@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { daysTogether, formatDate } from 'shared';
 
 import { useAuth } from '@/auth';
+import { TodayCard, useCelebrationNotifications, useCelebrations } from '@/celebrations';
 import { Card } from '@/components/Card';
 import { dateFromIso } from '@/components/dates';
 import { Fab, FAB_CLEARANCE } from '@/components/Fab';
@@ -32,7 +33,10 @@ export default function HomeScreen() {
   const router = useRouter();
   const { couple, user, profile } = useAuth();
   const { formattingLocale } = useLocale();
-  const { story } = useStory();
+  const storyData = useStory();
+  const { story } = storyData;
+  const celebrations = useCelebrations(storyData);
+  useCelebrationNotifications(celebrations);
   const { status: momentsStatus, moments } = useMoments();
 
   // The guards only show this screen with a couple.
@@ -127,6 +131,8 @@ export default function HomeScreen() {
             <Text style={styles.waiting}>{t('couple.partnerLeft')}</Text>
           </Card>
         )}
+
+        <TodayCard celebrations={celebrations} />
 
         {current ? (
           <Pressable

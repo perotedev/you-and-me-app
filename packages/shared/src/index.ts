@@ -1,5 +1,6 @@
 export * from './account';
 export * from './auth';
+export * from './celebrations';
 export * from './couple';
 export * from './drive';
 export * from './i18n';

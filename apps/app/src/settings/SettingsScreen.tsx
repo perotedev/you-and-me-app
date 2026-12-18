@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LOCALE_NAMES, SUPPORTED_LOCALES, type LocaleChoice } from 'shared';
 
 import { DeleteAccountDialog, SignOutControl, useAuth } from '@/auth';
+import { CelebrationSettings } from '@/celebrations';
 import { canInvite, CoupleSettings, InvitePanel, partnerOf } from '@/couple';
 import { Card } from '@/components/Card';
 import { Button } from '@/components/form';
@@ -106,6 +107,11 @@ export function SettingsScreen({ asTab = false }: Props) {
       {user ? (
         <Card>
           <AppearanceSettings />
+        </Card>
+      ) : null}
+      {user && couple ? (
+        <Card>
+          <CelebrationSettings />
         </Card>
       ) : null}
       {user ? (

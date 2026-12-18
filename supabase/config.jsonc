@@ -473,11 +473,14 @@
     },
   },
 
-  // No user JWT on these (see each function's header): purge-deleted-couples is called by pg_cron
-  // with its own secret, drive-oauth-callback by Google's redirect with a signed state
+  // No user JWT on these (see each function's header): purge-deleted-couples and
+  // send-celebrations are called by pg_cron with their own secrets, drive-oauth-callback by Google's redirect with a signed state
   // and media-file by the app's images with a signed, short-lived link.
   "functions": {
     "purge-deleted-couples": {
+      "verify_jwt": false,
+    },
+    "send-celebrations": {
       "verify_jwt": false,
     },
     "drive-oauth-callback": {

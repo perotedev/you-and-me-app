@@ -22,6 +22,18 @@
     "language": {
       "title": "Language",
       "useDevice": "Use device language"
+    },
+    "celebrations": {
+      "title": "Celebrations",
+      "monthiversary": "Monthiversary",
+      "monthiversaryHint": "Celebrate every month on the day your dating chapter started.",
+      "notifications": "Notifications on this device",
+      "notificationsHint": "At 9:00 on days with something to celebrate.",
+      "email": "Daily e-mail",
+      "emailHint": "At about 9:00, only on days with something to celebrate.",
+      "permissionTitle": "Notifications are not allowed",
+      "permissionBody": "To get celebration notifications, allow notifications for You & Me in your device settings, then turn this on again.",
+      "saveError": "Couldn't save. Try again."
     }
   },
   "auth": {
@@ -191,6 +203,13 @@
       "linkIntro": "On a computer you can also open this link:",
       "expires": "The code works once and is valid until {{date}}.",
       "ignore": "If you weren't expecting this invite, you can ignore this e-mail."
+    },
+    "celebrations": {
+      "subject_one": "Today in your story: {{first}}",
+      "subject_other": "Today in your story: {{first}} and more",
+      "heading": "Today you have something to celebrate",
+      "intro": "Here is what today means in your story:",
+      "footer": "You get this e-mail because daily celebration e-mails are on. To stop them, open You & Me and go to Settings → Celebrations."
     }
   },
   "story": {
@@ -507,6 +526,35 @@
       "stored": "Stored",
       "uploading": "Uploading… {{done}} of {{total}}",
       "failed": "Some photos in this group were not stored."
+    }
+  },
+  "celebrations": {
+    "today": "Today",
+    "nothingToday": "Nothing to celebrate today.",
+    "upcoming": "Coming up",
+    "seeAll": "See all celebrations",
+    "title": "Celebrations",
+    "back": "Back",
+    "onThisDay": "On this day",
+    "nextMonths": "Next twelve months",
+    "empty": "No dates to celebrate in the next twelve months.",
+    "loadError": "Couldn't load the celebrations. Try again later.",
+    "lines": {
+      "anniversary_one": "{{name}} · {{count}} year",
+      "anniversary_other": "{{name}} · {{count}} years",
+      "monthiversary_one": "Monthiversary · {{count}} month",
+      "monthiversary_other": "Monthiversary · {{count}} months",
+      "days_one": "{{formatted}} day together",
+      "days_other": "{{formatted}} days together",
+      "onThisDay_one": "{{name}} · {{count}} year ago",
+      "onThisDay_other": "{{name}} · {{count}} years ago",
+      "couplesDayBrazil": "Dia dos Namorados (Brazil)",
+      "couplesDayValentine": "Valentine's Day"
+    },
+    "notification": {
+      "more_one": "And {{count}} more celebration today.",
+      "more_other": "And {{count}} more celebrations today.",
+      "channel": "Celebrations"
     }
   }
 }

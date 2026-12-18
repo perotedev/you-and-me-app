@@ -215,6 +215,38 @@ from it first, best effort (`driveFailed` counts the ones left in their owner's 
 `curl -X POST -H "Authorization: Bearer <the secret>" http://127.0.0.1:54321/functions/v1/purge-deleted-couples`.
 The local stack has no Vault entries, so the hourly job does nothing there.
 
+### Celebration e-mails
+
+Every hour `pg_cron` runs `public.request_celebrations()`, which calls the
+`send-celebrations` function. For each member with the daily e-mail on, once their local
+time is 9:00 or later, it sends one e-mail listing the day's celebrations (computed by
+`packages/shared/src/celebrations`, the same code the app uses), at most once per person
+per local day (`celebration_emails`). Like the purge, it has no user: it is deployed without
+JWT verification and accepts only the bearer token `CELEBRATION_SECRET` (at least 32
+characters). It sends from `INVITE_FROM`, through Resend in the cloud.
+
+**Cloud setup** (once; the secret is never committed):
+
+1. Generate a secret, for example `openssl rand -hex 32`.
+2. Set it for the function and deploy:
+
+   ```sh
+   pnpm supabase secrets set CELEBRATION_SECRET=<the secret>
+   pnpm supabase functions deploy send-celebrations --no-verify-jwt
+   ```
+
+3. In the Supabase SQL editor, store the function URL and the same secret in Vault:
+
+   ```sql
+   select vault.create_secret('https://<project-ref>.supabase.co/functions/v1/send-celebrations', 'celebrations_url');
+   select vault.create_secret('<the secret>', 'celebration_secret');
+   ```
+
+The function answers with counts only (`checked`, `sent`, `failed`); a failed send is
+retried the next hour. **Local:** add `CELEBRATION_SECRET` to `supabase/functions/.env` and
+call it with `curl -X POST -H "Authorization: Bearer <the secret>" http://127.0.0.1:54321/functions/v1/send-celebrations`;
+the e-mails land in Mailpit.
+
 ### Google Drive storage
 
 A couple can keep new full-size photos in one member's Google Drive (thumbnails stay in

@@ -22,6 +22,18 @@
     "language": {
       "title": "Idioma",
       "useDevice": "Usar o idioma do aparelho"
+    },
+    "celebrations": {
+      "title": "Celebrações",
+      "monthiversary": "Mesversário",
+      "monthiversaryHint": "Celebrar todo mês no dia em que o capítulo de namoro começou.",
+      "notifications": "Notificações neste aparelho",
+      "notificationsHint": "Às 9h nos dias com algo para celebrar.",
+      "email": "E-mail diário",
+      "emailHint": "Por volta das 9h, só nos dias com algo para celebrar.",
+      "permissionTitle": "Notificações não permitidas",
+      "permissionBody": "Para receber as notificações de celebrações, permita notificações do You & Me nas configurações do aparelho e ligue de novo.",
+      "saveError": "Não foi possível salvar. Tente de novo."
     }
   },
   "auth": {
@@ -191,6 +203,13 @@
       "linkIntro": "No computador, você também pode abrir este link:",
       "expires": "O código funciona uma vez e vale até {{date}}.",
       "ignore": "Se você não esperava este convite, pode ignorar este e-mail."
+    },
+    "celebrations": {
+      "subject_one": "Hoje na história de vocês: {{first}}",
+      "subject_other": "Hoje na história de vocês: {{first}} e mais",
+      "heading": "Hoje vocês têm algo para celebrar",
+      "intro": "Veja o que hoje significa na história de vocês:",
+      "footer": "Você recebe este e-mail porque os e-mails diários de celebrações estão ligados. Para parar, abra o You & Me e vá em Configurações → Celebrações."
     }
   },
   "story": {
@@ -507,6 +526,35 @@
       "stored": "Salvo",
       "uploading": "Enviando… {{done}} de {{total}}",
       "failed": "Algumas fotos deste grupo não foram salvas."
+    }
+  },
+  "celebrations": {
+    "today": "Hoje",
+    "nothingToday": "Nada para celebrar hoje.",
+    "upcoming": "Próximas datas",
+    "seeAll": "Ver todas as celebrações",
+    "title": "Celebrações",
+    "back": "Voltar",
+    "onThisDay": "Neste dia",
+    "nextMonths": "Próximos doze meses",
+    "empty": "Nenhuma data para celebrar nos próximos doze meses.",
+    "loadError": "Não foi possível carregar as celebrações. Tente de novo mais tarde.",
+    "lines": {
+      "anniversary_one": "{{name}} · {{count}} ano",
+      "anniversary_other": "{{name}} · {{count}} anos",
+      "monthiversary_one": "Mesversário · {{count}} mês",
+      "monthiversary_other": "Mesversário · {{count}} meses",
+      "days_one": "{{formatted}} dia juntos",
+      "days_other": "{{formatted}} dias juntos",
+      "onThisDay_one": "{{name}} · há {{count}} ano",
+      "onThisDay_other": "{{name}} · há {{count}} anos",
+      "couplesDayBrazil": "Dia dos Namorados",
+      "couplesDayValentine": "Dia de São Valentim"
+    },
+    "notification": {
+      "more_one": "E mais {{count}} celebração hoje.",
+      "more_other": "E mais {{count}} celebrações hoje.",
+      "channel": "Celebrações"
     }
   }
 }

@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AuthProvider, useAccountLocaleSync, useAuth } from '@/auth';
+import { useProfileRegionSync } from '@/celebrations/useProfileRegionSync';
 import { LocaleProvider } from '@/i18n';
 import { ThemeProvider, useTheme } from '@/theme';
 
@@ -34,6 +35,7 @@ function RootStack() {
   const insets = useSafeAreaInsets();
   const colors = useTheme();
   useAccountLocaleSync();
+  useProfileRegionSync();
 
   // LocaleProvider renders nothing until the language is known, so reaching this point
   // means only the session is left to wait for.

@@ -1,0 +1,122 @@
+{
+  "en": {
+    "email": {
+      "subject_one": "Today in your story: {{first}}",
+      "subject_other": "Today in your story: {{first}} and more",
+      "heading": "Today you have something to celebrate",
+      "intro": "Here is what today means in your story:",
+      "footer": "You get this e-mail because daily celebration e-mails are on. To stop them, open You & Me and go to Settings → Celebrations."
+    },
+    "lines": {
+      "anniversary_one": "{{name}} · {{count}} year",
+      "anniversary_other": "{{name}} · {{count}} years",
+      "monthiversary_one": "Monthiversary · {{count}} month",
+      "monthiversary_other": "Monthiversary · {{count}} months",
+      "days_one": "{{formatted}} day together",
+      "days_other": "{{formatted}} days together",
+      "onThisDay_one": "{{name}} · {{count}} year ago",
+      "onThisDay_other": "{{name}} · {{count}} years ago",
+      "couplesDayBrazil": "Dia dos Namorados (Brazil)",
+      "couplesDayValentine": "Valentine's Day"
+    },
+    "chapterKinds": {
+      "friendship": "Friendship",
+      "dating": "Dating",
+      "living_together": "Living together",
+      "engaged": "Engaged",
+      "married": "Married",
+      "parents": "With children",
+      "golden_years": "Golden years",
+      "custom": "Something else"
+    },
+    "milestoneKinds": {
+      "first_date": "First date",
+      "first_kiss": "First kiss",
+      "first_trip": "First trip",
+      "moved_in": "Moved in together",
+      "proposal": "Proposal",
+      "wedding": "Wedding",
+      "custom": "Something else"
+    }
+  },
+  "pt-BR": {
+    "email": {
+      "subject_one": "Hoje na história de vocês: {{first}}",
+      "subject_other": "Hoje na história de vocês: {{first}} e mais",
+      "heading": "Hoje vocês têm algo para celebrar",
+      "intro": "Veja o que hoje significa na história de vocês:",
+      "footer": "Você recebe este e-mail porque os e-mails diários de celebrações estão ligados. Para parar, abra o You & Me e vá em Configurações → Celebrações."
+    },
+    "lines": {
+      "anniversary_one": "{{name}} · {{count}} ano",
+      "anniversary_other": "{{name}} · {{count}} anos",
+      "monthiversary_one": "Mesversário · {{count}} mês",
+      "monthiversary_other": "Mesversário · {{count}} meses",
+      "days_one": "{{formatted}} dia juntos",
+      "days_other": "{{formatted}} dias juntos",
+      "onThisDay_one": "{{name}} · há {{count}} ano",
+      "onThisDay_other": "{{name}} · há {{count}} anos",
+      "couplesDayBrazil": "Dia dos Namorados",
+      "couplesDayValentine": "Dia de São Valentim"
+    },
+    "chapterKinds": {
+      "friendship": "Amizade",
+      "dating": "Namoro",
+      "living_together": "Morando juntos",
+      "engaged": "Noivado",
+      "married": "Casamento",
+      "parents": "Com filhos",
+      "golden_years": "Melhor idade",
+      "custom": "Outro"
+    },
+    "milestoneKinds": {
+      "first_date": "Primeiro encontro",
+      "first_kiss": "Primeiro beijo",
+      "first_trip": "Primeira viagem",
+      "moved_in": "Fomos morar juntos",
+      "proposal": "Pedido de casamento",
+      "wedding": "Casamento",
+      "custom": "Outro"
+    }
+  },
+  "es": {
+    "email": {
+      "subject_one": "Hoy en su historia: {{first}}",
+      "subject_other": "Hoy en su historia: {{first}} y más",
+      "heading": "Hoy tienen algo que celebrar",
+      "intro": "Esto es lo que hoy significa en su historia:",
+      "footer": "Recibes este correo porque los correos diarios de celebraciones están activados. Para dejar de recibirlos, abre You & Me y ve a Ajustes → Celebraciones."
+    },
+    "lines": {
+      "anniversary_one": "{{name}} · {{count}} año",
+      "anniversary_other": "{{name}} · {{count}} años",
+      "monthiversary_one": "Mesiversario · {{count}} mes",
+      "monthiversary_other": "Mesiversario · {{count}} meses",
+      "days_one": "{{formatted}} día juntos",
+      "days_other": "{{formatted}} días juntos",
+      "onThisDay_one": "{{name}} · hace {{count}} año",
+      "onThisDay_other": "{{name}} · hace {{count}} años",
+      "couplesDayBrazil": "Día de los Enamorados (Brasil)",
+      "couplesDayValentine": "San Valentín"
+    },
+    "chapterKinds": {
+      "friendship": "Amistad",
+      "dating": "Noviazgo",
+      "living_together": "Viviendo juntos",
+      "engaged": "Compromiso",
+      "married": "Matrimonio",
+      "parents": "Con hijos",
+      "golden_years": "Años dorados",
+      "custom": "Otro"
+    },
+    "milestoneKinds": {
+      "first_date": "Primera cita",
+      "first_kiss": "Primer beso",
+      "first_trip": "Primer viaje",
+      "moved_in": "Nos fuimos a vivir juntos",
+      "proposal": "Pedida de mano",
+      "wedding": "Boda",
+      "custom": "Otro"
+    }
+  }
+}

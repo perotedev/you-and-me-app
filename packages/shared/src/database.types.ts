@@ -23,7 +23,27 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "chapters": {
+            "celebration_emails": {
+                  Row: {
+                    "couple_id": string,"local_date": string,"sent_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "couple_id": string,"local_date": string,"sent_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "couple_id"?: string,"local_date"?: string,"sent_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "celebration_emails_couple_id_fkey"
+      columns: ["couple_id"]
+isOneToOne: false
+      referencedRelation: "couples"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"chapters": {
                   Row: {
                     "couple_id": string,"created_at": string,"created_by": string | null,"id": string,"kind": string,"started_on": string,"title": string | null,"updated_at": string
                   }
@@ -211,14 +231,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_path": string | null,"avatar_url": string | null,"created_at": string,"display_name": string,"gender": string | null,"id": string,"locale": string,"updated_at": string
+                    "avatar_path": string | null,"avatar_url": string | null,"celebrate_monthiversary": boolean,"celebration_email": boolean,"country": string | null,"created_at": string,"display_name": string,"gender": string | null,"id": string,"locale": string,"time_zone": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_path"?: string | null,"avatar_url"?: string | null,"created_at"?: string,"display_name"?: string,"gender"?: string | null,"id": string,"locale"?: string,"updated_at"?: string
+                    "avatar_path"?: string | null,"avatar_url"?: string | null,"celebrate_monthiversary"?: boolean,"celebration_email"?: boolean,"country"?: string | null,"created_at"?: string,"display_name"?: string,"gender"?: string | null,"id": string,"locale"?: string,"time_zone"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "avatar_path"?: string | null,"avatar_url"?: string | null,"created_at"?: string,"display_name"?: string,"gender"?: string | null,"id"?: string,"locale"?: string,"updated_at"?: string
+                    "avatar_path"?: string | null,"avatar_url"?: string | null,"celebrate_monthiversary"?: boolean,"celebration_email"?: boolean,"country"?: string | null,"created_at"?: string,"display_name"?: string,"gender"?: string | null,"id"?: string,"locale"?: string,"time_zone"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -237,6 +257,11 @@ isOneToOne: false
                            },
 "cancel_invite":
 { Args: { "couple_id": string }; Returns: undefined
+                           },
+"celebration_recipients":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "celebrate_monthiversary": boolean,"country": string,"couple_id": string,"email": string,"locale": string,"time_zone": string,"user_id": string
+            }[]
                            },
 "create_couple":
 { Args: { "name": string,"stage"?: string,"started_on": string }; Returns: string
@@ -297,6 +322,9 @@ isOneToOne: false
                            },
 "purge_couple":
 { Args: { "couple_id": string,"immediate"?: boolean }; Returns: boolean
+                           },
+"request_celebrations":
+{ Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "request_couple_purge":
 { Args: Record<PropertyKey, never>; Returns: undefined

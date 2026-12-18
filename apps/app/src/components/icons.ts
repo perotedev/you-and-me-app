@@ -46,6 +46,10 @@ export const ICONS = {
   split: 'albums-outline',
   search: 'search-outline',
   filters: 'options-outline',
+  celebration: 'gift-outline',
+  onThisDay: 'time-outline',
+  dayCount: 'ribbon-outline',
+  couplesDay: 'heart-outline',
 } as const satisfies Record<string, Glyph>;
 
 export type IconName = keyof typeof ICONS;
