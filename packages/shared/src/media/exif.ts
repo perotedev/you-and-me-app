@@ -32,3 +32,56 @@ export function exifTakenAt(exif: Record<string, unknown> | null | undefined): s
   }
   return date.toISOString();
 }
+
+/** Where a photo was taken, in decimal degrees. Used only on the device. */
+export interface PhotoLocation {
+  latitude: number;
+  longitude: number;
+}
+
+/** A coordinate from a number, a decimal string or a rational string ("22/1,54/1,3000/100"). */
+function coordinate(raw: unknown): number | null {
+  if (typeof raw === 'number') return Number.isFinite(raw) ? raw : null;
+  if (Array.isArray(raw)) return coordinate(raw.join(','));
+  if (typeof raw !== 'string' || raw.trim() === '') return null;
+  const parts = raw.split(',').map((part) => {
+    const [top, bottom] = part.trim().split('/');
+    const value = Number(top) / (bottom === undefined ? 1 : Number(bottom));
+    return Number.isFinite(value) ? value : NaN;
+  });
+  if (parts.length > 3 || parts.some(Number.isNaN)) return null;
+  const [degrees = 0, minutes = 0, seconds = 0] = parts;
+  return degrees + minutes / 60 + seconds / 3600;
+}
+
+/** Applies a reference: S and W are negative, whatever the sign of the value. */
+function signed(value: number, ref: unknown, negative: string): number {
+  return typeof ref === 'string' && ref.trim().toUpperCase().startsWith(negative)
+    ? -Math.abs(value)
+    : value;
+}
+
+/**
+ * Where a photo was taken, from its EXIF: the iOS `{GPS}` dictionary or the flat
+ * `GPSLatitude`/`GPSLongitude` tags (numbers or rational strings) with their references.
+ * Returns null when missing, out of range, or (0, 0). It is never sent or stored.
+ */
+export function exifLocation(
+  exif: Record<string, unknown> | null | undefined,
+): PhotoLocation | null {
+  if (!exif) return null;
+  const gps = exif['{GPS}'];
+  const nested = gps && typeof gps === 'object' ? (gps as Record<string, unknown>) : null;
+  const latRaw = nested ? nested.Latitude : exif.GPSLatitude;
+  const lonRaw = nested ? nested.Longitude : exif.GPSLongitude;
+  const latRef = nested ? nested.LatitudeRef : exif.GPSLatitudeRef;
+  const lonRef = nested ? nested.LongitudeRef : exif.GPSLongitudeRef;
+  const lat = coordinate(latRaw);
+  const lon = coordinate(lonRaw);
+  if (lat === null || lon === null) return null;
+  const latitude = signed(lat, latRef, 'S');
+  const longitude = signed(lon, lonRef, 'W');
+  if (Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return null;
+  if (latitude === 0 && longitude === 0) return null;
+  return { latitude, longitude };
+}

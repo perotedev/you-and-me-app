@@ -1,20 +1,26 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { Platform } from 'react-native';
 import {
+  exifLocation,
   exifTakenAt,
   MAX_FILE_BYTES,
   PHOTO_MAX_SIDE,
   THUMB_MAX_SIDE,
+  type PhotoLocation,
   type UploadFileInfo,
 } from 'shared';
 
 import { launchPicker, type PhotoSource } from './photoSource';
 
-/** A photo the person picked, before any processing. Only the EXIF date is kept. */
+/**
+ * A photo the person picked, before any processing. Only the EXIF date and the place it was
+ * taken are kept; the place stays on the device (it is used to group photos, never sent).
+ */
 export interface PickedPhoto {
   key: string;
   uri: string;
   takenAt: string | null;
+  location: PhotoLocation | null;
 }
 
 /** A photo ready to upload: re-encoded JPEG files (no EXIF, no GPS) and what the server needs. */
@@ -47,8 +53,10 @@ export async function pickPhotos(
   return result.assets.slice(0, limit).map((asset) => ({
     key: `${Date.now()}-${pickCounter++}`,
     uri: asset.uri,
-    // Only the date it was taken; GPS and everything else in EXIF is dropped here.
+    // Only the date and place it was taken; everything else in EXIF is dropped here. The
+    // place is kept in memory for grouping and never reaches `UploadFileInfo`.
     takenAt: exifTakenAt(asset.exif),
+    location: exifLocation(asset.exif),
   }));
 }
 

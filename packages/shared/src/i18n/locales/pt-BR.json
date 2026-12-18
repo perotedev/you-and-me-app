@@ -456,6 +456,25 @@
     "milestone": "Marco",
     "back": "Voltar às opções",
     "close": "Fechar",
-    "addTo": "Adicionar as fotos a {{name}}"
+    "addTo": "Adicionar as fotos a {{name}}",
+    "preparingCount": "Preparando fotos… {{done}} de {{total}}",
+    "split": {
+      "action_one": "Separar em {{count}} momento",
+      "action_other": "Separar em {{count}} momentos",
+      "intro": "Fotos de dias diferentes, ou de lugares distantes no mesmo dia, ficam em grupos separados. Confira cada grupo antes de salvar.",
+      "noDate": "Sem data",
+      "more": "+{{count}}",
+      "newMoment": "Novo momento",
+      "titleLabel": "Título do momento",
+      "join": "Juntar com o anterior",
+      "leaveOut": "Deixar de fora",
+      "include": "Incluir de novo",
+      "leftOutHint": "Deixado de fora: estas fotos não serão adicionadas.",
+      "save_one": "Salvar {{count}} grupo",
+      "save_other": "Salvar {{count}} grupos",
+      "stored": "Salvo",
+      "uploading": "Enviando… {{done}} de {{total}}",
+      "failed": "Algumas fotos deste grupo não foram salvas."
+    }
   }
 }

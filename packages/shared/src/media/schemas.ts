@@ -12,8 +12,10 @@ import { z } from 'zod';
  */
 export const SUPABASE_STORAGE_QUOTA_BYTES = 50 * 1024 * 1024;
 
-/** Most photos per upload request (also the picker's selection limit). */
+/** Most photos per upload request (also the picker's limit on moment and milestone screens). */
 export const MAX_PHOTOS_PER_UPLOAD = 20;
+/** Most photos picked at once in the quick add; uploads go in requests of `MAX_PHOTOS_PER_UPLOAD`. */
+export const QUICK_ADD_MAX_PHOTOS = 100;
 /** Long side of a stored photo, in pixels. */
 export const PHOTO_MAX_SIDE = 2048;
 /** Long side of a thumbnail, in pixels. */

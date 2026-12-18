@@ -456,6 +456,25 @@
     "milestone": "Milestone",
     "back": "Back to the choices",
     "close": "Close",
-    "addTo": "Add the photos to {{name}}"
+    "addTo": "Add the photos to {{name}}",
+    "preparingCount": "Preparing photos… {{done}} of {{total}}",
+    "split": {
+      "action_one": "Split into {{count}} moment",
+      "action_other": "Split into {{count}} moments",
+      "intro": "Photos taken on different days, or far apart on the same day, are in separate groups. Check each group before saving.",
+      "noDate": "No date",
+      "more": "+{{count}}",
+      "newMoment": "New moment",
+      "titleLabel": "Moment title",
+      "join": "Join with previous",
+      "leaveOut": "Leave out",
+      "include": "Add back",
+      "leftOutHint": "Left out: these photos will not be added.",
+      "save_one": "Save {{count}} group",
+      "save_other": "Save {{count}} groups",
+      "stored": "Stored",
+      "uploading": "Uploading… {{done}} of {{total}}",
+      "failed": "Some photos in this group were not stored."
+    }
   }
 }

@@ -13,7 +13,7 @@ export interface CoupleDrive {
 }
 
 /** Undefined while loading or when it could not be read; null when no Drive is connected. */
-async function fetchDrive(coupleId: string): Promise<CoupleDrive | null | undefined> {
+export async function fetchDrive(coupleId: string): Promise<CoupleDrive | null | undefined> {
   if (!supabase) return undefined;
   const { data, error } = await supabase
     .from('drive_connections')

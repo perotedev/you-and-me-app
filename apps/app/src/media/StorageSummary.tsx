@@ -6,18 +6,11 @@ import { formatBytes, SUPABASE_STORAGE_QUOTA_BYTES } from 'shared';
 
 import { useAuth } from '@/auth';
 import { useLocale } from '@/i18n';
-import { supabase } from '@/lib/supabase';
 import { type Palette, useThemedStyles } from '@/theme';
 
 import { useCoupleDrive } from './drive';
+import { fetchUsage } from './usage';
 import { useStorageLabel } from './useStorageLabel';
-
-/** Bytes the couple uses in Supabase Storage; undefined when it could not be read. */
-async function fetchUsage(coupleId: string): Promise<number | undefined> {
-  if (!supabase) return undefined;
-  const { data, error } = await supabase.rpc('media_usage', { target: coupleId });
-  return error ? undefined : Number(data);
-}
 
 /** Where the couple's photos are kept and the space they use, reloaded on focus. */
 export function StorageSummary() {

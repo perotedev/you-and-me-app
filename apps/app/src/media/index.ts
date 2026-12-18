@@ -15,3 +15,4 @@ export { sharePhoto } from './share';
 export { usePhotoUploads, type UploadItem } from './usePhotoUploads';
 export { MEDIA_COLUMNS, toMediaItem, toMediaItems, type MediaRow } from './rows';
 export { StorageSummary } from './StorageSummary';
+export { fetchUsage, hasRoomFor } from './usage';

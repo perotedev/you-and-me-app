@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(20);
+select plan(22);
 
 -- Ana and Bia share a couple; Cid has his own, which Dan joined and left.
 insert into auth.users (instance_id, id, aud, role, email)
@@ -133,10 +133,18 @@ select is_empty(
   $$ select id from public.moments where id = pg_temp.val('cid_moment')::uuid $$,
   'a former partner reads nothing'
 );
+select throws_ok(
+  $$ insert into public.moments (couple_id, title, happened_on, language) values (pg_temp.val('cd')::uuid, 'After leaving', '2024-01-01', 'en') $$,
+  '42501', null, 'a former partner cannot create one'
+);
 
 reset role;
 set local role anon;
 select throws_ok($$ select id from public.moments $$, '42501', null, 'a signed-out caller cannot read');
+select throws_ok(
+  $$ insert into public.moments (couple_id, title, happened_on, language) values ('00000000-0000-0000-0000-000000000001', 'Anon', '2024-01-01', 'en') $$,
+  '42501', null, 'a signed-out caller cannot create one'
+);
 reset role;
 set local role authenticated;
 

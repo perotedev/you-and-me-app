@@ -7,10 +7,11 @@ import {
   availableMilestoneKinds,
   earliestPhotoDay,
   formatDate,
+  groupPhotos,
   localToday,
   matchesName,
-  MAX_PHOTOS_PER_UPLOAD,
   photoDay,
+  QUICK_ADD_MAX_PHOTOS,
   suggestDestinations,
   type MilestoneValues,
   type MomentErrorKey,
@@ -38,19 +39,21 @@ import {
   type Moment,
 } from '@/moments';
 import { PhotoUploadList } from '@/photos';
+import { SuggestedMoments } from '@/quickAdd/SuggestedMoments';
 import {
   createMilestone,
   MILESTONE,
   MilestoneFields,
   milestoneName,
   useMilestoneForm,
+  STORY,
   useStory,
   type Milestone,
 } from '@/story';
 import { type Palette, useTheme, useThemedStyles } from '@/theme';
 
 type Entry = StoryEntry<Milestone, Moment>;
-type Step = 'picking' | 'choose' | 'other' | 'newMoment' | 'newMilestone' | 'uploading';
+type Step = 'picking' | 'choose' | 'other' | 'newMoment' | 'newMilestone' | 'split' | 'uploading';
 
 /** Where the photos went, once the upload has started. */
 interface Sending {
@@ -65,6 +68,7 @@ const STEP = {
   other: 'other',
   newMoment: 'newMoment',
   newMilestone: 'newMilestone',
+  split: 'split',
 } as const satisfies Record<string, Step>;
 const SUGGESTION_ID = 'quick-add-suggestion';
 const ENTRY_ID = 'quick-add-entry';
@@ -102,7 +106,7 @@ export default function QuickAddScreen() {
     started.current = true;
     photoSource.open(
       (source) => {
-        void uploads.pick(MAX_PHOTOS_PER_UPLOAD, source).then((count) => {
+        void uploads.pick(QUICK_ADD_MAX_PHOTOS, source).then((count) => {
           if (count === 0) leave();
           else setStep(STEP.choose);
         });
@@ -121,6 +125,9 @@ export default function QuickAddScreen() {
 
   const days = uploads.items.map((item) => photoDay(item.prepared?.info.takenAt));
   const preparing = uploads.items.some((item) => item.status === 'preparing');
+  const preparedCount = uploads.items.filter((item) => item.status !== 'preparing').length;
+  // Grouping needs only the date and place read at pick time, so it shows while preparing.
+  const groupCount = groupPhotos(uploads.items).length;
   const suggestions = suggestDestinations(days, moments, milestones);
   const everything = [
     ...moments.map<Entry>((moment) => ({ kind: 'moment', moment })),
@@ -208,7 +215,22 @@ export default function QuickAddScreen() {
     body = (
       <>
         {picked}
-        {preparing ? <Text style={styles.muted}>{t('media.preparing')}</Text> : null}
+        {preparing ? (
+          <Text style={styles.muted} testID="quick-add-preparing">
+            {t('quickAdd.preparingCount', {
+              done: preparedCount,
+              total: uploads.items.length,
+            })}
+          </Text>
+        ) : null}
+        {groupCount > 1 ? (
+          <Button
+            title={t('quickAdd.split.action', { count: groupCount })}
+            icon="split"
+            onPress={() => setStep(STEP.split)}
+            testID="quick-add-split-open"
+          />
+        ) : null}
         {suggestions.length > 0 ? (
           <View style={styles.group} testID="quick-add-suggestions">
             <Text style={styles.groupTitle}>{t('quickAdd.suggested')}</Text>
@@ -219,6 +241,7 @@ export default function QuickAddScreen() {
           title={t('quickAdd.newMoment')}
           icon="create"
           onPress={() => setStep(STEP.newMoment)}
+          variant={groupCount > 1 ? 'secondary' : 'primary'}
           disabled={preparing}
           testID="quick-add-new-moment"
         />
@@ -239,6 +262,19 @@ export default function QuickAddScreen() {
         />
       </>
     );
+  } else if (step === 'split') {
+    body = couple ? (
+      <SuggestedMoments
+        coupleId={couple.id}
+        items={uploads.items}
+        moments={moments}
+        milestones={milestones}
+        busy={uploads.busy}
+        upload={uploads.upload}
+        onBack={() => setStep(STEP.choose)}
+        onDone={() => router.replace(STORY)}
+      />
+    ) : null;
   } else if (step === 'other') {
     const found = everything.filter((entry) => matchesName(query, nameOf(entry)));
     body = (

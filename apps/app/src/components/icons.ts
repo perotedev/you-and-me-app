@@ -43,6 +43,7 @@ export const ICONS = {
   join: 'enter-outline',
   create: 'add-circle-outline',
   photo: 'camera-outline',
+  split: 'albums-outline',
 } as const satisfies Record<string, Glyph>;
 
 export type IconName = keyof typeof ICONS;
