@@ -14,6 +14,8 @@ import { useAuth } from '@/auth';
 
 import { dateFromIso } from '@/components/dates';
 import { Button, ErrorText } from '@/components/form';
+import { FAB_CLEARANCE } from '@/components/Fab';
+import { FabMenu } from '@/components/FabMenu';
 import { IconButton } from '@/components/IconButton';
 import { useLocale } from '@/i18n';
 import { type MediaItem } from '@/media';
@@ -35,6 +37,11 @@ import {
 import { type Palette, useTheme, useThemedStyles } from '@/theme';
 
 type Entry = StoryEntry<Milestone, Moment>;
+
+const CHAPTER_ICON = 'chapter';
+const MILESTONE_ICON = 'milestone';
+const ADD_CHAPTER = 'add-chapter';
+const ADD_MILESTONE = 'add-milestone';
 
 export default function StoryScreen() {
   const styles = useThemedStyles(makeStyles);
@@ -101,168 +108,172 @@ export default function StoryScreen() {
   const searching = search.status !== 'idle';
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title} accessibilityRole="header">
-        {title}
-      </Text>
-
-      <View style={styles.actions}>
-        <Button
-          title={t('story.addChapter')}
-          icon="chapter"
-          onPress={() => router.push(CHAPTER_FORM)}
-          testID="add-chapter"
-        />
-        <Button
-          title={t('story.addMilestone')}
-          icon="milestone"
-          onPress={() => router.push(MILESTONE_FORM)}
-          variant="secondary"
-          testID="add-milestone"
-        />
-      </View>
-
-      {status === 'ready' ? (
-        <SearchBar
-          query={query}
-          onQuery={setQuery}
-          filters={filters}
-          onFilters={setFilters}
-          chapters={allChapters}
-        />
-      ) : null}
-
-      <ErrorText>{loadError}</ErrorText>
-      {status === 'loading' ? <ActivityIndicator color={colors.primary} /> : null}
-
-      {searching ? (
-        <View style={styles.results} testID="story-results">
-          {search.status === 'error' ? <ErrorText>{t('story.search.error')}</ErrorText> : null}
-          {search.status === 'loading' && results.length === 0 ? (
-            <ActivityIndicator color={colors.primary} />
-          ) : null}
-          {search.status === 'ready' && results.length === 0 ? (
-            <>
-              <Text style={styles.empty} testID="story-results-empty">
-                {t('story.search.none')}
-              </Text>
-              <Button
-                title={t('story.search.clear')}
-                variant="secondary"
-                onPress={clearSearch}
-                testID="story-results-clear"
-              />
-            </>
-          ) : null}
-          {results.length > 0 ? (
-            <Text style={styles.muted} testID="story-results-count">
-              {t('story.search.results', { count: results.length })}
-            </Text>
-          ) : null}
-          {results.map(entryRow)}
-          {search.more ? (
-            <Text style={styles.muted} testID="story-results-more">
-              {t('story.search.more', { count: results.length })}
-            </Text>
-          ) : null}
-        </View>
-      ) : null}
-
-      {!searching && status === 'ready' && !hasChapters ? (
-        <Text style={styles.empty} testID="story-empty">
-          {t('story.empty')}
+    <View style={styles.screen}>
+      <ScrollView contentContainerStyle={styles.container}>
+        <Text style={styles.title} accessibilityRole="header">
+          {title}
         </Text>
-      ) : null}
 
-      <View testID="story-timeline" style={searching ? styles.hidden : undefined}>
-        {chapters.map(({ chapter, endsOn, isCurrent, entries }, index) => {
-          const name = chapterName(chapter, t);
-          const period = endsOn
-            ? t('story.range', { from: formatted(chapter.startedOn), to: formatted(endsOn) })
-            : t('story.since', { date: formatted(chapter.startedOn) });
-          const now = t('story.now');
-          const isLast = index === chapters.length - 1 && !hasBefore;
-          return (
-            <View key={chapter.id} style={styles.section} testID={`chapter-${chapter.id}`}>
-              <View style={styles.rail}>
-                {/* A lone section has nothing to connect to. */}
-                {index === 0 && isLast ? null : (
-                  <View
-                    style={[
-                      styles.line,
-                      index === 0 && styles.lineFirst,
-                      isLast && styles.lineLast,
-                    ]}
-                  />
-                )}
-                <View style={[styles.marker, isCurrent && styles.markerCurrent]} />
-              </View>
-              <View style={styles.sectionBody}>
-                <View style={[styles.header, isCurrent && styles.headerCurrent]}>
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() =>
-                      router.push({ pathname: CHAPTER_FORM, params: { id: chapter.id } })
-                    }
-                    style={styles.headerText}
-                    testID={`chapter-${chapter.id}-open`}
-                  >
-                    <View style={styles.chapterTitleRow}>
-                      <Text style={styles.chapterName}>{name}</Text>
-                      {isCurrent ? <Text style={styles.badge}>{now}</Text> : null}
-                    </View>
-                    <Text style={styles.muted}>{period}</Text>
-                  </Pressable>
-                  <View style={styles.headerActions}>
-                    <IconButton
-                      icon="milestone"
-                      label={t('story.addMilestoneHere')}
-                      onPress={() =>
-                        router.push({
-                          pathname: MILESTONE_FORM,
-                          params: { date: chapter.startedOn },
-                        })
-                      }
-                      testID={`chapter-${chapter.id}-add-milestone`}
-                    />
-                    <IconButton
-                      icon="addPhoto"
-                      label={t('story.addMomentHere')}
-                      onPress={() =>
-                        router.push({ pathname: NEW_MOMENT, params: { date: chapter.startedOn } })
-                      }
-                      testID={`chapter-${chapter.id}-add-moment`}
-                    />
-                  </View>
-                </View>
-                {entries.length > 0 ? (
-                  entries.map(entryRow)
-                ) : (
-                  <Text style={styles.emptyChapter} testID={`chapter-${chapter.id}-empty`}>
-                    {t('story.emptyChapter')}
-                  </Text>
-                )}
-              </View>
-            </View>
-          );
-        })}
+        {status === 'ready' ? (
+          <SearchBar
+            query={query}
+            onQuery={setQuery}
+            filters={filters}
+            onFilters={setFilters}
+            chapters={allChapters}
+          />
+        ) : null}
 
-        {hasBefore ? (
-          <View style={styles.section} testID="story-before">
-            {hasChapters ? (
-              <View style={styles.rail}>
-                <View style={[styles.line, styles.lineLast]} />
-                <View style={[styles.marker, styles.markerBefore]} />
-              </View>
+        <ErrorText>{loadError}</ErrorText>
+        {status === 'loading' ? <ActivityIndicator color={colors.primary} /> : null}
+
+        {searching ? (
+          <View style={styles.results} testID="story-results">
+            {search.status === 'error' ? <ErrorText>{t('story.search.error')}</ErrorText> : null}
+            {search.status === 'loading' && results.length === 0 ? (
+              <ActivityIndicator color={colors.primary} />
             ) : null}
-            <View style={styles.sectionBody}>
-              {hasChapters ? <Text style={styles.groupTitle}>{t('story.before')}</Text> : null}
-              {story.beforeEntries.map(entryRow)}
-            </View>
+            {search.status === 'ready' && results.length === 0 ? (
+              <>
+                <Text style={styles.empty} testID="story-results-empty">
+                  {t('story.search.none')}
+                </Text>
+                <Button
+                  title={t('story.search.clear')}
+                  variant="secondary"
+                  onPress={clearSearch}
+                  testID="story-results-clear"
+                />
+              </>
+            ) : null}
+            {results.length > 0 ? (
+              <Text style={styles.muted} testID="story-results-count">
+                {t('story.search.results', { count: results.length })}
+              </Text>
+            ) : null}
+            {results.map(entryRow)}
+            {search.more ? (
+              <Text style={styles.muted} testID="story-results-more">
+                {t('story.search.more', { count: results.length })}
+              </Text>
+            ) : null}
           </View>
         ) : null}
-      </View>
-    </ScrollView>
+
+        {!searching && status === 'ready' && !hasChapters ? (
+          <Text style={styles.empty} testID="story-empty">
+            {t('story.empty')}
+          </Text>
+        ) : null}
+
+        <View testID="story-timeline" style={searching ? styles.hidden : undefined}>
+          {chapters.map(({ chapter, endsOn, isCurrent, entries }, index) => {
+            const name = chapterName(chapter, t);
+            const period = endsOn
+              ? t('story.range', { from: formatted(chapter.startedOn), to: formatted(endsOn) })
+              : t('story.since', { date: formatted(chapter.startedOn) });
+            const now = t('story.now');
+            const isLast = index === chapters.length - 1 && !hasBefore;
+            return (
+              <View key={chapter.id} style={styles.section} testID={`chapter-${chapter.id}`}>
+                <View style={styles.rail}>
+                  {/* A lone section has nothing to connect to. */}
+                  {index === 0 && isLast ? null : (
+                    <View
+                      style={[
+                        styles.line,
+                        index === 0 && styles.lineFirst,
+                        isLast && styles.lineLast,
+                      ]}
+                    />
+                  )}
+                  <View style={[styles.marker, isCurrent && styles.markerCurrent]} />
+                </View>
+                <View style={styles.sectionBody}>
+                  <View style={[styles.header, isCurrent && styles.headerCurrent]}>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() =>
+                        router.push({ pathname: CHAPTER_FORM, params: { id: chapter.id } })
+                      }
+                      style={styles.headerText}
+                      testID={`chapter-${chapter.id}-open`}
+                    >
+                      <View style={styles.chapterTitleRow}>
+                        <Text style={styles.chapterName}>{name}</Text>
+                        {isCurrent ? <Text style={styles.badge}>{now}</Text> : null}
+                      </View>
+                      <Text style={styles.muted}>{period}</Text>
+                    </Pressable>
+                    <View style={styles.headerActions}>
+                      <IconButton
+                        icon="milestone"
+                        label={t('story.addMilestoneHere')}
+                        onPress={() =>
+                          router.push({
+                            pathname: MILESTONE_FORM,
+                            params: { date: chapter.startedOn },
+                          })
+                        }
+                        testID={`chapter-${chapter.id}-add-milestone`}
+                      />
+                      <IconButton
+                        icon="addPhoto"
+                        label={t('story.addMomentHere')}
+                        onPress={() =>
+                          router.push({ pathname: NEW_MOMENT, params: { date: chapter.startedOn } })
+                        }
+                        testID={`chapter-${chapter.id}-add-moment`}
+                      />
+                    </View>
+                  </View>
+                  {entries.length > 0 ? (
+                    entries.map(entryRow)
+                  ) : (
+                    <Text style={styles.emptyChapter} testID={`chapter-${chapter.id}-empty`}>
+                      {t('story.emptyChapter')}
+                    </Text>
+                  )}
+                </View>
+              </View>
+            );
+          })}
+
+          {hasBefore ? (
+            <View style={styles.section} testID="story-before">
+              {hasChapters ? (
+                <View style={styles.rail}>
+                  <View style={[styles.line, styles.lineLast]} />
+                  <View style={[styles.marker, styles.markerBefore]} />
+                </View>
+              ) : null}
+              <View style={styles.sectionBody}>
+                {hasChapters ? <Text style={styles.groupTitle}>{t('story.before')}</Text> : null}
+                {story.beforeEntries.map(entryRow)}
+              </View>
+            </View>
+          ) : null}
+        </View>
+      </ScrollView>
+      <FabMenu
+        label={t('story.add')}
+        options={[
+          {
+            label: t('story.addMenu.chapter'),
+            icon: CHAPTER_ICON,
+            onPress: () => router.push(CHAPTER_FORM),
+            testID: ADD_CHAPTER,
+          },
+          {
+            label: t('story.addMenu.milestone'),
+            icon: MILESTONE_ICON,
+            onPress: () => router.push(MILESTONE_FORM),
+            testID: ADD_MILESTONE,
+          },
+        ]}
+        testID="fab-add-story"
+      />
+    </View>
   );
 }
 
@@ -274,16 +285,16 @@ const MARKER_TOP = 22;
 
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
+    screen: { flex: 1 },
     container: {
       gap: 16,
       padding: 16,
-      paddingBottom: 32,
+      paddingBottom: FAB_CLEARANCE,
       maxWidth: 560,
       width: '100%',
       alignSelf: 'center',
     },
     title: { fontSize: 28, fontWeight: '700', color: colors.text },
-    actions: { gap: 12 },
     results: { gap: 8 },
     // Kept mounted (scroll position, cover requests) while a search shows instead.
     hidden: { display: 'none' },

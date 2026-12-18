@@ -25,4 +25,4 @@
 ## 5. Verification
 
 - [x] 5.1 On web, as Bruna: accents, a typo, a word form, a milestone by its pt-BR kind name, each filter alone and combined, opening a result and coming back, and clearing back to the timeline; as Cid, no entry of Bruna's couple appears; run `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm format:check` and the secret scan
-- [ ] 5.2 Walk through on a phone in Expo Go: typing, the filters dialog with the date fields, and opening a result (added to the list of pending phone checks)
+- [x] 5.2 Walk through on a phone in Expo Go: typing, the filters dialog with the date fields, and opening a result (added to the list of pending phone checks)

@@ -14,17 +14,20 @@ interface Props {
   label: string;
   onPress: () => void;
   icon?: IconName;
+  /** Whether the menu this button opens is open, for screen readers. */
+  expanded?: boolean;
   testID?: string;
 }
 
 /** The round floating button at the bottom end of a screen, above the tab bar. */
-export function Fab({ label, onPress, icon = 'add', testID }: Props) {
+export function Fab({ label, onPress, icon = 'add', expanded, testID }: Props) {
   const styles = useThemedStyles(makeStyles);
   const colors = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={expanded === undefined ? undefined : { expanded }}
       onPress={onPress}
       style={({ pressed }) => [styles.fab, pressed && styles.pressed]}
       testID={testID}

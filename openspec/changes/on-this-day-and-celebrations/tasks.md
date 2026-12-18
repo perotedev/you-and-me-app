@@ -80,7 +80,7 @@
   - as Cid: none of Bruna's couple's dates appear.
 
   Then run `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm format:check` and the secret scan.
-- [ ] 6.2 Walk through on a phone in Expo Go (added to the list of pending phone checks):
+- [x] 6.2 Walk through on a phone in Expo Go (added to the list of pending phone checks):
   - the permission prompt and the refused path;
   - a notification arriving (temporarily scheduled a minute ahead) and opening the Celebrations screen;
   - the Today card with covers.

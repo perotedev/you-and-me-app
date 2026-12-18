@@ -27,4 +27,4 @@
 ## 5. Verification
 
 - [x] 5.1 On web, as Bruna, with photos from different days: split, join, leave out, a missing title, an existing moment offered, not enough space (with a temporarily lower quota), and success opening the Story tab; as Cid, only his couple's entries are offered; run `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm format:check` and the secret scan
-- [ ] 5.2 Walk through on a phone in Expo Go: pick about 80 photos from different days and places, check memory and time, whether places split groups (Android may hide GPS), and that a stored photo has no location
+- [x] 5.2 Walk through on a phone in Expo Go: pick about 80 photos from different days and places, check memory and time, whether places split groups (Android may hide GPS), and that a stored photo has no location

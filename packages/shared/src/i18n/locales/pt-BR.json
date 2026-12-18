@@ -221,8 +221,11 @@
     "now": "Agora",
     "before": "Antes do primeiro capítulo",
     "empty": "Ainda não há capítulos. Adicione o primeiro para começar a sua história.",
-    "addChapter": "Adicionar capítulo",
-    "addMilestone": "Adicionar marco",
+    "add": "Adicionar à história",
+    "addMenu": {
+      "chapter": "Capítulo",
+      "milestone": "Marco"
+    },
     "addMilestoneHere": "Adicionar um marco a este capítulo",
     "addMomentHere": "Adicionar um momento a este capítulo",
     "emptyChapter": "Nada aqui ainda",

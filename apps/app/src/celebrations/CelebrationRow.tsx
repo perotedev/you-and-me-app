@@ -9,7 +9,7 @@ import { ICONS, type IconName } from '@/components/icons';
 import { useLocale } from '@/i18n';
 import type { MediaItem } from '@/media';
 import { MOMENT } from '@/moments';
-import { RemotePhoto } from '@/photos';
+import { GALLERY, RemotePhoto } from '@/photos';
 import { MILESTONE, STORY } from '@/story';
 import { type Palette, useTheme, useThemedStyles } from '@/theme';
 
@@ -27,7 +27,7 @@ const ICON_BY_TYPE: Record<Celebration['type'], IconName> = {
 
 interface Props {
   celebration: Celebration;
-  /** The entry's cover, when it has photos. */
+  /** The entry's cover, or today's couple photo for a date without its own entry. */
   cover?: MediaItem;
   coverUrls: Map<string, string>;
   coversReady: boolean;
@@ -37,7 +37,8 @@ interface Props {
 
 /**
  * One celebration: cover or icon, its text and, for upcoming dates, the date. A moment or
- * milestone opens; a chapter's date opens the Story tab.
+ * milestone opens; a chapter's date opens the Story tab; another date with a photo opens the
+ * Gallery.
  */
 export function CelebrationRow({ celebration, cover, coverUrls, coversReady, showDate }: Props) {
   const styles = useThemedStyles(makeStyles);
@@ -54,8 +55,16 @@ export function CelebrationRow({ celebration, cover, coverUrls, coversReady, sho
   const coverUri = cover ? coverUrls.get(cover.id) : undefined;
   const testID = `celebration-${celebration.key}`;
 
+  // A moment or milestone opens itself; a chapter's anniversary opens the Story tab; any other
+  // date (mesversário, day count, couple's day) opens the Gallery when it shows a photo.
+  const ownEntry = entry && (entry.table !== 'chapter' || celebration.type === 'anniversary');
+  const opens = Boolean(ownEntry) || Boolean(cover);
+
   function open() {
-    if (!entry) return;
+    if (!ownEntry) {
+      if (cover) router.navigate(GALLERY);
+      return;
+    }
     if (entry.table === 'moment') router.push({ pathname: MOMENT, params: { id: entry.id } });
     else if (entry.table === 'milestone') {
       router.push({ pathname: MILESTONE, params: { id: entry.id } });
@@ -84,7 +93,7 @@ export function CelebrationRow({ celebration, cover, coverUrls, coversReady, sho
     </>
   );
 
-  return entry ? (
+  return opens ? (
     <Pressable
       accessibilityRole="link"
       accessibilityLabel={date ? `${text}, ${date}` : text}
