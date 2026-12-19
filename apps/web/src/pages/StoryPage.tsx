@@ -12,8 +12,9 @@ import type { Couple } from '@/auth/AuthProvider';
 import { FadeIn } from '@/components/bits/FadeIn';
 import { Icon } from '@/components/icons';
 import { Photo } from '@/components/Photo';
+import { usePhotoViewer } from '@/components/PhotoViewer';
 import { StatusView } from '@/components/StatusView';
-import type { Milestone, Moment } from '@/data/story';
+import type { Milestone, Moment, Photo as StoryPhoto } from '@/data/story';
 import { useCoupleData } from '@/data/useCoupleData';
 import { useSignedUrls, type SignedUrls } from '@/data/useSignedUrls';
 import { dateFromIso } from '@/lib/dates';
@@ -22,21 +23,63 @@ import { numberLocale } from '@/i18n';
 const MEDIA_BUCKET = 'media';
 
 type Entry = StoryEntry<Milestone, Moment>;
+type OpenPhotos = (photos: StoryPhoto[], index: number) => void;
 
-function EntryRow({ entry, thumbs }: { entry: Entry; thumbs: SignedUrls }) {
+/** A row's photo, as a button that opens the entry's photos in the viewer. */
+function Cover({
+  photos,
+  thumbs,
+  name,
+  icon,
+  onOpen,
+}: {
+  photos: StoryPhoto[];
+  thumbs: SignedUrls;
+  name: string;
+  icon: 'star' | 'heart';
+  onOpen: OpenPhotos;
+}) {
+  const { t } = useTranslation();
+  const cover = photos[0];
+  if (!cover) {
+    return (
+      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-tint text-accent">
+        <Icon name={icon} />
+      </div>
+    );
+  }
+  const url = thumbs.urls.get(cover.thumbKey);
+  return (
+    <button
+      type="button"
+      onClick={() => onOpen(photos, 0)}
+      aria-label={t('gallery.openEntry', { name })}
+      className="shrink-0 rounded-2xl transition-transform hover:scale-105"
+    >
+      <Photo src={url} failed={thumbs.ready && !url} className="h-14 w-14 rounded-2xl" />
+    </button>
+  );
+}
+
+function EntryRow({
+  entry,
+  thumbs,
+  onOpen,
+}: {
+  entry: Entry;
+  thumbs: SignedUrls;
+  onOpen: OpenPhotos;
+}) {
   const { t } = useTranslation();
   const date = (iso: string) => formatDate(dateFromIso(iso), 'long', numberLocale());
   if (entry.kind === 'milestone') {
     const milestone = entry.milestone;
+    const name = milestone.title ?? t(milestoneKindKey(milestone.kind));
     return (
       <div className="card flex items-center gap-3 p-3">
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-tint text-accent">
-          <Icon name="star" />
-        </div>
+        <Cover photos={milestone.photos} thumbs={thumbs} name={name} icon="star" onOpen={onOpen} />
         <div className="min-w-0">
-          <p className="truncate font-semibold text-ink">
-            {milestone.title ?? t(milestoneKindKey(milestone.kind))}
-          </p>
+          <p className="truncate font-semibold text-ink">{name}</p>
           <p className="text-sm text-muted">{date(milestone.happenedOn)}</p>
           {milestone.note ? <p className="mt-0.5 text-sm text-muted">{milestone.note}</p> : null}
         </div>
@@ -44,17 +87,15 @@ function EntryRow({ entry, thumbs }: { entry: Entry; thumbs: SignedUrls }) {
     );
   }
   const moment = entry.moment;
-  const cover = moment.photos[0];
-  const url = cover ? thumbs.urls.get(cover.thumbKey) : undefined;
   return (
     <div className="card flex items-center gap-3 p-3">
-      {cover ? (
-        <Photo src={url} failed={thumbs.ready && !url} className="h-14 w-14 shrink-0 rounded-2xl" />
-      ) : (
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-tint text-accent">
-          <Icon name="heart" />
-        </div>
-      )}
+      <Cover
+        photos={moment.photos}
+        thumbs={thumbs}
+        name={moment.title}
+        icon="heart"
+        onOpen={onOpen}
+      />
       <div className="min-w-0">
         <p className="truncate font-semibold text-ink">{moment.title}</p>
         <p className="text-sm text-muted">
@@ -75,6 +116,7 @@ function EntryRow({ entry, thumbs }: { entry: Entry; thumbs: SignedUrls }) {
 export function StoryPage({ couple }: { couple: Couple }) {
   const { t } = useTranslation();
   const state = useCoupleData(couple.id);
+  const viewer = usePhotoViewer();
   const data = state.status === 'ready' ? state.data : null;
   const thumbs = useSignedUrls(
     MEDIA_BUCKET,
@@ -97,6 +139,7 @@ export function StoryPage({ couple }: { couple: Couple }) {
 
   return (
     <div className="flex flex-col gap-5">
+      {viewer.element}
       <header>
         <h1 className="font-display text-4xl font-bold text-ink">{t('story.title')}</h1>
         <p className="mt-2 pill w-fit">{t('web.story.readOnly')}</p>
@@ -131,6 +174,7 @@ export function StoryPage({ couple }: { couple: Couple }) {
                     key={entry.kind === 'moment' ? entry.moment.id : entry.milestone.id}
                     entry={entry}
                     thumbs={thumbs}
+                    onOpen={viewer.open}
                   />
                 ))}
               </div>
@@ -152,6 +196,7 @@ export function StoryPage({ couple }: { couple: Couple }) {
                   key={entry.kind === 'moment' ? entry.moment.id : entry.milestone.id}
                   entry={entry}
                   thumbs={thumbs}
+                  onOpen={viewer.open}
                 />
               ))}
             </div>

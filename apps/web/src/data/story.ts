@@ -2,11 +2,14 @@ import type { ChapterKind, MilestoneKind } from 'shared';
 
 import { supabase } from '@/lib/supabase';
 
-const MEDIA = 'id, thumb_key, created_at';
+const MEDIA = 'id, thumb_key, storage_key, storage_provider, created_at';
 
 export interface Photo {
   id: string;
   thumbKey: string;
+  storageKey: string;
+  /** Where the full photo is kept; thumbnails are always in Supabase Storage. */
+  provider: 'supabase' | 'gdrive';
 }
 
 export interface Chapter {
@@ -46,13 +49,20 @@ export interface CoupleData {
 interface MediaRow {
   id: string;
   thumb_key: string;
+  storage_key: string;
+  storage_provider: string;
   created_at: string;
 }
 
 function photos(rows: MediaRow[]): Photo[] {
   return [...rows]
     .sort((a, b) => a.created_at.localeCompare(b.created_at))
-    .map((row) => ({ id: row.id, thumbKey: row.thumb_key }));
+    .map((row) => ({
+      id: row.id,
+      thumbKey: row.thumb_key,
+      storageKey: row.storage_key,
+      provider: row.storage_provider === 'gdrive' ? ('gdrive' as const) : ('supabase' as const),
+    }));
 }
 
 /** The couple's chapters, milestones and moments with their photos; throws on failure. */

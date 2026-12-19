@@ -38,8 +38,16 @@
 - [x] 6.1 Document the web app in the README (commands, env) and the Cloudflare Pages, VAPID and redirect URL steps in `docs/external-services.md`; verify the documented commands run as written.
 - [x] 6.2 With the user's approval: push the migration to the cloud and deploy `send-test-push`; verify with read-only queries (table, RLS, policies) and a 401 from the function without a session.
 - [ ] 6.3 The user creates the Pages project, sets the build variables and VAPID secrets, and adds the Pages address to the Auth redirect URLs; verify the deployed site loads over HTTPS, signs in, and passes the installability check.
-- [ ] 6.4 The couple tests on Android and iPhone: install, e-mail code, Google inside the installed app, push arriving with the app closed, photo date and location, and the look. Record each answer in `openspec/changes/web-pwa-proof-of-concept/evaluation.md`.
+- [ ] 6.4 The couple tests on Android and iPhone: install, e-mail code, Google inside the installed app, push arriving with the app closed, photo date and location, the gallery, the photo viewer, Settings, and the look. Record each answer in `openspec/changes/web-pwa-proof-of-concept/evaluation.md`.
 - [ ] 6.5 Run `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm format:check`, `pnpm supabase test db` and `node scripts/check-secrets.mjs --all`, and confirm they all pass.
+
+## 7. Gallery, photo viewer and Settings
+
+- [x] 7.1 Add the `web.*` keys for the gallery, the viewer and Settings (reusing the app's `settings.*`, `profile.*`, `appearance.*` and `account.*` keys where they fit) in en, pt-BR and es; verify `pnpm lint` and the shared catalog tests pass.
+- [x] 7.2 Photo viewer: full links (Supabase signed, Drive through `media-view-links`), thumbnail plus skeleton while loading, close and Esc, previous and next by arrows, buttons and drag, focus handling, reduced motion, "not available"; open it from the Home recent photos and the Story thumbnails. Verify in the browser with Bruna.
+- [x] 7.3 Gallery as the Photos tab: `gallery_page` with 60 per page, more on scroll, skeletons, empty state, viewer. Verify with Bruna that the order matches the Expo gallery.
+- [x] 7.4 Settings replacing the App page: name, language, appearance, monthiversary and e-mail reminders, install help, push test, photo check section, signed in as and sign out, and the "change these in the app" list. Verify each change locally (and in the database) with Bruna.
+- [x] 7.5 Tabs Home, Story, Photos, Settings; `/app` redirects to `/settings`; the photo check route is removed. Verify `pnpm typecheck`, `pnpm lint`, `pnpm test` and `pnpm --filter web build` pass.
 
 ## Workflow follow-up
 

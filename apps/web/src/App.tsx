@@ -5,10 +5,10 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
 import { Layout } from '@/components/Layout';
 import { supabase } from '@/lib/supabase';
-import { AppPage } from '@/pages/AppPage';
 import { AuthCallback } from '@/pages/AuthCallback';
+import { GalleryPage } from '@/pages/GalleryPage';
 import { HomePage } from '@/pages/HomePage';
-import { PhotoCheckPage } from '@/pages/PhotoCheckPage';
+import { SettingsPage } from '@/pages/SettingsPage';
 import { SignInPage } from '@/pages/SignInPage';
 import { StoryPage } from '@/pages/StoryPage';
 import { applyPalette } from '@/theme';
@@ -82,8 +82,9 @@ function AppRoutes() {
       <Route element={<Layout />}>
         <Route index element={<HomePage couple={couple} />} />
         <Route path="story" element={<StoryPage couple={couple} />} />
-        <Route path="photos" element={<PhotoCheckPage />} />
-        <Route path="app" element={<AppPage couple={couple} />} />
+        <Route path="photos" element={<GalleryPage couple={couple} />} />
+        <Route path="settings" element={<SettingsPage couple={couple} />} />
+        <Route path="app" element={<Navigate to="/settings" replace />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

@@ -10,9 +10,10 @@ import BlurText from '@/components/bits/react-bits/BlurText';
 import CountUp from '@/components/bits/react-bits/CountUp';
 import { Icon } from '@/components/icons';
 import { Photo } from '@/components/Photo';
+import { usePhotoViewer } from '@/components/PhotoViewer';
 import { StatusView } from '@/components/StatusView';
 import { celebrationText, nextCelebration } from '@/data/celebrations';
-import type { CoupleData, Moment } from '@/data/story';
+import type { CoupleData, Moment, Photo as StoryPhoto } from '@/data/story';
 import { useCoupleData } from '@/data/useCoupleData';
 import { useSignedUrls } from '@/data/useSignedUrls';
 import { dateFromIso, daysBetween } from '@/lib/dates';
@@ -167,7 +168,14 @@ function NextDate({ data }: { data: CoupleData }) {
   );
 }
 
-function RecentMoments({ moments }: { moments: Moment[] }) {
+function RecentMoments({
+  moments,
+  onOpen,
+}: {
+  moments: Moment[];
+  onOpen: (photos: StoryPhoto[], index: number) => void;
+}) {
+  const { t } = useTranslation();
   const recent = [...moments]
     .filter((moment) => moment.photos.length > 0)
     .sort((a, b) => b.happenedOn.localeCompare(a.happenedOn))
@@ -182,9 +190,12 @@ function RecentMoments({ moments }: { moments: Moment[] }) {
       {recent.map((moment, index) => {
         const key = moment.photos[0]?.thumbKey ?? '';
         return (
-          <figure
+          <button
+            type="button"
             key={moment.id}
-            className="w-28 rounded-md bg-white p-1.5 pb-3 shadow-lg"
+            onClick={() => onOpen(moment.photos, 0)}
+            aria-label={t('gallery.openEntry', { name: moment.title })}
+            className="w-28 rounded-md bg-white p-1.5 pb-3 text-left shadow-lg transition-transform hover:scale-105"
             style={{ transform: `rotate(${(index - 1) * 4}deg)` }}
           >
             <Photo
@@ -192,10 +203,10 @@ function RecentMoments({ moments }: { moments: Moment[] }) {
               failed={thumbs.ready && !thumbs.urls.get(key)}
               className="aspect-square w-full rounded-sm"
             />
-            <figcaption className="mt-1.5 truncate text-center text-xs font-semibold text-ink">
+            <span className="mt-1.5 block truncate text-center text-xs font-semibold text-ink">
               {moment.title}
-            </figcaption>
-          </figure>
+            </span>
+          </button>
         );
       })}
     </div>
@@ -204,9 +215,11 @@ function RecentMoments({ moments }: { moments: Moment[] }) {
 
 export function HomePage({ couple }: { couple: Couple }) {
   const state = useCoupleData(couple.id);
+  const viewer = usePhotoViewer();
   if (state.status !== 'ready') return <StatusView state={state} />;
   return (
     <div className="flex flex-col gap-4">
+      {viewer.element}
       <FadeIn>
         <Hero couple={couple} data={state.data} />
       </FadeIn>
@@ -214,7 +227,7 @@ export function HomePage({ couple }: { couple: Couple }) {
         <NextDate data={state.data} />
       </FadeIn>
       <FadeIn delay={0.2}>
-        <RecentMoments moments={state.data.moments} />
+        <RecentMoments moments={state.data.moments} onOpen={viewer.open} />
       </FadeIn>
     </div>
   );

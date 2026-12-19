@@ -1,0 +1,210 @@
+import { AnimatePresence, motion, useReducedMotion, type PanInfo } from 'motion/react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
+
+import { fetchFullLinks, type FullLinks } from '@/data/fullPhotos';
+import type { Photo } from '@/data/story';
+import { useSignedUrls } from '@/data/useSignedUrls';
+
+const MEDIA_BUCKET = 'media';
+/** How far (px) or how fast (px/s) a drag must go to change photo. */
+const SWIPE_DISTANCE = 80;
+const SWIPE_SPEED = 500;
+const DRAG_AXIS = 'x';
+const NEXT_KEYS = new Set(['ArrowRight']);
+const PREVIOUS_KEYS = new Set(['ArrowLeft']);
+const CLOSE_KEY = 'Escape';
+
+export interface ViewerList {
+  photos: Photo[];
+  index: number;
+}
+
+interface Props extends ViewerList {
+  onClose: () => void;
+}
+
+function Arrow({ direction }: { direction: 'left' | 'right' }) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d={direction === 'left' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} />
+    </svg>
+  );
+}
+
+/** Full-size photos over the page: swipe, arrow keys or buttons to move, Esc to close. */
+function Viewer({ photos, index: start, onClose }: Props) {
+  const { t } = useTranslation();
+  const reduced = useReducedMotion();
+  const [index, setIndex] = useState(start);
+  const [links, setLinks] = useState<FullLinks>(() => new Map());
+  const [loaded, setLoaded] = useState<Set<string>>(() => new Set());
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const thumbs = useSignedUrls(
+    MEDIA_BUCKET,
+    photos.map((photo) => photo.thumbKey),
+  );
+  const photo = photos[index];
+  const count = photos.length;
+
+  const go = useCallback(
+    (step: number) => setIndex((current) => Math.min(Math.max(current + step, 0), count - 1)),
+    [count],
+  );
+
+  // The shown photo and its neighbours, each fetched once.
+  useEffect(() => {
+    const wanted = [photos[index - 1], photos[index], photos[index + 1]].filter(
+      (item): item is Photo => item !== undefined && !links.has(item.id),
+    );
+    if (wanted.length === 0) return;
+    let active = true;
+    void fetchFullLinks(wanted).then((fetched) => {
+      if (active) setLinks((current) => new Map([...current, ...fetched]));
+    });
+    return () => {
+      active = false;
+    };
+  }, [index, photos, links]);
+
+  // Focus moves into the dialog, the page behind stops scrolling, and focus returns on close.
+  useEffect(() => {
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeRef.current?.focus();
+    return () => {
+      document.body.style.overflow = overflow;
+      previous?.focus();
+    };
+  }, []);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === CLOSE_KEY) onClose();
+      else if (NEXT_KEYS.has(event.key)) go(1);
+      else if (PREVIOUS_KEYS.has(event.key)) go(-1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [go, onClose]);
+
+  function onDragEnd(_event: unknown, info: PanInfo) {
+    if (info.offset.x < -SWIPE_DISTANCE || info.velocity.x < -SWIPE_SPEED) go(1);
+    else if (info.offset.x > SWIPE_DISTANCE || info.velocity.x > SWIPE_SPEED) go(-1);
+  }
+
+  if (!photo) return null;
+  const full = links.get(photo.id);
+  const thumb = thumbs.urls.get(photo.thumbKey);
+  const showsFull = typeof full === 'string' && loaded.has(photo.id);
+  const failed = full === null;
+
+  return (
+    <motion.div
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('web.viewer.label')}
+      className="fixed inset-0 z-50 flex flex-col bg-black/95 text-white"
+      initial={reduced ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={reduced ? { opacity: 1 } : { opacity: 0 }}
+    >
+      <div className="flex items-center justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2">
+        <p className="text-sm font-semibold text-white/80 tabular-nums" aria-live="polite">
+          {count > 1 ? t('web.viewer.position', { index: index + 1, total: count }) : null}
+        </p>
+        <button
+          ref={closeRef}
+          type="button"
+          onClick={onClose}
+          aria-label={t('actions.close')}
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-2xl"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <div className="relative flex flex-1 items-center justify-center overflow-hidden">
+        <motion.div
+          key={photo.id}
+          className="relative flex h-full w-full items-center justify-center px-2"
+          drag={count > 1 ? DRAG_AXIS : false}
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={0.6}
+          onDragEnd={onDragEnd}
+          initial={reduced ? false : { opacity: 0.4 }}
+          animate={{ opacity: 1 }}
+        >
+          {failed ? (
+            <p className="max-w-xs text-center text-white/80">
+              {photo.provider === 'gdrive' ? t('moments.gallery.unavailable') : t('web.error')}
+            </p>
+          ) : (
+            <>
+              {!showsFull && thumb ? (
+                <img
+                  src={thumb}
+                  alt=""
+                  className="absolute max-h-full max-w-full object-contain blur-sm"
+                />
+              ) : null}
+              {!showsFull ? (
+                <div className="skeleton absolute h-16 w-16 rounded-full opacity-60" aria-hidden />
+              ) : null}
+              {typeof full === 'string' ? (
+                <img
+                  src={full}
+                  alt=""
+                  draggable={false}
+                  onLoad={() => setLoaded((current) => new Set(current).add(photo.id))}
+                  onError={() => setLinks((current) => new Map(current).set(photo.id, null))}
+                  className={`relative max-h-full max-w-full object-contain select-none ${showsFull ? 'opacity-100' : 'opacity-0'}`}
+                />
+              ) : null}
+            </>
+          )}
+        </motion.div>
+        {index > 0 ? (
+          <button
+            type="button"
+            onClick={() => go(-1)}
+            aria-label={t('actions.previous')}
+            className="absolute left-2 flex h-11 w-11 items-center justify-center rounded-full bg-white/10"
+          >
+            <Arrow direction="left" />
+          </button>
+        ) : null}
+        {index < count - 1 ? (
+          <button
+            type="button"
+            onClick={() => go(1)}
+            aria-label={t('actions.next')}
+            className="absolute right-2 flex h-11 w-11 items-center justify-center rounded-full bg-white/10"
+          >
+            <Arrow direction="right" />
+          </button>
+        ) : null}
+      </div>
+      <div className="h-[max(1rem,env(safe-area-inset-bottom))]" />
+    </motion.div>
+  );
+}
+
+/** One viewer for a page: `open(photos, index)` shows it, `element` goes anywhere in the page. */
+export function usePhotoViewer() {
+  const [list, setList] = useState<ViewerList | null>(null);
+  const open = useCallback((photos: Photo[], index: number) => {
+    if (photos.length > 0) setList({ photos, index });
+  }, []);
+  const close = useCallback(() => setList(null), []);
+  const element = createPortal(
+    <AnimatePresence>
+      {list ? (
+        <Viewer key="viewer" photos={list.photos} index={list.index} onClose={close} />
+      ) : null}
+    </AnimatePresence>,
+    document.body,
+  );
+  return { open, element };
+}

@@ -31,8 +31,17 @@ and the visual work goes to the Expo app instead.
     Z days" since the first chapter, a live clock, and the next special date.
   - The Story timeline, read only, in the new soft style (gradient background, tinted
     cards, serif titles, photo thumbnails with skeletons).
-  - A photo check: the member picks photos, and the page shows whether each one still has
-    its date and its location. It runs only in the browser and uploads nothing.
+  - A photo viewer: tapping a photo on the Home, the Story or the gallery opens it full
+    size, with the other photos of the same list a swipe away.
+  - The gallery, read only, as the Photos tab: the couple's photos newest first, a page at
+    a time, as in the app's Gallery tab.
+  - Settings, replacing the first "App" tab: the member's name, language, appearance
+    (palette), celebration reminders (monthiversary and e-mail), install help, the push
+    test, the photo check and sign-out. The rest of the app's Settings stays in the app,
+    and the page says so.
+  - A photo check, as a small temporary section of Settings: the member picks photos, and
+    the page shows whether each one still has its date and its location. It runs only in
+    the browser and uploads nothing.
   - Install help: an install button where the browser offers one (Android), and the steps
     for iPhone (Share → Add to Home Screen).
   - A push test: turn on notifications on this device, then send a test notification to
@@ -42,16 +51,17 @@ and the visual work goes to the Expo app instead.
 - Hosting on Cloudflare Pages (free plan, `*.pages.dev` address), built from GitHub on
   each push. The page asks search engines not to index it.
 
-Out of scope: creating or editing anything (chapters, milestones, moments, photos),
-uploads, the gallery, settings, celebrations e-mails, invites, Drive, and a custom
-domain. The proof of concept does not replace the Expo app, and nobody is moved off it.
+Out of scope: creating or editing chapters, milestones, moments and photos; uploads,
+including the profile photo; editing or leaving the couple; invites; connecting Google
+Drive; deleting the account; celebration reminders on the device; and a custom domain. The proof of concept does not replace the Expo app, and nobody is moved off it.
 
 ## Capabilities
 
 ### New Capabilities
 
 - `web-preview`: the installable web preview of the app: sign-in, the "together" Home,
-  the read-only Story, the photo check and install help.
+  the read-only Story and gallery, the photo viewer, Settings (simple profile settings,
+  install help, the photo check and sign-out).
 - `web-push`: registering a device for web push and sending a test notification to the
   member's own devices.
 
@@ -74,6 +84,11 @@ None. The Expo app and its specs do not change.
 - **External setup by the user:** a Cloudflare account with a Pages project linked to the
   GitHub repository and three public build variables; VAPID keys generated locally and set
   as Supabase secrets; the Pages address added to Supabase Auth's redirect URLs.
+- **Data the preview writes:** besides push registrations, only the member's own simple
+  profile settings (name, palette, monthiversary and e-mail reminders), with the same
+  `profiles` updates and RLS as the app. The gallery and the viewer use what the app
+  already has: the `gallery_page` function and the `media-view-links` Edge Function for
+  full photos kept in Drive. No new migration or function for these.
 - **RLS:** a new table with RLS on: members see, add and delete only their own
   subscriptions in their own couple. The function reads subscriptions with the service
   role, only for the caller.
@@ -81,7 +96,8 @@ None. The Expo app and its specs do not change.
   services); no AI calls; storage and bandwidth as in the app (thumbnails through the same
   short-lived links). No change to the Supabase plan.
 - **Privacy:** the site is public, but every piece of data still comes through the
-  member's own session and RLS, as in the app. The photo check reads metadata in the
+  member's own session and RLS, as in the app. Full-size photo links are short-lived, as
+  in the app. The photo check reads metadata in the
   browser only and does not send or store photos, dates or locations, and never shows
   coordinates. Push subscription endpoints are treated like tokens: never logged.
 

@@ -565,7 +565,7 @@
       "home": "Home",
       "story": "Story",
       "photos": "Photos",
-      "app": "App"
+      "settings": "Settings"
     },
     "signIn": {
       "title": "Welcome",
@@ -600,6 +600,22 @@
       "empty": "No chapters yet.",
       "photos_one": "{{count}} photo",
       "photos_other": "{{count}} photos"
+    },
+    "gallery": {
+      "empty": "No photos yet. Photos are added in the app.",
+      "more": "Loading more photos…"
+    },
+    "viewer": {
+      "label": "Photo viewer",
+      "position": "{{index}} of {{total}}"
+    },
+    "settings": {
+      "inApp": {
+        "title": "Change these in the app",
+        "items": "Profile photo, your couple and invites, Google Drive, celebration reminders on the device, and deleting the account."
+      },
+      "saved": "Saved.",
+      "photoCheckNote": "A temporary test for this preview."
     },
     "photos": {
       "title": "Photo check",

@@ -1,0 +1,474 @@
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useTranslation } from 'react-i18next';
+import {
+  displayNameSchema,
+  formErrorKey,
+  GENDERS,
+  LOCALE_NAMES,
+  parseGender,
+  SUPPORTED_LOCALES,
+  type Gender,
+  type LocaleChoice,
+  type Tables,
+} from 'shared';
+
+import { useAuth, type Couple } from '@/auth/AuthProvider';
+import { FadeIn } from '@/components/bits/FadeIn';
+import { languageChoice, setLanguageChoice } from '@/i18n';
+import {
+  canPromptInstall,
+  isIos,
+  isIosSafari,
+  isStandalone,
+  promptInstall,
+  subscribeInstall,
+} from '@/lib/install';
+import { supabase } from '@/lib/supabase';
+import {
+  currentSubscription,
+  pushSupport,
+  sendTest,
+  turnOff,
+  turnOn,
+  type TestResult,
+} from '@/push/push';
+
+import { PhotoCheck } from './PhotoCheck';
+
+function InstallCard() {
+  const { t } = useTranslation();
+  const canPrompt = useSyncExternalStore(subscribeInstall, canPromptInstall);
+  const installed = useSyncExternalStore(subscribeInstall, isStandalone);
+
+  let body: React.ReactNode;
+  if (installed) {
+    body = <p className="text-ink">{t('web.install.installed')}</p>;
+  } else if (isIos()) {
+    body = isIosSafari() ? (
+      <>
+        <p className="font-semibold text-ink">{t('web.install.iosTitle')}</p>
+        <ol className="list-decimal space-y-1 pl-5 text-ink">
+          <li>{t('web.install.iosStep1')}</li>
+          <li>{t('web.install.iosStep2')}</li>
+          <li>{t('web.install.iosStep3')}</li>
+        </ol>
+      </>
+    ) : (
+      <p className="text-ink">{t('web.install.iosNotSafari')}</p>
+    );
+  } else if (canPrompt) {
+    body = (
+      <button type="button" className="btn w-fit" onClick={() => void promptInstall()}>
+        {t('web.install.button')}
+      </button>
+    );
+  } else {
+    body = <p className="text-ink">{t('web.install.otherBrowser')}</p>;
+  }
+
+  return (
+    <section className="card flex flex-col gap-3 p-5">
+      <h2 className="font-display text-2xl font-bold text-ink">{t('web.install.title')}</h2>
+      {!installed && <p className="text-muted">{t('web.install.hint')}</p>}
+      {body}
+    </section>
+  );
+}
+
+type PushState = 'checking' | 'on' | 'off' | 'denied';
+
+function testMessage(result: TestResult, t: ReturnType<typeof useTranslation>['t']): string {
+  if (result === 'too-soon') return t('web.push.tooSoon');
+  if (result === 'not-configured') return t('web.push.notConfigured');
+  if (result === 'error') return t('web.error');
+  return t('web.push.sent', { count: result.sent });
+}
+
+function PushCard({ couple }: { couple: Couple }) {
+  const { t } = useTranslation();
+  const support = pushSupport();
+  const [state, setState] = useState<PushState>('checking');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (support !== 'ok') return;
+    let active = true;
+    void currentSubscription().then((subscription) => {
+      if (!active) return;
+      if (Notification.permission === 'denied') setState('denied');
+      else setState(subscription ? 'on' : 'off');
+    });
+    return () => {
+      active = false;
+    };
+  }, [support]);
+
+  async function onToggle() {
+    setBusy(true);
+    setMessage(null);
+    if (state === 'on') {
+      await turnOff();
+      setState('off');
+    } else {
+      const result = await turnOn(couple.id);
+      if (result === 'error') setMessage(t('web.error'));
+      else setState(result);
+    }
+    setBusy(false);
+  }
+
+  async function onTest() {
+    setBusy(true);
+    setMessage(testMessage(await sendTest(), t));
+    setBusy(false);
+  }
+
+  let body: React.ReactNode;
+  if (support === 'not-configured')
+    body = <p className="text-ink">{t('web.push.notConfigured')}</p>;
+  else if (support === 'install-first')
+    body = <p className="text-ink">{t('web.push.installFirst')}</p>;
+  else if (support === 'unsupported')
+    body = <p className="text-ink">{t('web.push.unsupported')}</p>;
+  else if (state === 'checking') body = <div className="skeleton h-12 rounded-2xl" />;
+  else if (state === 'denied') body = <p className="text-ink">{t('web.push.denied')}</p>;
+  else {
+    body = (
+      <>
+        <p className="text-ink">{state === 'on' ? t('web.push.on') : t('web.push.off')}</p>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            className={state === 'on' ? 'btn-soft' : 'btn'}
+            disabled={busy}
+            onClick={() => void onToggle()}
+          >
+            {state === 'on' ? t('web.push.turnOff') : t('web.push.turnOn')}
+          </button>
+          {state === 'on' && (
+            <button type="button" className="btn" disabled={busy} onClick={() => void onTest()}>
+              {t('web.push.sendTest')}
+            </button>
+          )}
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <section className="card flex flex-col gap-3 p-5">
+      <h2 className="font-display text-2xl font-bold text-ink">{t('web.push.title')}</h2>
+      <p className="text-muted">{t('web.push.intro')}</p>
+      {body}
+      {message && (
+        <p role="status" className="rounded-2xl bg-tint px-4 py-3 text-sm text-accent">
+          {message}
+        </p>
+      )}
+    </section>
+  );
+}
+
+const INPUT =
+  'rounded-2xl border border-line bg-white px-4 py-3 text-ink outline-none focus:border-accent';
+const NAME_FIELD = 'display-name';
+const GENDER_KEYS = {
+  male: 'appearance.male',
+  female: 'appearance.female',
+  other: 'appearance.other',
+} as const satisfies Record<Gender, string>;
+
+/** The profile fields the preview may change; the rest stays in the app. */
+type ProfileChanges = Partial<
+  Pick<
+    Tables<'profiles'>,
+    'display_name' | 'gender' | 'celebrate_monthiversary' | 'celebration_email'
+  >
+>;
+
+/** Saves the member's own profile row, as the app does, then reloads it. */
+function useSaveProfile() {
+  const auth = useAuth();
+  const [busy, setBusy] = useState(false);
+  async function save(changes: ProfileChanges): Promise<boolean> {
+    const userId = auth?.session?.user.id;
+    if (!supabase || !userId) return false;
+    setBusy(true);
+    const { error } = await supabase.from('profiles').update(changes).eq('id', userId);
+    if (!error) await auth.refresh();
+    setBusy(false);
+    return error === null;
+  }
+  return { save, busy };
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="card flex flex-col gap-3 p-5">
+      <h2 className="font-display text-2xl font-bold text-ink">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function ProfileSection() {
+  const { t } = useTranslation();
+  const auth = useAuth();
+  const { save, busy } = useSaveProfile();
+  const current = auth?.profile?.display_name ?? '';
+  const [name, setName] = useState(current);
+  const [message, setMessage] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  async function onSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    setMessage(null);
+    const parsed = displayNameSchema.safeParse({ displayName: name });
+    if (!parsed.success) {
+      setFailed(true);
+      setMessage(t(formErrorKey(parsed.error.issues[0]?.message)));
+      return;
+    }
+    const ok = await save({ display_name: parsed.data.displayName });
+    setFailed(!ok);
+    setMessage(ok ? t('web.settings.saved') : t('profile.errors.nameFailed'));
+  }
+
+  return (
+    <Section title={t('profile.title')}>
+      <form className="flex flex-col gap-3" onSubmit={(event) => void onSubmit(event)}>
+        <label className="text-sm font-semibold text-ink" htmlFor={NAME_FIELD}>
+          {t('profile.nameLabel')}
+        </label>
+        <input
+          id={NAME_FIELD}
+          className={INPUT}
+          autoComplete="name"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+        <button type="submit" className="btn w-fit" disabled={busy || name.trim() === current}>
+          {t('profile.save')}
+        </button>
+        {message ? (
+          <p role="status" className={`text-sm ${failed ? 'text-accent' : 'text-muted'}`}>
+            {message}
+          </p>
+        ) : null}
+      </form>
+    </Section>
+  );
+}
+
+function Choice({
+  selected,
+  onSelect,
+  disabled = false,
+  lang,
+  children,
+}: {
+  selected: boolean;
+  onSelect: () => void;
+  disabled?: boolean;
+  lang?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      lang={lang}
+      disabled={disabled}
+      onClick={onSelect}
+      className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-left text-ink transition-colors ${
+        selected ? 'border-accent bg-tint' : 'border-line bg-white'
+      }`}
+    >
+      <span
+        aria-hidden="true"
+        className={`h-4 w-4 rounded-full border-2 ${selected ? 'border-accent bg-accent' : 'border-line'}`}
+      />
+      {children}
+    </button>
+  );
+}
+
+function LanguageSection() {
+  const { t } = useTranslation();
+  const [choice, setChoice] = useState<LocaleChoice>(languageChoice);
+  const options: { value: LocaleChoice; label: string; lang?: string }[] = [
+    { value: 'device', label: t('settings.language.useDevice') },
+    // Language names stay in their own language, whatever the active language is.
+    ...SUPPORTED_LOCALES.map((locale) => ({
+      value: locale,
+      label: LOCALE_NAMES[locale],
+      lang: locale,
+    })),
+  ];
+  return (
+    <Section title={t('settings.language.title')}>
+      <div
+        role="radiogroup"
+        aria-label={t('settings.language.title')}
+        className="flex flex-col gap-2"
+      >
+        {options.map((option) => (
+          <Choice
+            key={option.value}
+            selected={option.value === choice}
+            lang={option.lang}
+            onSelect={() => {
+              setChoice(option.value);
+              setLanguageChoice(option.value);
+            }}
+          >
+            {option.label}
+          </Choice>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+function AppearanceSection() {
+  const { t } = useTranslation();
+  const auth = useAuth();
+  const { save, busy } = useSaveProfile();
+  const [failed, setFailed] = useState(false);
+  const gender = parseGender(auth?.profile?.gender);
+  return (
+    <Section title={t('appearance.title')}>
+      <p className="text-muted">{t('appearance.hint')}</p>
+      <div role="radiogroup" aria-label={t('appearance.title')} className="flex flex-wrap gap-2">
+        {GENDERS.map((value) => (
+          <Choice
+            key={value}
+            selected={value === gender}
+            disabled={busy}
+            onSelect={() => {
+              if (value !== gender) void save({ gender: value }).then((ok) => setFailed(!ok));
+            }}
+          >
+            {t(GENDER_KEYS[value])}
+          </Choice>
+        ))}
+      </div>
+      {failed ? <p className="text-sm text-accent">{t('auth.errors.generic')}</p> : null}
+    </Section>
+  );
+}
+
+function Toggle({
+  label,
+  hint,
+  value,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  hint: string;
+  value: boolean;
+  disabled: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  return (
+    <label className="flex items-start justify-between gap-4">
+      <span>
+        <span className="block font-semibold text-ink">{label}</span>
+        <span className="block text-sm text-muted">{hint}</span>
+      </span>
+      <input
+        type="checkbox"
+        role="switch"
+        className="mt-1 h-6 w-6 shrink-0 accent-[var(--accent)]"
+        checked={value}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.checked)}
+      />
+    </label>
+  );
+}
+
+function CelebrationsSection() {
+  const { t } = useTranslation();
+  const auth = useAuth();
+  const { save, busy } = useSaveProfile();
+  const [failed, setFailed] = useState(false);
+  const change = (changes: ProfileChanges) => void save(changes).then((ok) => setFailed(!ok));
+  return (
+    <Section title={t('settings.celebrations.title')}>
+      <Toggle
+        label={t('settings.celebrations.monthiversary')}
+        hint={t('settings.celebrations.monthiversaryHint')}
+        value={auth?.profile?.celebrate_monthiversary ?? true}
+        disabled={busy}
+        onChange={(value) => change({ celebrate_monthiversary: value })}
+      />
+      <Toggle
+        label={t('settings.celebrations.email')}
+        hint={t('settings.celebrations.emailHint')}
+        value={auth?.profile?.celebration_email ?? true}
+        disabled={busy}
+        onChange={(value) => change({ celebration_email: value })}
+      />
+      {failed ? (
+        <p className="text-sm text-accent">{t('settings.celebrations.saveError')}</p>
+      ) : null}
+    </Section>
+  );
+}
+
+/** Signing out also turns this device's notifications off, so they stop with the session. */
+async function signOut() {
+  await turnOff().catch(() => undefined);
+  await supabase?.auth.signOut();
+}
+
+function AccountSection() {
+  const { t } = useTranslation();
+  const auth = useAuth();
+  return (
+    <Section title={t('account.title')}>
+      <p className="text-ink">
+        {t('account.signedInAs', { email: auth?.session?.user.email ?? '' })}
+      </p>
+      <button
+        type="button"
+        className="btn-soft w-full justify-center"
+        onClick={() => void signOut()}
+      >
+        {t('account.signOut')}
+      </button>
+    </Section>
+  );
+}
+
+/** The simple settings, install help, the push test, the photo check and sign-out. */
+export function SettingsPage({ couple }: { couple: Couple }) {
+  const { t } = useTranslation();
+  const sections = [
+    <ProfileSection key="profile" />,
+    <LanguageSection key="language" />,
+    <AppearanceSection key="appearance" />,
+    <CelebrationsSection key="celebrations" />,
+    <InstallCard key="install" />,
+    <PushCard key="push" couple={couple} />,
+    <PhotoCheck key="photos" />,
+    <Section key="in-app" title={t('web.settings.inApp.title')}>
+      <p className="text-muted">{t('web.settings.inApp.items')}</p>
+    </Section>,
+    <AccountSection key="account" />,
+  ];
+  return (
+    <div className="flex flex-col gap-4">
+      <h1 className="font-display text-4xl font-bold text-ink">{t('settings.title')}</h1>
+      {sections.map((section, index) => (
+        <FadeIn key={section.key} delay={Math.min(index, 4) * 0.04}>
+          {section}
+        </FadeIn>
+      ))}
+    </div>
+  );
+}

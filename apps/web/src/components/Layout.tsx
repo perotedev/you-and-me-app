@@ -3,11 +3,11 @@ import { NavLink, Outlet } from 'react-router';
 
 import { Icon, type IconName } from './icons';
 
-const TABS: { to: string; icon: IconName; label: 'home' | 'story' | 'photos' | 'app' }[] = [
+const TABS: { to: string; icon: IconName; label: 'home' | 'story' | 'photos' | 'settings' }[] = [
   { to: '/', icon: 'home', label: 'home' },
   { to: '/story', icon: 'story', label: 'story' },
   { to: '/photos', icon: 'photos', label: 'photos' },
-  { to: '/app', icon: 'app', label: 'app' },
+  { to: '/settings', icon: 'settings', label: 'settings' },
 ];
 
 /** The signed-in screens: content above a soft tab bar with a highlighted active tab. */

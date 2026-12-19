@@ -565,7 +565,7 @@
       "home": "Início",
       "story": "História",
       "photos": "Fotos",
-      "app": "App"
+      "settings": "Ajustes"
     },
     "signIn": {
       "title": "Boas-vindas",
@@ -600,6 +600,22 @@
       "empty": "Ainda não há capítulos.",
       "photos_one": "{{count}} foto",
       "photos_other": "{{count}} fotos"
+    },
+    "gallery": {
+      "empty": "Ainda não há fotos. As fotos são adicionadas no app.",
+      "more": "Carregando mais fotos…"
+    },
+    "viewer": {
+      "label": "Visualizador de fotos",
+      "position": "{{index}} de {{total}}"
+    },
+    "settings": {
+      "inApp": {
+        "title": "Altere no app",
+        "items": "Foto de perfil, o casal e convites, Google Drive, lembretes de comemoração no aparelho e excluir a conta."
+      },
+      "saved": "Salvo.",
+      "photoCheckNote": "Um teste temporário desta prévia."
     },
     "photos": {
       "title": "Teste de fotos",

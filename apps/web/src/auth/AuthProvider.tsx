@@ -1,7 +1,7 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-import { localeSchema, type Session, type Tables } from 'shared';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import type { Session, Tables } from 'shared';
 
-import { i18n } from '@/i18n';
+import { applyAccountLanguage } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 
 export type Profile = Tables<'profiles'>;
@@ -20,7 +20,12 @@ interface AuthState {
   couple: Couple | null | undefined;
 }
 
-const AuthContext = createContext<AuthState | null>(null);
+export interface AuthValue extends AuthState {
+  /** Loads the profile and couple again, after the member changes a setting. */
+  refresh: () => Promise<void>;
+}
+
+const AuthContext = createContext<AuthValue | null>(null);
 
 async function load(userId: string): Promise<Pick<AuthState, 'profile' | 'couple'>> {
   if (!supabase) return { profile: null, couple: null };
@@ -70,11 +75,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         void (async () => {
           const loaded = session ? await load(session.user.id) : { profile: null, couple: null };
           if (!active || event !== latest) return;
-          const locale = localeSchema.safeParse(loaded.profile?.locale);
-          if (locale.success && locale.data !== i18n.language) {
-            await i18n.changeLanguage(locale.data);
-            document.documentElement.lang = locale.data;
-          }
+          applyAccountLanguage(loaded.profile?.locale);
           setState({ session, ...loaded });
         })();
       }, 0);
@@ -85,10 +86,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  return <AuthContext.Provider value={state ?? null}>{children}</AuthContext.Provider>;
+  const userId = state?.session?.user.id;
+  const refresh = useCallback(async () => {
+    if (!userId) return;
+    const loaded = await load(userId);
+    // A failed reload keeps what is on screen instead of showing the error page.
+    setState((current) =>
+      current?.session?.user.id === userId
+        ? {
+            ...current,
+            profile: loaded.profile ?? current.profile,
+            couple: loaded.couple === undefined ? current.couple : loaded.couple,
+          }
+        : current,
+    );
+  }, [userId]);
+
+  return (
+    <AuthContext.Provider value={state ? { ...state, refresh } : null}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 /** The auth state, or null while it is still being read. */
-export function useAuth(): AuthState | null {
+export function useAuth(): AuthValue | null {
   return useContext(AuthContext);
 }

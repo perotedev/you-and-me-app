@@ -28,8 +28,8 @@
   - Does web push arrive on iPhone?
   - Does a photo picked in the browser keep its date and its GPS?
   - Does the new look feel right?
-- Keep the preview small and throwaway-safe: no writes to the couple's data, and no
-  change to the Expo app.
+- Keep the preview small and throwaway-safe: no writes to the couple's data except the
+  member's own simple profile settings (decision 9), and no change to the Expo app.
 
 **Non-Goals:**
 - No offline data. The service worker caches the app shell only, which installability
@@ -125,7 +125,8 @@ answer for iPhone, and the result is recorded in the evaluation.
 
 ### 6. Photo check
 
-An `<input type="file" accept="image/*" multiple>` hands `File` objects to `exifr`, which
+The photo check is a temporary section of Settings, not a tab: it only exists to answer
+the metadata question and is removed if the app migrates. An `<input type="file" accept="image/*" multiple>` hands `File` objects to `exifr`, which
 reads `DateTimeOriginal` (or `CreateDate`) and whether `latitude`/`longitude` exist. The
 page lists file name, date or "missing", and "location: present/missing". Nothing is
 uploaded, nothing is kept after the page closes, and coordinates are never rendered.
@@ -187,7 +188,40 @@ client deletes it by endpoint first, then inserts. A pgTAP test covers:
 *Alternatives:* a third-party push service (OneSignal or Firebase). It adds an account,
 an SDK and tracking for something VAPID does directly.
 
-### 8. Hosting on Cloudflare Pages
+### 8. Tabs, gallery and photo viewer
+
+- **Tabs:** Home, Story, Photos (the gallery) and Settings. The first "App" address
+  `/app` redirects to `/settings`, and the photo check has no route of its own.
+- **Gallery:** the app's `gallery_page(target_couple, page_size, before_*)` function, 60
+  photos per page, newest first, with the next page loaded when the end of the grid comes
+  into view (`IntersectionObserver`). Thumbnails come from signed links, as in decision 5,
+  with skeletons while they load and an empty state when there are no photos.
+- **Photo viewer:** one full-screen dialog used by the Home's recent photos, the Story
+  thumbnails and the gallery. It gets the list and the index of the tapped photo:
+  - Full links only when a photo is shown (and its neighbours): signed Storage links for
+    photos kept in Supabase, the `media-view-links` Edge Function for photos in Drive, the
+    same split as the app's `supabaseStorage.viewUrls(items, 'full')`.
+  - The thumbnail stays visible under a skeleton until the full photo loads.
+  - Close button and Esc; previous and next by arrow keys, buttons and a horizontal drag
+    (`motion`); focus moves into the dialog and back to the tapped photo on close.
+  - A Drive photo whose connection is gone shows "photo not available" instead.
+  - Animations are off under `prefers-reduced-motion`.
+
+### 9. Settings
+
+- **Kept in the preview:** the member's name (validated by `shared`'s
+  `displayNameSchema`), the language, the appearance (palette by `profiles.gender`), the
+  monthiversary and e-mail celebration reminders, install help, the push test, the photo
+  check, and the account (signed in as, sign out).
+- **How they save:** the same `profiles.update(...).eq('id', user.id)` calls as the app,
+  under the same RLS, then the profile is loaded again so the palette and the Home change
+  at once. The language is the app's choice (`device` or a locale), kept in
+  `localStorage` through `shared`'s preference helpers.
+- **Left in the app:** profile photo, editing or leaving the couple, invites, Google
+  Drive, deleting the account, and celebration reminders on the device. Settings lists
+  them under "Change these in the app".
+
+### 10. Hosting on Cloudflare Pages
 
 - **Project:** a Pages project linked to the GitHub repository. Build command
   `pnpm install --frozen-lockfile && pnpm --filter web build`, output `apps/web/dist`, and

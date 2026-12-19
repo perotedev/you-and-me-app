@@ -98,7 +98,7 @@ deleting anything.
 
 ### Requirement: Photo check
 
-The preview SHALL let a member pick one or more photos and SHALL show, for each, whether its
+In Settings, the preview SHALL let a member pick one or more photos and SHALL show, for each, whether its
 date taken and its location are present, with the date in the member's language. It SHALL
 read them in the browser only: it SHALL NOT upload, store or send the photos or their
 metadata, and SHALL NOT show coordinates.
@@ -117,6 +117,82 @@ metadata, and SHALL NOT show coordinates.
 - **GIVEN** the member picks photos in the photo check
 - **WHEN** the check runs
 - **THEN** no request carries the photos or their metadata
+
+### Requirement: Read-only gallery
+
+The Photos tab SHALL show the couple's photos as in the app's gallery, newest first, loading
+more as the member scrolls, with a skeleton while each thumbnail loads. It SHALL NOT offer
+adding or deleting photos.
+
+#### Scenario: Gallery order
+- **GIVEN** a couple with photos in several moments and milestones
+- **WHEN** a member opens the Photos tab
+- **THEN** it shows the same photos in the same order as the app's Gallery tab
+
+#### Scenario: More photos on scroll
+- **GIVEN** a couple with more photos than one page
+- **WHEN** the member scrolls to the end of the grid
+- **THEN** the next photos load below
+
+#### Scenario: No photos
+- **GIVEN** a couple without photos
+- **WHEN** a member opens the Photos tab
+- **THEN** it says there are no photos yet and that photos are added in the app
+
+### Requirement: Photo viewer
+
+Tapping a photo on the Home, the Story or the gallery SHALL open it full size over the page,
+with the other photos of the same list reachable by swipe, arrow keys or buttons, and SHALL
+close with a close button or Esc. While the full photo loads, its thumbnail SHALL stay
+visible with a skeleton.
+
+#### Scenario: Open a photo
+- **GIVEN** a member on the gallery
+- **WHEN** they tap a photo
+- **THEN** it opens full size, and closing returns to the same place in the gallery
+
+#### Scenario: Next photo
+- **GIVEN** a photo open in the viewer from a Story moment with three photos
+- **WHEN** the member swipes left
+- **THEN** the next photo of that list is shown
+
+#### Scenario: Drive photo not available
+- **GIVEN** a photo kept in Google Drive whose connection was removed
+- **WHEN** the member opens it
+- **THEN** the viewer says the photo is not available
+
+### Requirement: Settings
+
+The Settings tab SHALL let the member change their name, language, appearance and
+celebration reminders (monthiversary and e-mail), with the same rules as the app, and SHALL
+hold the install help, the push test, the photo check and sign-out. It SHALL list what is
+changed only in the app: profile photo, the couple, invites, Google Drive, deleting the
+account and reminders on the device.
+
+#### Scenario: Change the name
+- **GIVEN** a member in Settings
+- **WHEN** they save a new name
+- **THEN** the Home shows it, and the partner sees it in the app
+
+#### Scenario: Invalid name
+- **GIVEN** a member in Settings
+- **WHEN** they save an empty name
+- **THEN** they see the app's name error in their language and nothing is saved
+
+#### Scenario: Change the palette
+- **GIVEN** a member using the rose palette
+- **WHEN** they choose blue in Appearance
+- **THEN** the preview changes to the blue palette at once
+
+#### Scenario: Change the language
+- **GIVEN** a member reading the preview in English
+- **WHEN** they choose Português in Settings
+- **THEN** the preview changes to Portuguese and keeps it on the next visit on that device
+
+#### Scenario: Sign out
+- **GIVEN** a signed-in member
+- **WHEN** they choose Sign out in Settings
+- **THEN** this device's notifications are turned off and they return to sign-in
 
 ### Requirement: Only the couple's own data
 

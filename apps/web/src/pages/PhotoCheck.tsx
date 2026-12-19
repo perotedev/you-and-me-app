@@ -36,8 +36,11 @@ async function check(file: File): Promise<Result> {
   }
 }
 
-/** Shows whether photos picked in this browser still carry their date and location. */
-export function PhotoCheckPage() {
+/**
+ * A temporary Settings section: shows whether photos picked in this browser still carry
+ * their date and location.
+ */
+export function PhotoCheck() {
   const { t } = useTranslation();
   const [results, setResults] = useState<Result[]>([]);
 
@@ -49,11 +52,10 @@ export function PhotoCheckPage() {
   const yesNo = (value: boolean) => (value ? t('web.photos.present') : t('web.photos.missing'));
 
   return (
-    <div className="flex flex-col gap-5">
-      <header>
-        <h1 className="font-display text-4xl font-bold text-ink">{t('web.photos.title')}</h1>
-        <p className="mt-2 text-muted">{t('web.photos.intro')}</p>
-      </header>
+    <section className="card flex flex-col gap-3 p-5">
+      <h2 className="font-display text-2xl font-bold text-ink">{t('web.photos.title')}</h2>
+      <p className="pill w-fit py-0.5 text-xs">{t('web.settings.photoCheckNote')}</p>
+      <p className="text-muted">{t('web.photos.intro')}</p>
       <label className="btn w-fit cursor-pointer">
         <Icon name="image" className="h-5 w-5" />
         {t('web.photos.pick')}
@@ -68,7 +70,7 @@ export function PhotoCheckPage() {
       <ul className="flex flex-col gap-3">
         {results.map((result, index) => (
           <FadeIn key={`${result.name}-${index}`} delay={Math.min(index, 6) * 0.04}>
-            <li className="card p-4">
+            <li className="rounded-2xl bg-tint/60 p-4">
               <p className="truncate font-semibold text-ink">{result.name}</p>
               {result.takenAt === undefined ? (
                 <p className="mt-1 text-sm text-muted">{t('web.photos.failed')}</p>
@@ -90,6 +92,6 @@ export function PhotoCheckPage() {
           </FadeIn>
         ))}
       </ul>
-    </div>
+    </section>
   );
 }

@@ -40,6 +40,10 @@ export default defineConfig([
               'easing',
               'animateBy',
               'trigger',
+              // Icon and arrow names, and ARIA state values.
+              'icon',
+              'direction',
+              'aria-modal',
               'role',
               'type',
               'accept',
