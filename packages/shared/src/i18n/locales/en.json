@@ -582,6 +582,7 @@
     "retry": "Try again",
     "hero": {
       "together": "Together for",
+      "names": "{{first}} and {{second}}",
       "years_one": "year",
       "years_other": "years",
       "months_one": "month",

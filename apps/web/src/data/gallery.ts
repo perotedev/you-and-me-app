@@ -14,6 +14,9 @@ export interface GalleryPhoto extends Photo {
 // The generated types mark every column of a function result as not null; these may be.
 interface GalleryRow {
   id: string;
+  moment_id: string | null;
+  milestone_id: string | null;
+  taken_at: string | null;
   thumb_key: string;
   storage_key: string;
   storage_provider: string;
@@ -41,6 +44,10 @@ export async function fetchGalleryPage(
     thumbKey: row.thumb_key,
     storageKey: row.storage_key,
     provider: row.storage_provider === 'gdrive' ? 'gdrive' : 'supabase',
+    takenAt: row.taken_at,
+    entry: row.milestone_id
+      ? { kind: 'milestone', id: row.milestone_id }
+      : { kind: 'moment', id: row.moment_id ?? '' },
     sortOn: row.sort_on,
     sortAt: row.sort_at,
   }));

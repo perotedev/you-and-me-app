@@ -582,6 +582,7 @@
     "retry": "Tentar de novo",
     "hero": {
       "together": "Juntos há",
+      "names": "{{first}} e {{second}}",
       "years_one": "ano",
       "years_other": "anos",
       "months_one": "mês",

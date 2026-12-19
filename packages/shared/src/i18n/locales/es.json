@@ -582,6 +582,7 @@
     "retry": "Intentar de nuevo",
     "hero": {
       "together": "Juntos desde hace",
+      "names": "{{first}} y {{second}}",
       "years_one": "año",
       "years_other": "años",
       "months_one": "mes",

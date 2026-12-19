@@ -205,6 +205,14 @@ an SDK and tracking for something VAPID does directly.
   - Close button and Esc; previous and next by arrow keys, buttons and a horizontal drag
     (`motion`); focus moves into the dialog and back to the tapped photo on close.
   - A Drive photo whose connection is gone shows "photo not available" instead.
+  - **Photo info**, as the app's `PhotoInfo`: the moment's title and dates (or the
+    milestone's name and date), the moment's description, the chapter from `shared`'s
+    `chapterFor` (or "before the first chapter"), and "taken on" from `photoDay(taken_at)`.
+    Each photo carries its entry id and `taken_at`; the details come from the couple data
+    the Home and Story already load (the gallery loads it too).
+  - **Share**, as the app's `share.web.ts`: fetch the full photo through its short-lived
+    link, then `navigator.share({ files })` when the browser can share files, otherwise
+    download it as a JPEG. Closing the share sheet is not an error.
   - Animations are off under `prefers-reduced-motion`.
 
 ### 9. Settings

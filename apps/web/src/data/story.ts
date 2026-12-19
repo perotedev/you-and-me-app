@@ -2,7 +2,7 @@ import type { ChapterKind, MilestoneKind } from 'shared';
 
 import { supabase } from '@/lib/supabase';
 
-const MEDIA = 'id, thumb_key, storage_key, storage_provider, created_at';
+const MEDIA = 'id, thumb_key, storage_key, storage_provider, taken_at, created_at';
 
 export interface Photo {
   id: string;
@@ -10,6 +10,10 @@ export interface Photo {
   storageKey: string;
   /** Where the full photo is kept; thumbnails are always in Supabase Storage. */
   provider: 'supabase' | 'gdrive';
+  /** When the photo was taken, from its metadata; null when unknown. */
+  takenAt: string | null;
+  /** The moment or milestone it belongs to. */
+  entry: { kind: 'moment' | 'milestone'; id: string };
 }
 
 export interface Chapter {
@@ -36,6 +40,7 @@ export interface Moment {
   happenedOn: string;
   endedOn: string | null;
   place: string | null;
+  description: string | null;
   createdAt: string;
   photos: Photo[];
 }
@@ -51,10 +56,11 @@ interface MediaRow {
   thumb_key: string;
   storage_key: string;
   storage_provider: string;
+  taken_at: string | null;
   created_at: string;
 }
 
-function photos(rows: MediaRow[]): Photo[] {
+function photos(rows: MediaRow[], entry: Photo['entry']): Photo[] {
   return [...rows]
     .sort((a, b) => a.created_at.localeCompare(b.created_at))
     .map((row) => ({
@@ -62,6 +68,8 @@ function photos(rows: MediaRow[]): Photo[] {
       thumbKey: row.thumb_key,
       storageKey: row.storage_key,
       provider: row.storage_provider === 'gdrive' ? ('gdrive' as const) : ('supabase' as const),
+      takenAt: row.taken_at,
+      entry,
     }));
 }
 
@@ -79,7 +87,7 @@ export async function fetchCoupleData(coupleId: string): Promise<CoupleData> {
       .eq('couple_id', coupleId),
     supabase
       .from('moments')
-      .select(`id, title, happened_on, ended_on, place, created_at, media (${MEDIA})`)
+      .select(`id, title, happened_on, ended_on, place, description, created_at, media (${MEDIA})`)
       .eq('couple_id', coupleId),
   ]);
   if (chapters.error || milestones.error || moments.error) throw new Error('load failed');
@@ -98,7 +106,7 @@ export async function fetchCoupleData(coupleId: string): Promise<CoupleData> {
       happenedOn: row.happened_on,
       note: row.note,
       createdAt: row.created_at,
-      photos: photos(row.media as MediaRow[]),
+      photos: photos(row.media as MediaRow[], { kind: 'milestone', id: row.id }),
     })),
     moments: moments.data.map((row) => ({
       id: row.id,
@@ -106,8 +114,9 @@ export async function fetchCoupleData(coupleId: string): Promise<CoupleData> {
       happenedOn: row.happened_on,
       endedOn: row.ended_on,
       place: row.place,
+      description: row.description,
       createdAt: row.created_at,
-      photos: photos(row.media as MediaRow[]),
+      photos: photos(row.media as MediaRow[], { kind: 'moment', id: row.id }),
     })),
   };
 }

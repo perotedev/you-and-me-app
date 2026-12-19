@@ -48,21 +48,70 @@ function useClock(): string {
   return `${pad(now.getHours())} : ${pad(now.getMinutes())} : ${pad(now.getSeconds())}`;
 }
 
-function Avatar({ profile, url, ready }: { profile: Profile; url?: string; ready: boolean }) {
+const AVATAR = 'h-20 w-20 rounded-full ring-4 ring-white';
+
+/**
+ * A round profile photo: the stored photo, else the Google picture, else the initial (also
+ * when the photo cannot load). Without a profile (partner not joined) it is an empty circle.
+ */
+function Avatar({ profile, url, ready }: { profile?: Profile; url?: string; ready: boolean }) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  if (!profile) {
+    return (
+      <div
+        className={`${AVATAR} flex items-center justify-center bg-tint text-accent/40`}
+        aria-hidden="true"
+      >
+        <Icon name="heart" className="h-8 w-8" />
+      </div>
+    );
+  }
   const external = profile.avatar_path ? undefined : (profile.avatar_url ?? undefined);
   const src = url ?? external;
   const hasPhoto = Boolean(profile.avatar_path ?? profile.avatar_url);
-  return hasPhoto ? (
-    <Photo
-      src={src}
-      failed={ready && !src}
-      alt={profile.display_name}
-      className="h-20 w-20 rounded-full ring-4 ring-white"
-    />
-  ) : (
-    <div className="flex h-20 w-20 items-center justify-center rounded-full bg-tint font-display text-3xl text-accent ring-4 ring-white">
-      {profile.display_name.slice(0, 1).toUpperCase()}
+  const failed = (ready && !src) || (src !== undefined && failedSrc === src);
+  if (!hasPhoto || failed) {
+    return (
+      <div
+        className={`${AVATAR} flex items-center justify-center bg-tint font-display text-3xl text-accent`}
+        role="img"
+        aria-label={profile.display_name}
+      >
+        {profile.display_name.slice(0, 1).toUpperCase()}
+      </div>
+    );
+  }
+  return (
+    <div className={`${AVATAR} relative overflow-hidden`}>
+      {loadedSrc === src ? null : <div className="skeleton absolute inset-0" aria-hidden="true" />}
+      {src ? (
+        <img
+          src={src}
+          alt={profile.display_name}
+          referrerPolicy="no-referrer"
+          onLoad={() => setLoadedSrc(src)}
+          onError={() => setFailedSrc(src)}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      ) : null}
     </div>
+  );
+}
+
+/** A filled heart in the member's palette color, between the two names. */
+function NameHeart() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="mx-2 inline h-7 w-7 shrink-0 text-accent"
+      aria-hidden="true"
+    >
+      <path
+        fill="currentColor"
+        d="M12 20.5s-7.5-4.6-9.6-9.2C.9 7.9 3 4 6.7 4c2 0 3.5 1.1 4.3 2.4C11.8 5.1 13.3 4 15.3 4 19 4 21.1 7.9 19.6 11.3 17.5 15.9 12 20.5 12 20.5z"
+      />
+    </svg>
   );
 }
 
@@ -79,28 +128,42 @@ function Hero({ couple, data }: { couple: Couple; data: CoupleData }) {
     member.avatar_path ? [member.avatar_path] : [],
   );
   const avatars = useSignedUrls(AVATAR_BUCKET, paths);
+  const [me, partner] = couple.members;
+  // "Bruna ♥ Paulo"; the couple's own name until the partner has joined.
+  const names = me && partner ? { first: me.display_name, second: partner.display_name } : null;
 
   return (
     <section className="card relative overflow-hidden px-6 pt-8 pb-7 text-center">
       <Aurora gender={couple.members[0]?.gender} />
       <FloatingHearts />
       <div className="relative flex justify-center -space-x-4">
-        {couple.members.map((member) => (
-          <Avatar
-            key={member.id}
-            profile={member}
-            url={member.avatar_path ? avatars.urls.get(member.avatar_path) : undefined}
-            ready={avatars.ready}
-          />
-        ))}
+        {[0, 1].map((slot) => {
+          const member = couple.members[slot];
+          return (
+            <Avatar
+              key={member?.id ?? slot}
+              profile={member}
+              url={member?.avatar_path ? avatars.urls.get(member.avatar_path) : undefined}
+              ready={avatars.ready}
+            />
+          );
+        })}
       </div>
-      <div role="heading" aria-level={1} className="relative mt-4">
-        <BlurText
-          text={couple.name}
-          animateBy="words"
-          trigger="load"
-          className="justify-center font-display text-3xl font-bold text-ink"
-        />
+      <div
+        role="heading"
+        aria-level={1}
+        aria-label={names ? t('web.hero.names', names) : couple.name}
+        className="relative mt-4 flex flex-wrap items-center justify-center font-display text-3xl font-bold text-ink"
+      >
+        {names ? (
+          <>
+            <BlurText text={names.first} animateBy="words" trigger="load" />
+            <NameHeart />
+            <BlurText text={names.second} animateBy="words" trigger="load" />
+          </>
+        ) : (
+          <BlurText text={couple.name} animateBy="words" trigger="load" />
+        )}
       </div>
       {together && start ? (
         <div className="relative">
@@ -215,7 +278,7 @@ function RecentMoments({
 
 export function HomePage({ couple }: { couple: Couple }) {
   const state = useCoupleData(couple.id);
-  const viewer = usePhotoViewer();
+  const viewer = usePhotoViewer(state.status === 'ready' ? state.data : null);
   if (state.status !== 'ready') return <StatusView state={state} />;
   return (
     <div className="flex flex-col gap-4">

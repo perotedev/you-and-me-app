@@ -5,6 +5,7 @@ import type { Couple } from '@/auth/AuthProvider';
 import { Photo } from '@/components/Photo';
 import { usePhotoViewer } from '@/components/PhotoViewer';
 import { fetchGalleryPage, GALLERY_PAGE_SIZE, type GalleryPhoto } from '@/data/gallery';
+import { useCoupleData } from '@/data/useCoupleData';
 import { supabase } from '@/lib/supabase';
 import { dateFromIso } from '@/lib/dates';
 import { numberLocale } from '@/i18n';
@@ -111,7 +112,9 @@ function byMonth(photos: GalleryPhoto[]): { month: string; items: number[] }[] {
 export function GalleryPage({ couple }: { couple: Couple }) {
   const { t } = useTranslation();
   const gallery = useGallery(couple.id);
-  const viewer = usePhotoViewer();
+  // The entries behind the photos, for the viewer's info; the grid does not wait for them.
+  const entries = useCoupleData(couple.id);
+  const viewer = usePhotoViewer(entries.status === 'ready' ? entries.data : null);
   const end = useRef<HTMLDivElement>(null);
   const { loadMore, done, status } = gallery;
 

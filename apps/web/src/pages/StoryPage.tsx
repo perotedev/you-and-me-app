@@ -116,8 +116,8 @@ function EntryRow({
 export function StoryPage({ couple }: { couple: Couple }) {
   const { t } = useTranslation();
   const state = useCoupleData(couple.id);
-  const viewer = usePhotoViewer();
   const data = state.status === 'ready' ? state.data : null;
+  const viewer = usePhotoViewer(data);
   const thumbs = useSignedUrls(
     MEDIA_BUCKET,
     data

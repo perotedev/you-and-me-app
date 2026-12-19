@@ -4,8 +4,11 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
 import { fetchFullLinks, type FullLinks } from '@/data/fullPhotos';
-import type { Photo } from '@/data/story';
+import { photoInfo } from '@/data/photoInfo';
+import type { CoupleData, Photo } from '@/data/story';
 import { useSignedUrls } from '@/data/useSignedUrls';
+import { numberLocale } from '@/i18n';
+import { sharePhoto } from '@/lib/share';
 
 const MEDIA_BUCKET = 'media';
 /** How far (px) or how fast (px/s) a drag must go to change photo. */
@@ -22,6 +25,8 @@ export interface ViewerList {
 }
 
 interface Props extends ViewerList {
+  /** The couple's entries, for the info under each photo; null while not loaded. */
+  data: CoupleData | null;
   onClose: () => void;
 }
 
@@ -34,12 +39,14 @@ function Arrow({ direction }: { direction: 'left' | 'right' }) {
 }
 
 /** Full-size photos over the page: swipe, arrow keys or buttons to move, Esc to close. */
-function Viewer({ photos, index: start, onClose }: Props) {
+function Viewer({ photos, index: start, data, onClose }: Props) {
   const { t } = useTranslation();
   const reduced = useReducedMotion();
   const [index, setIndex] = useState(start);
   const [links, setLinks] = useState<FullLinks>(() => new Map());
   const [loaded, setLoaded] = useState<Set<string>>(() => new Set());
+  const [sharing, setSharing] = useState(false);
+  const [shareError, setShareError] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const thumbs = useSignedUrls(
     MEDIA_BUCKET,
@@ -49,7 +56,10 @@ function Viewer({ photos, index: start, onClose }: Props) {
   const count = photos.length;
 
   const go = useCallback(
-    (step: number) => setIndex((current) => Math.min(Math.max(current + step, 0), count - 1)),
+    (step: number) => {
+      setShareError(false);
+      setIndex((current) => Math.min(Math.max(current + step, 0), count - 1));
+    },
     [count],
   );
 
@@ -100,6 +110,18 @@ function Viewer({ photos, index: start, onClose }: Props) {
   const thumb = thumbs.urls.get(photo.thumbKey);
   const showsFull = typeof full === 'string' && loaded.has(photo.id);
   const failed = full === null;
+  const info = data ? photoInfo(photo, data, t, numberLocale()) : null;
+
+  async function onShare(id: string, url: string) {
+    setSharing(true);
+    setShareError(false);
+    try {
+      await sharePhoto(id, url);
+    } catch {
+      setShareError(true);
+    }
+    setSharing(false);
+  }
 
   return (
     <motion.div
@@ -115,16 +137,45 @@ function Viewer({ photos, index: start, onClose }: Props) {
         <p className="text-sm font-semibold text-white/80 tabular-nums" aria-live="polite">
           {count > 1 ? t('web.viewer.position', { index: index + 1, total: count }) : null}
         </p>
-        <button
-          ref={closeRef}
-          type="button"
-          onClick={onClose}
-          aria-label={t('actions.close')}
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-2xl"
-        >
-          <span aria-hidden="true">×</span>
-        </button>
+        <div className="flex items-center gap-2">
+          {typeof full === 'string' ? (
+            <button
+              type="button"
+              disabled={sharing}
+              onClick={() => void onShare(photo.id, full)}
+              className="flex h-11 items-center gap-2 rounded-full bg-white/10 px-4 text-sm font-semibold disabled:opacity-60"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 15V4M8 8l4-4 4 4M5 12v7h14v-7" />
+              </svg>
+              {sharing ? t('moments.gallery.sharing') : t('moments.gallery.share')}
+            </button>
+          ) : null}
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={onClose}
+            aria-label={t('actions.close')}
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-2xl"
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
       </div>
+      {shareError ? (
+        <p role="alert" className="mx-4 rounded-2xl bg-white/10 px-4 py-2 text-sm">
+          {t('media.errors.shareFailed')}
+        </p>
+      ) : null}
       <div className="relative flex flex-1 items-center justify-center overflow-hidden">
         <motion.div
           key={photo.id}
@@ -186,13 +237,27 @@ function Viewer({ photos, index: start, onClose }: Props) {
           </button>
         ) : null}
       </div>
-      <div className="h-[max(1rem,env(safe-area-inset-bottom))]" />
+      {info ? (
+        <div className="mx-auto w-full max-w-xl px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <p className="font-display text-xl font-semibold">{info.title}</p>
+          <p className="text-sm text-white/75">{info.when}</p>
+          {info.description ? (
+            <p className="mt-1 line-clamp-3 text-sm whitespace-pre-line text-white/90">
+              {info.description}
+            </p>
+          ) : null}
+          <p className="mt-1 text-sm text-white/75">{info.chapter}</p>
+          {info.takenOn ? <p className="text-sm text-white/60">{info.takenOn}</p> : null}
+        </div>
+      ) : (
+        <div className="h-[max(1rem,env(safe-area-inset-bottom))]" />
+      )}
     </motion.div>
   );
 }
 
 /** One viewer for a page: `open(photos, index)` shows it, `element` goes anywhere in the page. */
-export function usePhotoViewer() {
+export function usePhotoViewer(data: CoupleData | null) {
   const [list, setList] = useState<ViewerList | null>(null);
   const open = useCallback((photos: Photo[], index: number) => {
     if (photos.length > 0) setList({ photos, index });
@@ -201,7 +266,7 @@ export function usePhotoViewer() {
   const element = createPortal(
     <AnimatePresence>
       {list ? (
-        <Viewer key="viewer" photos={list.photos} index={list.index} onClose={close} />
+        <Viewer key="viewer" photos={list.photos} index={list.index} data={data} onClose={close} />
       ) : null}
     </AnimatePresence>,
     document.body,

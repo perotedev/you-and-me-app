@@ -32,7 +32,9 @@ and the visual work goes to the Expo app instead.
   - The Story timeline, read only, in the new soft style (gradient background, tinted
     cards, serif titles, photo thumbnails with skeletons).
   - A photo viewer: tapping a photo on the Home, the Story or the gallery opens it full
-    size, with the other photos of the same list a swipe away.
+    size, with the other photos of the same list a swipe away. As in the app, it shows
+    where the photo belongs (moment or milestone, its date and description, the chapter,
+    the day it was taken) and a Share button (the phone's share sheet, or a download).
   - The gallery, read only, as the Photos tab: the couple's photos newest first, a page at
     a time, as in the app's Gallery tab.
   - Settings, replacing the first "App" tab: the member's name, language, appearance

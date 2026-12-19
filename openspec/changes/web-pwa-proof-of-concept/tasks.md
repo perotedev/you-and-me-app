@@ -48,6 +48,8 @@
 - [x] 7.3 Gallery as the Photos tab: `gallery_page` with 60 per page, more on scroll, skeletons, empty state, viewer. Verify with Bruna that the order matches the Expo gallery.
 - [x] 7.4 Settings replacing the App page: name, language, appearance, monthiversary and e-mail reminders, install help, push test, photo check section, signed in as and sign out, and the "change these in the app" list. Verify each change locally (and in the database) with Bruna.
 - [x] 7.5 Tabs Home, Story, Photos, Settings; `/app` redirects to `/settings`; the photo check route is removed. Verify `pnpm typecheck`, `pnpm lint`, `pnpm test` and `pnpm --filter web build` pass.
+- [x] 7.6 Photo info and Share in the viewer: entry title and dates, description, chapter, "taken on", and Share (share sheet with the file, else download). Verify in the browser from the gallery, the Story and the Home, and that closing the share sheet shows no error.
+- [x] 7.7 Home hero: always two round photos (profile photo, else the initial, else an empty placeholder for a partner who has not joined) and the names as "Name ♥ Name" with the heart in the palette color. Verify in the browser in the rose and blue palettes, with and without photos.
 
 ## Workflow follow-up
 

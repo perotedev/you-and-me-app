@@ -58,7 +58,7 @@ person who is not a member of a couple SHALL see a message to finish setting up 
 
 ### Requirement: Together hero on the Home
 
-The Home SHALL show both members' profile photos, how long the couple has been together
+The Home SHALL show the couple's names and photos (next requirement), how long the couple has been together
 since the start of their first chapter as years, months and days, a clock of the hours,
 minutes and seconds that keeps running, and the next special date with how many days are
 left. Dates SHALL be shown in the member's language. While a photo loads, its place SHALL
@@ -78,6 +78,23 @@ show a skeleton.
 - **GIVEN** a couple without chapters
 - **WHEN** a member opens the Home
 - **THEN** the hero shows both photos and asks them to add their first chapter in the app, without a counter
+
+### Requirement: Couple names and photos on the Home
+
+The Home SHALL show two round photos, one per member: the profile photo, else the member's
+initial when there is no photo or it cannot load, else an empty placeholder while the
+partner has not joined. Above the counter it SHALL show both names joined by a heart in the
+member's palette color.
+
+#### Scenario: Names and photos
+- **GIVEN** Bruna, who has a profile photo, and Paulo, who has none
+- **WHEN** Bruna opens the Home in the rose palette
+- **THEN** it shows Bruna's photo and a "P" avatar, and "Bruna ♥ Paulo" with a rose heart
+
+#### Scenario: Partner not joined yet
+- **GIVEN** a couple whose partner has not joined
+- **WHEN** the member opens the Home
+- **THEN** it still shows two photos, the second an empty placeholder, and the couple's name
 
 ### Requirement: Read-only Story
 
@@ -144,7 +161,8 @@ adding or deleting photos.
 Tapping a photo on the Home, the Story or the gallery SHALL open it full size over the page,
 with the other photos of the same list reachable by swipe, arrow keys or buttons, and SHALL
 close with a close button or Esc. While the full photo loads, its thumbnail SHALL stay
-visible with a skeleton.
+visible with a skeleton. It SHALL show where the photo belongs (moment or milestone with
+its date and description, the chapter, the day taken) and SHALL offer sharing the photo.
 
 #### Scenario: Open a photo
 - **GIVEN** a member on the gallery
@@ -155,6 +173,16 @@ visible with a skeleton.
 - **GIVEN** a photo open in the viewer from a Story moment with three photos
 - **WHEN** the member swipes left
 - **THEN** the next photo of that list is shown
+
+#### Scenario: Photo info
+- **GIVEN** a photo of the moment "Beach week" in the chapter "Dating", taken on 3 June 2024
+- **WHEN** the member opens it in the viewer
+- **THEN** it shows "Beach week" with its dates and description, the chapter "Dating" and "Taken on 3 June 2024"
+
+#### Scenario: Share a photo
+- **GIVEN** a photo open in the viewer on a phone
+- **WHEN** the member taps Share
+- **THEN** the phone's share sheet opens with the photo, or the photo is downloaded where the browser cannot share files
 
 #### Scenario: Drive photo not available
 - **GIVEN** a photo kept in Google Drive whose connection was removed
