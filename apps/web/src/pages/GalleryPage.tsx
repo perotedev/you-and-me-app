@@ -139,7 +139,6 @@ export function GalleryPage({ couple }: { couple: Couple }) {
       {viewer.element}
       <header>
         <h1 className="font-display text-4xl font-bold text-ink">{t('gallery.title')}</h1>
-        <p className="mt-2 pill w-fit">{t('web.story.readOnly')}</p>
       </header>
       {status === 'loading' ? (
         <div className="grid grid-cols-3 gap-1.5" aria-busy="true" aria-label={t('web.loading')}>

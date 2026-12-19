@@ -112,6 +112,10 @@ function Viewer({ photos, index: start, data, onClose }: Props) {
   const failed = full === null;
   const info = data ? photoInfo(photo, data, t, numberLocale()) : null;
 
+  function markLoaded(id: string) {
+    setLoaded((current) => (current.has(id) ? current : new Set(current).add(id)));
+  }
+
   async function onShare(id: string, url: string) {
     setSharing(true);
     setShareError(false);
@@ -194,23 +198,28 @@ function Viewer({ photos, index: start, data, onClose }: Props) {
           ) : (
             <>
               {!showsFull && thumb ? (
-                <img
-                  src={thumb}
-                  alt=""
-                  className="absolute max-h-full max-w-full object-contain blur-sm"
-                />
-              ) : null}
-              {!showsFull ? (
-                <div className="skeleton absolute h-16 w-16 rounded-full opacity-60" aria-hidden />
+                <img src={thumb} alt="" className="absolute max-h-full max-w-full object-contain" />
               ) : null}
               {typeof full === 'string' ? (
                 <img
+                  // Also catches a photo already decoded from the cache, whose load event can
+                  // come before React listens to it.
+                  ref={(element) => {
+                    if (element?.complete && element.naturalWidth > 0) markLoaded(photo.id);
+                  }}
                   src={full}
                   alt=""
                   draggable={false}
-                  onLoad={() => setLoaded((current) => new Set(current).add(photo.id))}
+                  onLoad={() => markLoaded(photo.id)}
                   onError={() => setLinks((current) => new Map(current).set(photo.id, null))}
-                  className={`relative max-h-full max-w-full object-contain select-none ${showsFull ? 'opacity-100' : 'opacity-0'}`}
+                  className="relative max-h-full max-w-full object-contain select-none"
+                />
+              ) : null}
+              {!showsFull ? (
+                <div
+                  className="absolute right-4 bottom-4 h-8 w-8 animate-spin rounded-full border-[3px] border-white/30 border-t-white motion-reduce:animate-none"
+                  role="status"
+                  aria-label={t('web.loading')}
                 />
               ) : null}
             </>

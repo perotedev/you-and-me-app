@@ -142,7 +142,6 @@ export function StoryPage({ couple }: { couple: Couple }) {
       {viewer.element}
       <header>
         <h1 className="font-display text-4xl font-bold text-ink">{t('story.title')}</h1>
-        <p className="mt-2 pill w-fit">{t('web.story.readOnly')}</p>
       </header>
       {chapters.length === 0 && story.beforeEntries.length === 0 ? (
         <p className="text-muted">{t('web.story.empty')}</p>
@@ -160,7 +159,11 @@ export function StoryPage({ couple }: { couple: Couple }) {
                   <h2 className="font-display text-2xl font-semibold text-ink">
                     {chapter.title ?? t(chapterKindKey(chapter.kind))}
                   </h2>
-                  {isCurrent ? <span className="pill py-0.5 text-xs">{t('story.now')}</span> : null}
+                  {isCurrent ? (
+                    <span className="rounded-full bg-accent px-3 py-0.5 text-xs font-semibold text-white">
+                      {t('story.now')}
+                    </span>
+                  ) : null}
                 </div>
                 <p className="text-sm text-muted">
                   {endsOn

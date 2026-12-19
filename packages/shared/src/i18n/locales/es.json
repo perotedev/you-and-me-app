@@ -597,7 +597,6 @@
       "noChapters": "Agreguen su primer capítulo en la app para empezar a contar sus días juntos."
     },
     "story": {
-      "readOnly": "Esta es una vista previa. Los cambios se hacen en la app.",
       "empty": "Todavía no hay capítulos.",
       "photos_one": "{{count}} foto",
       "photos_other": "{{count}} fotos"
