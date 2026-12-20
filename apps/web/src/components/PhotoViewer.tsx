@@ -273,7 +273,7 @@ function Viewer({ photos: given, index: start, data, linkEntries, onDelete, onCl
               ) : null}
               {!showsFull ? (
                 <div
-                  className="absolute right-4 bottom-4 h-8 w-8 animate-spin rounded-full border-[3px] border-white/30 border-t-white motion-reduce:animate-none"
+                  className="pointer-events-none absolute inset-0 m-auto h-10 w-10 animate-spin rounded-full border-[3px] border-white/30 border-t-white motion-reduce:animate-none"
                   role="status"
                   aria-label={t('web.loading')}
                 />

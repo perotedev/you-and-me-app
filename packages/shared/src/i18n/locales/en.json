@@ -533,6 +533,13 @@
       "stored": "Stored",
       "uploading": "Uploading… {{done}} of {{total}}",
       "failed": "Some photos in this group were not stored."
+    },
+    "sending": {
+      "title": "Sending photos",
+      "progress": "{{done}} of {{total}} photos sent to “{{name}}”",
+      "hint": "Keep this screen open. “{{name}}” opens when the photos are sent.",
+      "failed": "Some photos were not sent. Try them again, or open “{{name}}” and add them later.",
+      "open": "Open “{{name}}”"
     }
   },
   "celebrations": {

@@ -7,6 +7,7 @@ import {
   groupPhotos,
   localToday,
   matchesName,
+  milestoneKindKey,
   photoDay,
   QUICK_ADD_MAX_PHOTOS,
   suggestDestinations,
@@ -39,6 +40,8 @@ interface Sending {
   target: PhotoTarget;
   /** Created in this flow: kept even when some photos are not stored. */
   created: boolean;
+  /** The moment's title or the milestone's name, shown while the photos are sent. */
+  name: string;
 }
 
 const SEARCH_FIELD = 'quick-add-search';
@@ -56,7 +59,16 @@ const pathOf = (target: PhotoTarget) =>
 const targetOf = (entry: Entry): PhotoTarget =>
   entry.kind === 'moment' ? { momentId: entry.moment.id } : { milestoneId: entry.milestone.id };
 
-function QuickAdd({ couple, data }: { couple: Couple; data: CoupleData }) {
+function QuickAdd({
+  couple,
+  data,
+  onSending,
+}: {
+  couple: Couple;
+  data: CoupleData;
+  /** Tells the screen that the photos are being sent, so its title can say so. */
+  onSending: (sending: boolean) => void;
+}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { reload } = useCoupleReload();
@@ -125,9 +137,10 @@ function QuickAdd({ couple, data }: { couple: Couple; data: CoupleData }) {
       numberLocale(),
     );
 
-  async function send(target: PhotoTarget, created: boolean) {
-    setSending({ target, created });
+  async function send(target: PhotoTarget, created: boolean, name: string) {
+    setSending({ target, created, name });
     setStep('uploading');
+    onSending(true);
     if (await uploads.upload(target)) {
       await reload(() => void navigate(pathOf(target), { replace: true }));
     }
@@ -144,7 +157,7 @@ function QuickAdd({ couple, data }: { couple: Couple; data: CoupleData }) {
           type="button"
           aria-label={t('quickAdd.addTo', { name })}
           disabled={preparing}
-          onClick={() => void send(targetOf(entry), false)}
+          onClick={() => void send(targetOf(entry), false, name)}
           className="card flex w-full items-center gap-3 p-3 text-left transition-colors hover:bg-tint disabled:opacity-60"
         >
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-tint text-accent">
@@ -165,7 +178,7 @@ function QuickAdd({ couple, data }: { couple: Couple; data: CoupleData }) {
       onRemove={step === 'uploading' ? undefined : uploads.remove}
       onRetry={
         step === 'uploading' && sending && !uploads.busy
-          ? () => void send(sending.target, sending.created)
+          ? () => void send(sending.target, sending.created, sending.name)
           : undefined
       }
     />
@@ -190,6 +203,7 @@ function QuickAdd({ couple, data }: { couple: Couple; data: CoupleData }) {
         upload={uploads.upload}
         remove={uploads.remove}
         onBack={() => setStep(STEP.choose)}
+        onSending={onSending}
         onDone={() => void reload(() => void navigate(STORY_PATH, { replace: true }))}
       />
     );
@@ -233,7 +247,7 @@ function QuickAdd({ couple, data }: { couple: Couple; data: CoupleData }) {
             onCreate={async (values) => {
               const result = await createMoment(couple.id, values);
               if ('error' in result) return result.error;
-              void send({ momentId: result.id }, true);
+              void send({ momentId: result.id }, true, values.title);
               return null;
             }}
           />
@@ -246,7 +260,11 @@ function QuickAdd({ couple, data }: { couple: Couple; data: CoupleData }) {
             onCreate={async (values) => {
               const result = await createMilestone(couple.id, values);
               if ('error' in result) return result.error;
-              void send({ milestoneId: result.id }, true);
+              void send(
+                { milestoneId: result.id },
+                true,
+                values.title ?? t(milestoneKindKey(values.kind)),
+              );
               return null;
             }}
           />
@@ -257,24 +275,59 @@ function QuickAdd({ couple, data }: { couple: Couple; data: CoupleData }) {
 
   if (step === 'uploading') {
     const failed = !uploads.busy && uploads.items.some((item) => item.status === 'failed');
+    const done = uploads.items.filter((item) => item.status === 'done').length;
+    const sent = uploads.items.reduce(
+      (sum, item) =>
+        sum + (item.status === 'done' ? 1 : item.status === 'uploading' ? item.progress : 0),
+      0,
+    );
+    const percent = count > 0 ? Math.min(100, (sent / count) * 100) : 0;
+    const name = sending?.name ?? '';
+    const progressText = t('quickAdd.sending.progress', { done, total: count, name });
     return (
       <div className="flex flex-col gap-4">
+        <div className="card flex flex-col gap-3 p-4">
+          <div
+            role="progressbar"
+            aria-label={t('quickAdd.sending.title')}
+            aria-valuemin={0}
+            aria-valuemax={count}
+            aria-valuenow={done}
+            aria-valuetext={progressText}
+            className="h-2 w-full overflow-hidden rounded-full bg-ink/10"
+          >
+            <div
+              className="h-full rounded-full bg-accent transition-[width] duration-300 motion-reduce:transition-none"
+              style={{ width: `${percent}%` }}
+            />
+          </div>
+          <p className="text-sm text-ink" aria-live="polite">
+            {progressText}
+          </p>
+          {failed ? null : (
+            <p className="text-sm text-muted">{t('quickAdd.sending.hint', { name })}</p>
+          )}
+        </div>
+        {failed ? (
+          <p role="alert" className="text-sm font-semibold text-accent">
+            {sending?.created
+              ? 'momentId' in sending.target
+                ? t('media.notStored')
+                : t('media.notStoredMilestone')
+              : t('quickAdd.sending.failed')}
+          </p>
+        ) : null}
         {picked}
-        {failed && sending?.created ? (
-          <>
-            <p role="alert" className="text-sm font-semibold text-accent">
-              {'momentId' in sending.target ? t('media.notStored') : t('media.notStoredMilestone')}
-            </p>
-            <button
-              type="button"
-              className="btn-soft"
-              onClick={() =>
-                void reload(() => void navigate(pathOf(sending.target), { replace: true }))
-              }
-            >
-              {t('moments.form.openMoment')}
-            </button>
-          </>
+        {failed && sending ? (
+          <button
+            type="button"
+            className="btn-soft"
+            onClick={() =>
+              void reload(() => void navigate(pathOf(sending.target), { replace: true }))
+            }
+          >
+            {t('quickAdd.sending.open', { name })}
+          </button>
         ) : null}
       </div>
     );
@@ -333,10 +386,11 @@ function QuickAdd({ couple, data }: { couple: Couple; data: CoupleData }) {
 export function QuickAddPage({ couple }: { couple: Couple }) {
   const { t } = useTranslation();
   const state = useCoupleData();
+  const [sending, setSending] = useState(false);
   return (
-    <Screen title={t('quickAdd.title')}>
+    <Screen title={sending ? t('quickAdd.sending.title') : t('quickAdd.title')}>
       {state.status === 'ready' ? (
-        <QuickAdd couple={couple} data={state.data} />
+        <QuickAdd couple={couple} data={state.data} onSending={setSending} />
       ) : (
         <StatusView state={state} />
       )}

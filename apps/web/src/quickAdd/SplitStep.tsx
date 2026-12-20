@@ -62,6 +62,7 @@ export function SplitStep({
   remove,
   onBack,
   onDone,
+  onSending,
 }: {
   couple: Couple;
   data: CoupleData;
@@ -73,6 +74,8 @@ export function SplitStep({
   onBack: () => void;
   /** Every kept photo is stored. */
   onDone: () => void;
+  /** Tells the screen that the photos are being sent, so its title can say so. */
+  onSending: (sending: boolean) => void;
 }) {
   const { t } = useTranslation();
   const [groups, setGroups] = useState<PhotoGroup[]>(() => groupPhotos(items));
@@ -156,6 +159,7 @@ export function SplitStep({
     if (Object.keys(errors).length > 0) return;
 
     setSaving(true);
+    onSending(true);
     try {
       // 2. Room for every photo not yet reserved, before creating anything.
       let bytes = 0;
@@ -202,6 +206,7 @@ export function SplitStep({
       if (failed.length === 0) onDone();
     } finally {
       setSaving(false);
+      onSending(false);
     }
   }
 
