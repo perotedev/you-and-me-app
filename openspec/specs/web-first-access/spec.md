@@ -1,4 +1,4 @@
-# Spec Delta
+# web-first-access Specification
 
 ## Purpose
 
@@ -6,7 +6,7 @@ Lets a person start using the web app on their own: first-access step, creating 
 the couple's space, invite links and inviting the partner, with the rules of `user-auth`,
 `couple-space` and `couple-invite`.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: First-access step
 
@@ -35,7 +35,9 @@ the palette SHALL follow the chosen style at once.
 A signed-in person with a name and style and no couple SHALL see onboarding with "Create
 our space" and "Join with a code", plus the language choice and sign-out. Creating SHALL ask
 the space's name, the start date and the current stage (dating by default), which becomes
-the first chapter. Joining SHALL ask for the invite code. On success the Home opens.
+the first chapter; the name field suggests "Romeo & Juliet" (pt-BR "Romeu & Julieta", es
+"Romeo & Julieta") as its example. Joining SHALL ask for the invite code. On success the
+Home opens.
 
 #### Scenario: Create a space
 - **GIVEN** a person without a couple

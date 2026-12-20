@@ -10,6 +10,7 @@
 - [x] 2.1 First-access step (name pre-filled, style required, palette applies at once), with hearts, language and sign-out. Verify the empty name, the missing style and a successful save.
 - [x] 2.2 Onboarding, Create (name, date, stage) and Join (code) pages; restore card. Verify creating a space with the "engaged" stage, an invalid code, joining with a valid code from a second local account, and restoring a space deleted in the last 24 hours.
 - [x] 2.3 Invite link: verify signed out → sign-in → first access → "Join" pre-filled, and that a member opening a link lands on their Home.
+- [x] 2.4 Change the space name placeholder (`namePlaceholder`) to "Romeu & Julieta" in pt-BR, "Romeo & Juliet" in en and "Romeo & Julieta" in es. Verify it on "Create" in pt-BR.
 
 ## 3. Invite panel
 
@@ -22,7 +23,7 @@
 ## 5. Checks and release
 
 - [x] 5.1 Run `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm format:check`, `pnpm --filter web build` and `node scripts/check-secrets.mjs --all`, and confirm they pass.
-- [ ] 5.2 Ask the user to add the web app's address to the cloud secret `INVITE_LINK_ORIGINS`; with their approval, commit and push (together with `web-brand-refresh`, the archived changes and the `web-photos` plan) and verify the Cloudflare Pages deploy.
+- [x] 5.2 Ask the user to add the web app's address to the cloud secret `INVITE_LINK_ORIGINS`; with their approval, commit and push (together with `web-brand-refresh`, the archived changes and the `web-photos` plan) and verify the Cloudflare Pages deploy.
 
 ## Workflow follow-up
 

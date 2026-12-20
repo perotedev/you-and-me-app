@@ -30,6 +30,8 @@ changed.
 - **Background:** the first-access and onboarding screens use the full-screen hearts
   background (from `web-brand-refresh`), with Settings basics available there: language and
   sign-out.
+- **Space name example** (asked by the user): the name field on "Create" suggests
+  "Romeu & Julieta" (en "Romeo & Juliet", es "Romeo & Julieta") instead of "Ana & Bia".
 - **Removed:** the "Finish setting up in the app" message.
 
 ## Capabilities

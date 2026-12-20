@@ -26,7 +26,7 @@
 ## 6. Checks and release
 
 - [x] 6.1 Run `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm format:check`, `pnpm --filter web build` and `node scripts/check-secrets.mjs --all`, and confirm they pass.
-- [ ] 6.2 With the user's approval, commit and push; verify the Cloudflare Pages deploy serves the new build, then the couple looks at the sign-in, the titles and the installed icon on their phones.
+- [x] 6.2 With the user's approval, commit and push; verify the Cloudflare Pages deploy serves the new build, then the couple looks at the sign-in, the titles and the installed icon on their phones.
 
 ## Workflow follow-up
 

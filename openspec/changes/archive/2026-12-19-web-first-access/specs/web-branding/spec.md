@@ -20,7 +20,7 @@ hearts SHALL rest scattered over the screen without moving.
 - **WHEN** the sign-in screen opens
 - **THEN** hearts rest scattered over the background and none of them move
 
-#### Scenario: Onboarding
+#### Scenario: Not in a couple
 - **GIVEN** a signed-in person with no couple
 - **WHEN** onboarding opens
 - **THEN** it shows over the hearts background
