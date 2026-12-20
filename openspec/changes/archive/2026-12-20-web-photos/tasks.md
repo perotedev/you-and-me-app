@@ -33,7 +33,7 @@
 ## 6. Checks and release
 
 - [x] 6.1 Run `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm format:check`, `pnpm --filter web build` and `node scripts/check-secrets.mjs --all`, and confirm they pass.
-- [ ] 6.2 With the user's approval, commit and push; verify the Cloudflare Pages deploy serves the new build. Then the couple tries the following on their phones: photos from the gallery and the camera, the quick add with a split, a Drive upload, deleting a photo and the profile photo with its crop step (drag and pinch).
+- [x] 6.2 With the user's approval, commit and push; verify the Cloudflare Pages deploy serves the new build. Then the couple tries the following on their phones: photos from the gallery and the camera, the quick add with a split, a Drive upload, deleting a photo and the profile photo with its crop step (drag and pinch).
 
 ## Workflow follow-up
 

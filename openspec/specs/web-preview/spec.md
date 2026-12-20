@@ -120,28 +120,6 @@ deleting anything.
 - **WHEN** they look for a way to change an entry
 - **THEN** there is none, and the page says that changes are made in the app
 
-### Requirement: Photo check
-
-In Settings, the preview SHALL let a member pick one or more photos and SHALL show, for each, whether its
-date taken and its location are present, with the date in the member's language. It SHALL
-read them in the browser only: it SHALL NOT upload, store or send the photos or their
-metadata, and SHALL NOT show coordinates.
-
-#### Scenario: Photo with date and location
-- **GIVEN** a photo that has its date and location
-- **WHEN** the member picks it in the photo check
-- **THEN** it shows the date taken and "location: present"
-
-#### Scenario: Metadata removed by the phone
-- **GIVEN** a photo whose location was removed when it was picked
-- **WHEN** the member picks it
-- **THEN** it shows "location: missing" and the date if one is left
-
-#### Scenario: Nothing leaves the device
-- **GIVEN** the member picks photos in the photo check
-- **WHEN** the check runs
-- **THEN** no request carries the photos or their metadata
-
 ### Requirement: Read-only gallery
 
 The Photos tab SHALL show the couple's photos as in the app's gallery, newest first, loading
@@ -199,11 +177,11 @@ its date and description, the chapter, the day taken) and SHALL offer sharing th
 ### Requirement: Settings
 
 The Settings tab SHALL start with the member's profile and SHALL let the member change
-their name, language, appearance and celebration reminders (monthiversary and e-mail),
-edit the space's name and "Together since" date, and delete their account, with the same
-rules as the app. It SHALL hold the install help, the push test, the photo check and
-sign-out, and SHALL list what is not on the web yet: profile photo, leaving the couple,
-Google Drive and reminders on the device.
+their name, profile photo, language, appearance and celebration reminders (monthiversary
+and e-mail), edit the space's name and "Together since" date, and delete their account,
+with the same rules as the app. It SHALL hold the install help, the push test and
+sign-out, and SHALL list what is not on the web yet: leaving the couple, Google Drive and
+reminders on the device.
 
 #### Scenario: Change the name
 - **GIVEN** a member in Settings
@@ -267,6 +245,11 @@ Google Drive and reminders on the device.
 - **GIVEN** a signed-in person who is not a member of a couple
 - **WHEN** they try to change that couple's name or date
 - **THEN** the request is refused and nothing changes
+
+#### Scenario: No photo check
+- **GIVEN** a member in Settings
+- **WHEN** the tab opens
+- **THEN** there is no "Photo check" section
 
 ### Requirement: Only the couple's own data
 
