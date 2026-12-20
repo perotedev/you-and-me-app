@@ -22,7 +22,7 @@ vi.mock('@/lib/supabase', () => ({
       const chain = {
         select: (columns: string) => (calls.push(`select:${table}:${columns}`), chain),
         eq: (column: string, value: string) => (calls.push(`eq:${column}=${value}`), chain),
-        maybeSingle: () => reply(`from:${table}`),
+        order: (column: string) => (calls.push(`order:${column}`), reply(`from:${table}`)),
       };
       return chain;
     },
@@ -35,7 +35,7 @@ vi.mock('@/lib/supabase', () => ({
   },
 }));
 
-const { disconnectDrive, fetchDrive, fetchDriveQuota, fetchUsage, startDriveConnection } =
+const { disconnectDrive, fetchDriveQuota, fetchDrives, fetchUsage, startDriveConnection } =
   await import('./drive');
 const { StorageError } = await import('./storage');
 
@@ -62,20 +62,28 @@ afterEach(() => {
 });
 
 describe('reads', () => {
-  it('reads who connected the couple Drive', async () => {
-    answers.set('from:drive_connections', { data: { connected_by: 'ana' } });
-    expect(await fetchDrive('c1')).toEqual({ connectedBy: 'ana' });
+  it('reads who connected each of the couple Drives, oldest first', async () => {
+    answers.set('from:drive_connections', {
+      data: [{ connected_by: 'ana' }, { connected_by: 'bia' }],
+    });
+    expect(await fetchDrives('c1')).toEqual([{ connectedBy: 'ana' }, { connectedBy: 'bia' }]);
     expect(calls).toEqual([
       'select:drive_connections:connected_by',
       'eq:couple_id=c1',
       'eq:status=connected',
+      'order:connected_at',
     ]);
   });
 
-  it('reads no Drive as null and an error as undefined', async () => {
-    expect(await fetchDrive('c1')).toBeNull();
+  it('reads one Drive, none as an empty list, and an error as undefined', async () => {
+    answers.set('from:drive_connections', { data: [{ connected_by: 'ana' }] });
+    expect(await fetchDrives('c1')).toEqual([{ connectedBy: 'ana' }]);
+    answers.set('from:drive_connections', { data: [] });
+    expect(await fetchDrives('c1')).toEqual([]);
+    answers.set('from:drive_connections', { data: [{ connected_by: null }] });
+    expect(await fetchDrives('c1')).toEqual([]);
     answers.set('from:drive_connections', { error: { message: 'boom' } });
-    expect(await fetchDrive('c1')).toBeUndefined();
+    expect(await fetchDrives('c1')).toBeUndefined();
   });
 
   it('reads the usage as a number, undefined on error', async () => {
@@ -133,35 +141,52 @@ describe('disconnect', () => {
     expect(calls).toEqual(['invoke:drive-connect:{"action":"disconnect"}']);
   });
 
-  it('throws not_connector for the other member', async () => {
-    answers.set('drive-connect', { error: httpError({ error: 'not_connector' }) });
+  it('throws not_connected when the caller has no Drive of their own', async () => {
+    answers.set('drive-connect', { error: httpError({ error: 'not_connected' }) });
     const failure = await disconnectDrive().catch((error: unknown) => error);
-    expect((failure as InstanceType<typeof StorageError>).code).toBe('not_connector');
+    expect((failure as InstanceType<typeof StorageError>).code).toBe('not_connected');
   });
 });
 
 describe('Drive space', () => {
-  it('reads the space of the connected Drive', async () => {
-    answers.set('drive-connect', { data: { connected: true, limit: 1000, usage: 250 } });
-    expect(await fetchDriveQuota()).toEqual({ connected: true, limit: 1000, usage: 250 });
+  const ana = 'a0000000-0000-0000-0000-00000000000a';
+  const bia = 'b0000000-0000-0000-0000-00000000000b';
+
+  it('reads the space of every connected Drive', async () => {
+    answers.set('drive-connect', {
+      data: {
+        drives: [
+          { connectedBy: ana, limit: 1000, usage: 250 },
+          { connectedBy: bia, limit: null, usage: 5 },
+        ],
+      },
+    });
+    expect(await fetchDriveQuota()).toEqual([
+      { connectedBy: ana, limit: 1000, usage: 250 },
+      { connectedBy: bia, limit: null, usage: 5 },
+    ]);
     expect(calls).toEqual(['invoke:drive-connect:{"action":"quota"}']);
   });
 
-  it('reads no Drive and an unlimited account', async () => {
-    answers.set('drive-connect', { data: { connected: false } });
-    expect(await fetchDriveQuota()).toEqual({ connected: false });
-    answers.set('drive-connect', { data: { connected: true, limit: null, usage: 5 } });
-    expect(await fetchDriveQuota()).toEqual({ connected: true, limit: null, usage: 5 });
+  it('reads no Drive and a Drive that could not be read', async () => {
+    answers.set('drive-connect', { data: { drives: [] } });
+    expect(await fetchDriveQuota()).toEqual([]);
+    answers.set('drive-connect', { data: { drives: [{ connectedBy: ana, failed: true }] } });
+    expect(await fetchDriveQuota()).toEqual([{ connectedBy: ana, failed: true }]);
   });
 
-  it('throws drive_unavailable when the access is gone', async () => {
-    answers.set('drive-connect', { error: httpError({ error: 'drive_unavailable' }) });
+  it('throws the function error', async () => {
+    answers.set('drive-connect', { error: httpError({ error: 'not_member' }) });
     const failure = await fetchDriveQuota().catch((error: unknown) => error);
-    expect((failure as InstanceType<typeof StorageError>).code).toBe('drive_unavailable');
+    expect((failure as InstanceType<typeof StorageError>).code).toBe('not_member');
   });
 
   it('refuses an answer of the wrong shape', async () => {
-    answers.set('drive-connect', { data: { connected: true, limit: 'a lot', usage: 5 } });
+    answers.set('drive-connect', { data: { connected: true, limit: 10, usage: 5 } });
+    await expect(fetchDriveQuota()).rejects.toBeInstanceOf(StorageError);
+    answers.set('drive-connect', {
+      data: { drives: [{ connectedBy: ana, limit: 'a lot', usage: 5 }] },
+    });
     await expect(fetchDriveQuota()).rejects.toBeInstanceOf(StorageError);
   });
 });

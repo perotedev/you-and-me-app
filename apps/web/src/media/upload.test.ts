@@ -23,7 +23,7 @@ vi.mock('@/lib/supabase', () => ({
       const chain = {
         select: () => chain,
         eq: () => chain,
-        maybeSingle: () => reply(`from:${table}`),
+        order: () => reply(`from:${table}`),
       };
       return chain;
     },
@@ -107,8 +107,12 @@ describe('mediaUploads', () => {
 });
 
 describe('hasRoomFor', () => {
-  it('always has room with a connected Drive', async () => {
-    answers.set('from:drive_connections', { data: { connected_by: 'u1' } });
+  it('always has room with any connected Drive', async () => {
+    answers.set('from:drive_connections', { data: [{ connected_by: 'u1' }] });
+    await expect(hasRoomFor('c1', 10 ** 12)).resolves.toBe(true);
+    answers.set('from:drive_connections', {
+      data: [{ connected_by: 'u1' }, { connected_by: 'u2' }],
+    });
     await expect(hasRoomFor('c1', 10 ** 12)).resolves.toBe(true);
     expect(calls).toEqual([]);
   });

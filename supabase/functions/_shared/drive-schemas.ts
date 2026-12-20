@@ -14,13 +14,20 @@ export type DriveConnectRequest = z.infer<typeof driveConnectRequestSchema>;
 const bytes = z.number().int().nonnegative();
 
 /**
- * Answer of drive-connect `quota`: no Drive connected, or the Google account's storage in
- * bytes (`limit` null when the account has no limit). Nothing else about the account.
+ * Answer of drive-connect `quota`: one entry per connected Drive of the couple, naming the
+ * member who connected it, with the Google account's storage in bytes (`limit` null when the
+ * account has no limit), or `failed` when it could not be read. Nothing else about the
+ * account. An empty list means no Drive is connected.
  */
-export const driveQuotaResponseSchema = z.discriminatedUnion('connected', [
-  z.object({ connected: z.literal(false) }).strict(),
-  z.object({ connected: z.literal(true), limit: bytes.nullable(), usage: bytes }).strict(),
+export const driveSpaceSchema = z.union([
+  z.object({ connectedBy: z.guid(), limit: bytes.nullable(), usage: bytes }).strict(),
+  z.object({ connectedBy: z.guid(), failed: z.literal(true) }).strict(),
 ]);
+export type DriveSpaceEntry = z.infer<typeof driveSpaceSchema>;
+
+export const driveQuotaResponseSchema = z
+  .object({ drives: z.array(driveSpaceSchema).max(2) })
+  .strict();
 export type DriveQuotaResponse = z.infer<typeof driveQuotaResponseSchema>;
 
 /** Body of media-view-links and media-remove: the photos, by id. */

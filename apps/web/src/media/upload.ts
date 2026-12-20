@@ -9,7 +9,7 @@ import {
 
 import { env } from '@/lib/env';
 
-import { fetchDrive, fetchUsage } from './drive';
+import { fetchDrives, fetchUsage } from './drive';
 import { invoke } from './invoke';
 import { StorageError, type UploadProvider, type UploadSession } from './storage';
 
@@ -90,14 +90,15 @@ export const mediaUploads: UploadProvider = {
 };
 
 /**
- * Whether `bytes` more fit in the couple's storage: always true with a connected Drive
- * (Google enforces its own limit), else checked against the Supabase quota. Undefined when
- * it could not be read; the server still enforces the quota on every reservation.
+ * Whether `bytes` more fit in the couple's storage: always true with any connected Drive
+ * (the sender's photos go to their own or the partner's, and Google enforces its own limit),
+ * else checked against the Supabase quota. Undefined when it could not be read; the server
+ * still enforces the quota on every reservation.
  */
 export async function hasRoomFor(coupleId: string, bytes: number): Promise<boolean | undefined> {
-  const drive = await fetchDrive(coupleId);
-  if (drive === undefined) return undefined;
-  if (drive !== null) return true;
+  const drives = await fetchDrives(coupleId);
+  if (drives === undefined) return undefined;
+  if (drives.length > 0) return true;
   const used = await fetchUsage(coupleId);
   if (used === undefined) return undefined;
   return used + bytes <= SUPABASE_STORAGE_QUOTA_BYTES;

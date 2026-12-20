@@ -83,19 +83,32 @@ describe('media links', () => {
 });
 
 describe('driveQuotaResponseSchema', () => {
+  const ana = 'a0000000-0000-0000-0000-00000000000a';
+  const bia = 'b0000000-0000-4000-8000-00000000000b';
   it.each([
-    { connected: false },
-    { connected: true, limit: 16_106_127_360, usage: 3_435_973_837 },
-    { connected: true, limit: null, usage: 0 },
+    { drives: [] },
+    { drives: [{ connectedBy: ana, limit: 16_106_127_360, usage: 3_435_973_837 }] },
+    { drives: [{ connectedBy: ana, limit: null, usage: 0 }] },
+    {
+      drives: [
+        { connectedBy: ana, limit: 100, usage: 10 },
+        { connectedBy: bia, failed: true },
+      ],
+    },
   ])('accepts %j', (body) => {
     expect(driveQuotaResponseSchema.safeParse(body).success).toBe(true);
   });
   it.each([
-    { connected: true, usage: 10 },
-    { connected: true, limit: -1, usage: 10 },
-    { connected: true, limit: 100, usage: 1.5 },
-    { connected: true, limit: 100, usage: -3 },
-    { connected: false, usage: 10 },
+    {},
+    { connected: false },
+    { drives: [{ connectedBy: ana, usage: 10 }] },
+    { drives: [{ connectedBy: ana, limit: -1, usage: 10 }] },
+    { drives: [{ connectedBy: ana, limit: 100, usage: 1.5 }] },
+    { drives: [{ connectedBy: ana, limit: 100, usage: -3 }] },
+    { drives: [{ connectedBy: 'ana', limit: 100, usage: 3 }] },
+    { drives: [{ connectedBy: ana, failed: false }] },
+    { drives: [{ connectedBy: ana, failed: true, usage: 3 }] },
+    { drives: [{ connectedBy: ana, limit: 1, usage: 1, token: 'x' }] },
   ])('rejects %j', (body) => {
     expect(driveQuotaResponseSchema.safeParse(body).success).toBe(false);
   });

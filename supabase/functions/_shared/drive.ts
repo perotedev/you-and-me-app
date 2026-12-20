@@ -298,18 +298,38 @@ export async function deleteFile(token: string, fileId: string): Promise<void> {
   if (!response.ok && response.status !== 404) throw new Error('delete_failed');
 }
 
-/** The couple's connected Drive, if any. */
-export async function connectedDrive(
+const CONNECTION_COLUMNS = 'id, couple_id, connected_by, google_account, folder_id, status';
+
+/** The member's own connected Drive in the couple, if any. */
+export async function memberDrive(
   admin: SupabaseClient,
   coupleId: string,
+  userId: string,
 ): Promise<DriveConnection | null> {
-  const { data } = await admin
+  const { data, error } = await admin
     .from('drive_connections')
-    .select('id, couple_id, connected_by, google_account, folder_id, status')
+    .select(CONNECTION_COLUMNS)
     .eq('couple_id', coupleId)
+    .eq('connected_by', userId)
     .eq('status', 'connected')
     .maybeSingle();
+  if (error) throw new Error('drive_read_failed');
   return (data as DriveConnection | null) ?? null;
+}
+
+/** Every connected Drive of the couple (at most one per member), oldest first. */
+export async function coupleDrives(
+  admin: SupabaseClient,
+  coupleId: string,
+): Promise<DriveConnection[]> {
+  const { data, error } = await admin
+    .from('drive_connections')
+    .select(CONNECTION_COLUMNS)
+    .eq('couple_id', coupleId)
+    .eq('status', 'connected')
+    .order('connected_at');
+  if (error) throw new Error('drive_read_failed');
+  return (data as DriveConnection[] | null) ?? [];
 }
 
 /** True when the folder has no files left (trashed ones do not count). */

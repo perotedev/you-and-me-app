@@ -86,9 +86,11 @@ Then `pnpm db:types`.
     "could not read" from "not connected".
 - `drive-oauth-callback`: 409 only when the caller already has a connected Drive. After
   reading the Google account, if the couple's row for that account is connected by the
-  partner, revoke the new token and answer the new `accountInUse` text ("This Google
-  account is already connected by your partner in You & Me."); otherwise reuse or create
-  the row as today, with `connected_by` the caller.
+  partner, drop the new token without storing it and answer the new `accountInUse` text
+  ("This Google account is already connected by your partner in You & Me."); otherwise
+  reuse or create the row as today, with `connected_by` the caller. The token is not
+  revoked: Google revokes the whole grant of that Google account for the app, which would
+  end the partner's access too (found during implementation).
 - `media-upload`: unchanged; its second attempt after `DriveUnavailable` now lands on the
   partner's Drive or Supabase through `reserve_media`.
 - The answer schema of `quota` changes in `packages/shared/src/drive/schemas.ts`, and

@@ -1,29 +1,34 @@
-import { driveQuotaResponseSchema, type DriveQuotaResponse } from 'shared';
+import { driveQuotaResponseSchema, type DriveSpaceEntry } from 'shared';
 
 import { supabase } from '@/lib/supabase';
 
 import { invoke } from './invoke';
 import { StorageError } from './storage';
 
-/** The couple's connected Google Drive, as members see it (no tokens, no folder). */
+/** A connected Google Drive of the couple, as members see it (no tokens, no folder). */
 export interface CoupleDrive {
-  connectedBy: string | null;
+  connectedBy: string;
 }
 
 /** The only place `drive-connect` may send the person. */
 const GOOGLE_CONSENT = 'https://accounts.google.com/';
 
-/** Undefined when it could not be read; null when no Drive is connected. */
-export async function fetchDrive(coupleId: string): Promise<CoupleDrive | null | undefined> {
+/**
+ * The couple's connected Drives (at most one per member), oldest first. Undefined when they
+ * could not be read; an empty list when none is connected.
+ */
+export async function fetchDrives(coupleId: string): Promise<CoupleDrive[] | undefined> {
   if (!supabase) return undefined;
   const { data, error } = await supabase
     .from('drive_connections')
     .select('connected_by')
     .eq('couple_id', coupleId)
     .eq('status', 'connected')
-    .maybeSingle();
+    .order('connected_at');
   if (error) return undefined;
-  return data ? { connectedBy: data.connected_by } : null;
+  return (data ?? []).flatMap((row) =>
+    row.connected_by ? [{ connectedBy: row.connected_by }] : [],
+  );
 }
 
 /** Bytes the couple uses in Supabase Storage; undefined when it could not be read. */
@@ -57,20 +62,20 @@ export async function startDriveConnection(): Promise<void> {
   }
 }
 
-/** Disconnects the Drive the caller connected. Throws StorageError. */
+/** Disconnects the caller's own Drive; the partner's is never touched. Throws StorageError. */
 export async function disconnectDrive(): Promise<void> {
   await invoke<{ disconnected: true }>('drive-connect', { action: 'disconnect' });
 }
 
 /**
- * The connected Drive's space, read by the server with the connection's own access. Throws
- * StorageError: `drive_unavailable` when the access is gone (the connection is now
- * disconnected), `generic` for anything else or an answer of the wrong shape.
+ * The space of each connected Drive, read by the server with each connection's own access.
+ * A Drive whose access is gone is left out (the server disconnects it); one that could not
+ * be read has `failed`. Throws StorageError (`generic` for an answer of the wrong shape).
  */
-export async function fetchDriveQuota(): Promise<DriveQuotaResponse> {
+export async function fetchDriveQuota(): Promise<DriveSpaceEntry[]> {
   const answer = driveQuotaResponseSchema.safeParse(
     await invoke<unknown>('drive-connect', { action: 'quota' }),
   );
   if (!answer.success) throw new StorageError('generic');
-  return answer.data;
+  return answer.data.drives;
 }

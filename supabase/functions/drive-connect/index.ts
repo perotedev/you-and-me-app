@@ -1,24 +1,27 @@
-// drive-connect: starts connecting the caller's Google Drive as their couple's storage, or
-// disconnects it, or reads its space. `start` returns Google's authorization URL with a
-// signed, short-lived state; the tokens are received by drive-oauth-callback and never reach
-// a device. `quota` returns only the Google account's storage limit and usage.
-// Only the member who connected the Drive may disconnect it. Never log tokens or URLs.
+// drive-connect: starts connecting the caller's own Google Drive, or disconnects it, or reads
+// the space of the couple's Drives. Each member may have one connected Drive. `start` returns
+// Google's authorization URL with a signed, short-lived state; the tokens are received by
+// drive-oauth-callback and never reach a device. `disconnect` acts only on the caller's own
+// Drive. `quota` returns, per connected Drive, who connected it and only the Google
+// account's storage limit and usage. Never log tokens or URLs.
 import {
   DRIVE_STATE_TTL_SECONDS,
   driveConnectRequestSchema,
   type DriveQuotaResponse,
+  type DriveSpaceEntry,
   signToken,
 } from '../_shared/drive-schemas.ts';
 import {
   accessToken,
   AUTH_URL,
   callbackUrl,
-  connectedDrive,
+  coupleDrives,
   disconnect,
   DRIVE_SCOPE,
   DriveUnavailable,
   driveQuota,
   googleClient,
+  memberDrive,
 } from '../_shared/drive.ts';
 import { caller, preflight, readJson, reply } from '../_shared/http.ts';
 
@@ -42,23 +45,31 @@ Deno.serve(async (request) => {
   const coupleId = membership.couple_id as string;
 
   try {
-    const drive = await connectedDrive(admin, coupleId);
-
     if (parsed.data.action === 'quota') {
-      if (!drive) return reply(200, { connected: false } satisfies DriveQuotaResponse);
-      try {
-        const quota = await driveQuota(await accessToken(admin, drive.id));
-        return reply(200, { connected: true, ...quota } satisfies DriveQuotaResponse);
-      } catch (error) {
-        // accessToken() has already marked a revoked connection disconnected.
-        if (error instanceof DriveUnavailable) return reply(409, { error: 'drive_unavailable' });
-        return reply(502, { error: 'generic' });
-      }
+      const drives = await coupleDrives(admin, coupleId);
+      const entries = await Promise.all(
+        drives.map(async (drive): Promise<DriveSpaceEntry | null> => {
+          const connectedBy = drive.connected_by;
+          if (!connectedBy) return null;
+          try {
+            const quota = await driveQuota(await accessToken(admin, drive.id));
+            return { connectedBy, ...quota };
+          } catch (error) {
+            // accessToken() has already marked a revoked connection disconnected.
+            if (error instanceof DriveUnavailable) return null;
+            return { connectedBy, failed: true };
+          }
+        }),
+      );
+      return reply(200, {
+        drives: entries.filter((entry): entry is DriveSpaceEntry => entry !== null),
+      } satisfies DriveQuotaResponse);
     }
+
+    const drive = await memberDrive(admin, coupleId, user.id);
 
     if (parsed.data.action === 'disconnect') {
       if (!drive) return reply(409, { error: 'not_connected' });
-      if (drive.connected_by !== user.id) return reply(403, { error: 'not_connector' });
       await disconnect(admin, drive.id);
       return reply(200, { disconnected: true });
     }

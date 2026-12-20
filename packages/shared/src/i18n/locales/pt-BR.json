@@ -446,7 +446,8 @@
     "callback": {
       "connected": "Google Drive conectado. Você pode fechar esta página e voltar ao You & Me.",
       "cancelled": "Nada foi alterado. Você pode fechar esta página e voltar ao You & Me.",
-      "failed": "Não foi possível conectar o Google Drive. Volte ao You & Me e tente de novo."
+      "failed": "Não foi possível conectar o Google Drive. Volte ao You & Me e tente de novo.",
+      "accountInUse": "Essa conta Google já está conectada pelo seu par no You & Me. Volte ao You & Me e conecte outra conta."
     },
     "storage": {
       "title": "Armazenamento",
@@ -688,7 +689,17 @@
       "driveUsage": "Google Drive de {{name}}: {{used}} de {{limit}} usados",
       "driveUsedYou": "Seu Google Drive: {{used}} usados",
       "driveUsed": "Google Drive de {{name}}: {{used}} usados",
-      "driveShared": "Esse espaço é compartilhado com o Gmail e o Google Fotos dessa conta Google."
+      "driveShared": "Esse espaço é compartilhado com o Gmail e o Google Fotos dessa conta Google.",
+      "destAllYou": "As fotos do casal vão para o seu Google Drive.",
+      "destAll": "As fotos do casal vão para o Google Drive de {{name}}.",
+      "destBoth": "Suas fotos vão para o seu Google Drive, e as fotos de {{name}} vão para o Google Drive de {{name}}.",
+      "yourDriveOn": "Seu Google Drive: conectado",
+      "yourDriveOff": "Seu Google Drive: não conectado",
+      "partnerDriveOn": "Google Drive de {{name}}: conectado",
+      "partnerDriveOff": "Google Drive de {{name}}: não conectado",
+      "connectBody": "Suas novas fotos vão ficar numa pasta \"You & Me\" no seu Google Drive, que você pode ver e gerenciar fora do app. As fotos do seu par vão para o próprio Drive, se estiver conectado; senão, para o seu. As fotos que já estão no app ficam onde estão.",
+      "disconnectBody": "Suas novas fotos vão para o Google Drive do seu par, se estiver conectado, ou para o armazenamento do app. As fotos do seu Drive continuam lá, mas o app não consegue mais mostrá-las até você conectar a mesma conta de novo.",
+      "alreadyConnected": "Seu Google Drive já está conectado."
     }
   }
 }

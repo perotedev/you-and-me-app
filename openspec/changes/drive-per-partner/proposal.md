@@ -70,3 +70,17 @@ None.
 - **Privacy:** each member's full-size photos live in the Drive of the person who sent
   them (or the partner's when they have none); both members still see every photo through
   the app, as today. Each Drive's space is visible to both members.
+
+## Follow-ups
+
+Found during implementation, out of scope here:
+
+- `supabase/functions/media-complete/index.ts` fails `deno check` (TS2345:
+  `MediaCompleteResponse` is not assignable to `Record<string, unknown>` in `reply`). It
+  predates this change and the deployed function runs; the type of `reply` or the call
+  needs fixing.
+- A pgTAP test that lists restorable spaces oldest first ("the restorable older space and
+  the current one are listed, oldest first") failed once and passed on the next run
+  without changes: its ordering looks timing-dependent.
+- The retired Expo app's `fetchDrive` uses `maybeSingle()`, so it shows its storage screen
+  as unknown for a couple with two Drives (accepted in the design).

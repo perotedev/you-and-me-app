@@ -55,8 +55,8 @@ select public.drive_store_token(pg_temp.val('conn')::uuid, 'token-2');
 select is(public.drive_token(pg_temp.val('conn')::uuid), 'token-2', 'storing again replaces the token');
 select throws_ok($$
   insert into public.drive_connections (couple_id, connected_by, google_account, folder_id, status)
-  values (pg_temp.val('ab')::uuid, 'b0000000-0000-0000-0000-00000000000b', 'perm-bia', 'folder-2', 'connected') $$,
-  '23505', null, 'a couple has at most one connected Drive');
+  values (pg_temp.val('ab')::uuid, 'a0000000-0000-0000-0000-00000000000a', 'perm-ana-2', 'folder-2', 'connected') $$,
+  '23505', null, 'a member has at most one connected Drive');
 reset role;
 
 -- Who can read and write ----------------------------------------------------------------------

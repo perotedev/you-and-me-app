@@ -1,7 +1,9 @@
 // drive-oauth-callback: Google's redirect after a member allows (or denies) Drive access.
 // No user JWT: the request is trusted only through the signed, 15-minute state issued by
 // drive-connect for that member and couple. Stores the refresh token in Vault, creates (or
-// reuses) the "You & Me" folder and marks the connection connected. Replies in plain text,
+// reuses) the "You & Me" folder and marks the connection connected. Each member may have one
+// connected Drive; a Google account already connected by the partner is refused without
+// revoking anything, since revoking would end the partner's grant too. Replies in plain text,
 // because pages on the default functions domain cannot be HTML.
 // Never log the code, tokens, state or ids.
 import { createClient } from '@supabase/supabase-js';
@@ -9,11 +11,11 @@ import { createClient } from '@supabase/supabase-js';
 import callbackText from '../_shared/drive-callback.json' with { type: 'json' };
 import { verifyToken } from '../_shared/drive-schemas.ts';
 import {
-  connectedDrive,
   createFolder,
   exchangeCode,
   folderExists,
   googleAccount,
+  memberDrive,
   revokeToken,
 } from '../_shared/drive.ts';
 
@@ -55,7 +57,7 @@ Deno.serve(async (request) => {
   // Denied or cancelled on Google's page.
   if (params.get('error') || !params.get('code')) return text(locale, 'cancelled');
 
-  // Still a member, and nobody connected a Drive in the meantime.
+  // Still a member, and the member did not connect a Drive in the meantime.
   const { data: member } = await admin
     .from('couple_members')
     .select('user_id')
@@ -66,7 +68,7 @@ Deno.serve(async (request) => {
 
   let refreshToken: string | null = null;
   try {
-    if (await connectedDrive(admin, coupleId)) return text(locale, 'failed', 409);
+    if (await memberDrive(admin, coupleId, userId)) return text(locale, 'failed', 409);
 
     const tokens = await exchangeCode(params.get('code')!);
     if (!tokens) return text(locale, 'failed', 400);
@@ -76,10 +78,16 @@ Deno.serve(async (request) => {
     // Reconnecting the same Google account reuses its connection, so its photos come back.
     const { data: earlier } = await admin
       .from('drive_connections')
-      .select('id, folder_id')
+      .select('id, folder_id, status, connected_by')
       .eq('couple_id', coupleId)
       .eq('google_account', account)
       .maybeSingle();
+    // The partner's connected account: keep theirs. The new token is dropped unstored; revoking
+    // it would revoke the whole grant of that Google account, ending the partner's access.
+    if (earlier && earlier.status === 'connected' && earlier.connected_by !== userId) {
+      refreshToken = null;
+      return text(locale, 'accountInUse', 409);
+    }
     const folderId =
       earlier && (await folderExists(tokens.accessToken, earlier.folder_id as string))
         ? (earlier.folder_id as string)

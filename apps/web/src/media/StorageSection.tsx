@@ -7,18 +7,19 @@ import { Section } from '@/components/Section';
 import { ConfirmDialog } from '@/components/form/ConfirmDialog';
 import { numberLocale } from '@/i18n';
 
-import { type CoupleDrive, disconnectDrive, startDriveConnection } from './drive';
+import { disconnectDrive, startDriveConnection } from './drive';
 import { StorageError } from './storage';
-import { type DriveSpace, useStorage } from './useStorage';
+import { type DriveSpace, type DriveSpaces, useStorage } from './useStorage';
 
 const CONNECT = 'connect';
 const DISCONNECT = 'disconnect';
 
-/** The name of whoever connected the Drive, or "your partner" when it is unknown. */
-function useOwnerName(drive: CoupleDrive | null, couple: Couple): string {
+/** The partner (the other member), with a name to show; null while they have not joined. */
+function usePartner(couple: Couple, userId: string | undefined) {
   const { t } = useTranslation();
-  const name = couple.members.find((member) => member.id === drive?.connectedBy)?.display_name;
-  return name?.trim() || t('drive.storage.someone');
+  const partner = couple.members.find((member) => member.id !== userId);
+  if (!partner) return null;
+  return { id: partner.id, name: partner.display_name?.trim() || t('drive.storage.someone') };
 }
 
 /** A labelled bar of `used` out of `max` bytes, with its sentence below. */
@@ -89,9 +90,52 @@ function DriveSpaceView({
           text={text}
         />
       )}
-      <p className="text-xs text-muted">{t('web.storage.driveShared')}</p>
     </div>
   );
+}
+
+/**
+ * One member's Drive: its space (a placeholder while it loads), "connected" when the space
+ * cannot be read, or "not connected".
+ */
+function DriveRow({
+  connected,
+  spaces,
+  memberId,
+  mine,
+  name,
+}: {
+  connected: boolean;
+  spaces: DriveSpaces | undefined;
+  memberId: string;
+  mine: boolean;
+  name: string;
+}) {
+  const { t } = useTranslation();
+  if (!connected) {
+    return (
+      <p className="text-sm text-muted">
+        {mine ? t('web.storage.yourDriveOff') : t('web.storage.partnerDriveOff', { name })}
+      </p>
+    );
+  }
+  if (spaces === undefined) {
+    return (
+      <div className="flex flex-col gap-1.5" aria-hidden="true">
+        <div className="skeleton h-2 w-full rounded-full" />
+        <div className="skeleton h-4 w-2/3 rounded-md" />
+      </div>
+    );
+  }
+  const space = spaces[memberId];
+  if (!space) {
+    return (
+      <p className="text-sm text-muted">
+        {mine ? t('web.storage.yourDriveOn') : t('web.storage.partnerDriveOn', { name })}
+      </p>
+    );
+  }
+  return <DriveSpaceView space={space} mine={mine} owner={name} />;
 }
 
 /** Settings "Storage": where new photos go, the space used, and the Google Drive. */
@@ -99,18 +143,24 @@ export function StorageSection({ couple }: { couple: Couple }) {
   const { t } = useTranslation();
   const auth = useAuth();
   const userId = auth?.session?.user.id;
-  const { drive, usage, driveSpace, refresh } = useStorage(couple.id);
-  const owner = useOwnerName(drive ?? null, couple);
+  const { drives, usage, spaces, refresh } = useStorage(couple.id);
+  const partner = usePartner(couple, userId);
   const [dialog, setDialog] = useState<typeof CONNECT | typeof DISCONNECT | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [waiting, setWaiting] = useState(false);
-  const isConnector = Boolean(drive && userId && drive.connectedBy === userId);
-  const destination = !drive
-    ? t('drive.storage.app')
-    : isConnector
-      ? t('drive.storage.driveYou')
-      : t('drive.storage.drive', { name: owner });
+  const mineOn = Boolean(drives?.some((drive) => drive.connectedBy === userId));
+  // A Drive connected by someone no longer in the couple counts as the partner's.
+  const otherOn = Boolean(drives?.some((drive) => drive.connectedBy !== userId));
+  const partnerName = partner?.name ?? t('drive.storage.someone');
+  const destination =
+    mineOn && otherOn
+      ? t('web.storage.destBoth', { name: partnerName })
+      : mineOn
+        ? t('web.storage.destAllYou')
+        : otherOn
+          ? t('web.storage.destAll', { name: partnerName })
+          : t('drive.storage.app');
 
   const locale = numberLocale();
   const usageText =
@@ -138,7 +188,7 @@ export function StorageSection({ couple }: { couple: Couple }) {
     } catch (failure) {
       setError(
         failure instanceof StorageError && failure.code === 'already_connected'
-          ? t('drive.storage.errors.alreadyConnected')
+          ? t('web.storage.alreadyConnected')
           : t('drive.storage.errors.connect'),
       );
       void refresh();
@@ -163,21 +213,66 @@ export function StorageSection({ couple }: { couple: Couple }) {
 
   return (
     <Section title={t('drive.storage.title')}>
-      {drive === undefined ? (
+      {drives === undefined ? (
         <div className="skeleton h-5 w-4/5 rounded-md" aria-hidden="true" />
       ) : (
         <p className="text-ink">{destination}</p>
       )}
 
-      {drive ? (
-        driveSpace === undefined ? (
-          <div className="flex flex-col gap-1.5" aria-hidden="true">
-            <div className="skeleton h-2 w-full rounded-full" />
-            <div className="skeleton h-4 w-2/3 rounded-md" />
+      {drives !== undefined && userId ? (
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-col items-start gap-2">
+            <div className="w-full">
+              <DriveRow
+                connected={mineOn}
+                spaces={spaces}
+                memberId={userId}
+                mine
+                name={partnerName}
+              />
+            </div>
+            {mineOn ? (
+              <button
+                type="button"
+                className="px-2 text-sm font-semibold text-accent"
+                onClick={() => {
+                  setError(null);
+                  setDialog(DISCONNECT);
+                }}
+              >
+                {t('drive.storage.disconnect')}
+              </button>
+            ) : (
+              <>
+                {waiting ? (
+                  <p className="text-sm text-muted">{t('drive.storage.connectWaiting')}</p>
+                ) : null}
+                <button
+                  type="button"
+                  className="btn-soft"
+                  onClick={() => {
+                    setError(null);
+                    setDialog(CONNECT);
+                  }}
+                >
+                  {t('drive.storage.connect')}
+                </button>
+              </>
+            )}
           </div>
-        ) : driveSpace ? (
-          <DriveSpaceView space={driveSpace} mine={isConnector} owner={owner} />
-        ) : null
+          {partner ? (
+            <DriveRow
+              connected={drives.some((drive) => drive.connectedBy === partner.id)}
+              spaces={spaces}
+              memberId={partner.id}
+              mine={false}
+              name={partner.name}
+            />
+          ) : null}
+          {drives.length > 0 ? (
+            <p className="text-xs text-muted">{t('web.storage.driveShared')}</p>
+          ) : null}
+        </div>
       ) : null}
 
       <div className="flex flex-col gap-1.5">
@@ -197,40 +292,10 @@ export function StorageSection({ couple }: { couple: Couple }) {
         )}
       </div>
 
-      {drive === null ? (
-        <div className="flex flex-col items-start gap-2">
-          {waiting ? (
-            <p className="text-sm text-muted">{t('drive.storage.connectWaiting')}</p>
-          ) : null}
-          <button
-            type="button"
-            className="btn-soft"
-            onClick={() => {
-              setError(null);
-              setDialog(CONNECT);
-            }}
-          >
-            {t('drive.storage.connect')}
-          </button>
-        </div>
-      ) : null}
-      {isConnector ? (
-        <button
-          type="button"
-          className="self-start px-2 text-sm font-semibold text-accent"
-          onClick={() => {
-            setError(null);
-            setDialog(DISCONNECT);
-          }}
-        >
-          {t('drive.storage.disconnect')}
-        </button>
-      ) : null}
-
       {dialog === CONNECT ? (
         <ConfirmDialog
           title={t('drive.storage.connectTitle')}
-          body={t('drive.storage.connectBody')}
+          body={t('web.storage.connectBody')}
           confirmLabel={t('drive.storage.connectConfirm')}
           cancelLabel={t('drive.storage.cancel')}
           busy={busy}
@@ -242,7 +307,7 @@ export function StorageSection({ couple }: { couple: Couple }) {
       {dialog === DISCONNECT ? (
         <ConfirmDialog
           title={t('drive.storage.disconnectTitle')}
-          body={t('drive.storage.disconnectBody')}
+          body={t('web.storage.disconnectBody')}
           confirmLabel={t('drive.storage.disconnectConfirm')}
           cancelLabel={t('drive.storage.cancel')}
           busy={busy}

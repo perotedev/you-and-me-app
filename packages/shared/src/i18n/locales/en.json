@@ -446,7 +446,8 @@
     "callback": {
       "connected": "Google Drive connected. You can close this page and go back to You & Me.",
       "cancelled": "Nothing was changed. You can close this page and go back to You & Me.",
-      "failed": "Google Drive could not be connected. Go back to You & Me and try again."
+      "failed": "Google Drive could not be connected. Go back to You & Me and try again.",
+      "accountInUse": "This Google account is already connected by your partner in You & Me. Go back to You & Me and connect a different one."
     },
     "storage": {
       "title": "Storage",
@@ -688,7 +689,17 @@
       "driveUsage": "Google Drive of {{name}}: {{used}} of {{limit}} used",
       "driveUsedYou": "Your Google Drive: {{used}} used",
       "driveUsed": "Google Drive of {{name}}: {{used}} used",
-      "driveShared": "This space is shared with Gmail and Google Photos in that Google account."
+      "driveShared": "This space is shared with Gmail and Google Photos in that Google account.",
+      "destAllYou": "The couple's photos go to your Google Drive.",
+      "destAll": "The couple's photos go to the Google Drive of {{name}}.",
+      "destBoth": "Your photos go to your Google Drive, and the photos of {{name}} go to the Google Drive of {{name}}.",
+      "yourDriveOn": "Your Google Drive: connected",
+      "yourDriveOff": "Your Google Drive: not connected",
+      "partnerDriveOn": "Google Drive of {{name}}: connected",
+      "partnerDriveOff": "Google Drive of {{name}}: not connected",
+      "connectBody": "Your new photos will be kept in a \"You & Me\" folder in your Google Drive, which you can see and manage outside the app. Your partner's photos go to their own Drive if they connect one, otherwise to yours. Photos already in the app stay where they are.",
+      "disconnectBody": "Your new photos will go to your partner's Google Drive if it is connected, otherwise to the app's storage. Photos in your Drive stay there, but the app can no longer show them until you connect the same account again.",
+      "alreadyConnected": "Your Google Drive is already connected."
     }
   }
 }

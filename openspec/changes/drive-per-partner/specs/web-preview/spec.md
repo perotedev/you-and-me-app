@@ -34,7 +34,7 @@ scope. Failures SHALL show the app's error texts and change nothing.
 - **WHEN** she cancels there and returns to the tab
 - **THEN** the section is unchanged and still offers her "Connect Google Drive"
 
-#### Scenario: Only the partner's Drive
+#### Scenario: Partner's Drive
 - **GIVEN** a couple whose Drive Ana connected, and Bia has none
 - **WHEN** Bia opens Settings
 - **THEN** the section says both members' photos go to Ana's Google Drive, shows Ana's
@@ -51,6 +51,11 @@ scope. Failures SHALL show the app's error texts and change nothing.
 - **WHEN** she chooses "Disconnect Google Drive" and confirms
 - **THEN** the section says the app's storage again and new photos go there
 - **AND** Esc or Cancel in the confirmation changes nothing
+
+#### Scenario: A Drive connected meanwhile
+- **GIVEN** Ana and Bia both in Settings with no Drive connected
+- **WHEN** Ana connects her Drive and Bia then connects hers
+- **THEN** both Drives stay connected, and each member's new photos go to their own Drive
 
 #### Scenario: Partner's Google account
 - **GIVEN** Ana connected her Google account
@@ -75,13 +80,20 @@ SHALL NOT be shown and the rest of the section SHALL stay as it is. The space SH
 through the server with each connection's existing access; no token SHALL reach the device
 and no other Google scope SHALL be asked for.
 
+#### Scenario: Drive with a limit
+- **GIVEN** only Ana's Drive is connected, with 3.2 GB used of 15 GB
+- **WHEN** Ana opens Settings
+- **THEN** the storage section shows "Your Google Drive: 3.2 GB of 15 GB used" with a
+  matching bar, says the space is shared by the whole Google account, and still shows the
+  app's storage bar
+
 #### Scenario: Two Drives
 - **GIVEN** Ana's Drive uses 3.2 GB of 15 GB and Bia's uses 40 GB of 100 GB
 - **WHEN** Ana opens Settings
 - **THEN** she sees "Your Google Drive: 3.2 GB of 15 GB used" and "Google Drive of Bia:
   40 GB of 100 GB used", each with a matching bar
 
-#### Scenario: One Drive
+#### Scenario: Partner sees it
 - **GIVEN** only Ana's Drive is connected, with 3.2 GB used of 15 GB
 - **WHEN** Bia opens Settings
 - **THEN** she sees "Google Drive of Ana: 3.2 GB of 15 GB used" with the bar

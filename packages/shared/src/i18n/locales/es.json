@@ -446,7 +446,8 @@
     "callback": {
       "connected": "Google Drive conectado. Puedes cerrar esta página y volver a You & Me.",
       "cancelled": "No se cambió nada. Puedes cerrar esta página y volver a You & Me.",
-      "failed": "No se pudo conectar Google Drive. Vuelve a You & Me e inténtalo de nuevo."
+      "failed": "No se pudo conectar Google Drive. Vuelve a You & Me e inténtalo de nuevo.",
+      "accountInUse": "Esta cuenta de Google ya está conectada por tu pareja en You & Me. Vuelve a You & Me y conecta otra cuenta."
     },
     "storage": {
       "title": "Almacenamiento",
@@ -688,7 +689,17 @@
       "driveUsage": "Google Drive de {{name}}: {{used}} de {{limit}} usados",
       "driveUsedYou": "Tu Google Drive: {{used}} usados",
       "driveUsed": "Google Drive de {{name}}: {{used}} usados",
-      "driveShared": "Este espacio se comparte con Gmail y Google Fotos de esa cuenta de Google."
+      "driveShared": "Este espacio se comparte con Gmail y Google Fotos de esa cuenta de Google.",
+      "destAllYou": "Las fotos de la pareja van a tu Google Drive.",
+      "destAll": "Las fotos de la pareja van al Google Drive de {{name}}.",
+      "destBoth": "Tus fotos van a tu Google Drive, y las fotos de {{name}} van al Google Drive de {{name}}.",
+      "yourDriveOn": "Tu Google Drive: conectado",
+      "yourDriveOff": "Tu Google Drive: no conectado",
+      "partnerDriveOn": "Google Drive de {{name}}: conectado",
+      "partnerDriveOff": "Google Drive de {{name}}: no conectado",
+      "connectBody": "Tus nuevas fotos se guardarán en una carpeta \"You & Me\" de tu Google Drive, que puedes ver y gestionar fuera de la app. Las fotos de tu pareja van a su propio Drive si lo conecta; si no, al tuyo. Las fotos que ya están en la app se quedan donde están.",
+      "disconnectBody": "Tus nuevas fotos irán al Google Drive de tu pareja si está conectado; si no, al almacenamiento de la app. Las fotos de tu Drive siguen allí, pero la app no podrá mostrarlas hasta que vuelvas a conectar la misma cuenta.",
+      "alreadyConnected": "Tu Google Drive ya está conectado."
     }
   }
 }
