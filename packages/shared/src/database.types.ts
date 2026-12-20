@@ -105,17 +105,23 @@ isOneToOne: false
                   ]
                 },"couples": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"former_partner_id": string | null,"id": string,"name": string,"partner_joined_at": string | null,"started_on": string,"updated_at": string
+                    "counter_chapter_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"former_partner_id": string | null,"id": string,"name": string,"partner_joined_at": string | null,"started_on": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"former_partner_id"?: string | null,"id"?: string,"name": string,"partner_joined_at"?: string | null,"started_on": string,"updated_at"?: string
+                    "counter_chapter_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"former_partner_id"?: string | null,"id"?: string,"name": string,"partner_joined_at"?: string | null,"started_on": string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"former_partner_id"?: string | null,"id"?: string,"name"?: string,"partner_joined_at"?: string | null,"started_on"?: string,"updated_at"?: string
+                    "counter_chapter_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"former_partner_id"?: string | null,"id"?: string,"name"?: string,"partner_joined_at"?: string | null,"started_on"?: string,"updated_at"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "couples_counter_chapter_id_fkey"
+      columns: ["counter_chapter_id"]
+isOneToOne: false
+      referencedRelation: "chapters"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"drive_connections": {
                   Row: {
@@ -367,6 +373,9 @@ isOneToOne: false
                            },
 "search_unaccent":
 { Args: { "value": string }; Returns: string
+                           },
+"set_counter_start":
+{ Args: { "chapter_id"?: string,"couple_id": string }; Returns: undefined
                            },
 "shares_couple_with":
 { Args: { "other": string }; Returns: boolean

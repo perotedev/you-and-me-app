@@ -3,14 +3,16 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(14);
+select plan(16);
 
--- Ana creates a married space, Dan one without a stage, Cid is in no couple yet.
+-- Ana creates a married space, Dan one without a stage, Eva one with a null stage, Cid is
+-- in no couple yet.
 insert into auth.users (instance_id, id, aud, role, email)
 values
   ('00000000-0000-0000-0000-000000000000', 'a1000000-0000-0000-0000-00000000000a', 'authenticated', 'authenticated', 'stages-ana@example.com'),
   ('00000000-0000-0000-0000-000000000000', 'd1000000-0000-0000-0000-00000000000d', 'authenticated', 'authenticated', 'stages-dan@example.com'),
-  ('00000000-0000-0000-0000-000000000000', 'c1000000-0000-0000-0000-00000000000c', 'authenticated', 'authenticated', 'stages-cid@example.com');
+  ('00000000-0000-0000-0000-000000000000', 'c1000000-0000-0000-0000-00000000000c', 'authenticated', 'authenticated', 'stages-cid@example.com'),
+  ('00000000-0000-0000-0000-000000000000', 'e1000000-0000-0000-0000-00000000000e', 'authenticated', 'authenticated', 'stages-eva@example.com');
 
 create temporary table vals (k text primary key, v text);
 grant select, insert, update on vals to authenticated;
@@ -36,10 +38,21 @@ select results_eq(
 
 select pg_temp.sign_in('d1000000-0000-0000-0000-00000000000d');
 insert into vals values ('dan', public.create_couple('Dan & Eva', '2022-05-01')::text);
+select is_empty(
+  $$ select 1 from public.chapters where couple_id = pg_temp.val('dan')::uuid $$,
+  'without a stage the space starts with no chapter'
+);
 select results_eq(
-  $$ select kind from public.chapters where couple_id = pg_temp.val('dan')::uuid $$,
-  $$ values ('dating'::text) $$,
-  'without a stage the first chapter is dating'
+  $$ select started_on from public.couples where id = pg_temp.val('dan')::uuid $$,
+  $$ values ('2022-05-01'::date) $$,
+  'without a stage the space keeps its start date'
+);
+
+select pg_temp.sign_in('e1000000-0000-0000-0000-00000000000e');
+insert into vals values ('eva', public.create_couple('Eva & Leo', '2021-03-10', null)::text);
+select is_empty(
+  $$ select 1 from public.chapters where couple_id = pg_temp.val('eva')::uuid $$,
+  'a null stage creates the space with no chapter'
 );
 
 select pg_temp.sign_in('c1000000-0000-0000-0000-00000000000c');
@@ -50,10 +63,6 @@ select throws_ok(
 select throws_ok(
   $$ select public.create_couple('Cid', '2020-01-01', 'retired') $$,
   'P0001', 'invalid_stage', 'an unknown stage is refused'
-);
-select throws_ok(
-  $$ select public.create_couple('Cid', '2020-01-01', null) $$,
-  'P0001', 'invalid_stage', 'a null stage is refused'
 );
 select is(
   (select count(*)::int from public.couple_members
@@ -97,6 +106,13 @@ select throws_ok(
 select is_empty(
   $$ select 1 from public.chapters where couple_id = pg_temp.val('ana')::uuid $$,
   'a non-member sees none of the couple''s chapters'
+);
+
+-- Not signed in.
+select set_config('request.jwt.claims', '', true);
+select throws_ok(
+  $$ select public.create_couple('Nobody', '2020-01-01', 'dating') $$,
+  'P0001', 'not_authenticated', 'a signed-out call is refused'
 );
 
 reset role;

@@ -112,7 +112,9 @@
     "create": {
       "title": "Crea su espacio",
       "submit": "Crear espacio",
-      "stageLabel": "¿En qué etapa están?"
+      "stageLabel": "¿En qué etapa están?",
+      "stageQuestion": "¿Esta fecha también es el comienzo de una etapa?",
+      "noStage": "No"
     },
     "join": {
       "title": "Únete a tu pareja",
@@ -125,7 +127,7 @@
   "couple": {
     "title": "Pareja",
     "nameLabel": "Nombre del espacio",
-    "namePlaceholder": "Ana & Bia",
+    "namePlaceholder": "Romeo & Julieta",
     "startedOnLabel": "Juntos desde",
     "startedOnValue": "Juntos desde el {{date}}",
     "chooseDate": "Elige una fecha",
@@ -148,6 +150,7 @@
     "errors": {
       "nameRequired": "Escribe un nombre para su espacio.",
       "nameTooLong": "Usa como máximo 80 caracteres.",
+      "dateRequired": "Elige la fecha en que empezaron a estar juntos.",
       "invalidDate": "Elige una fecha válida.",
       "futureDate": "La fecha no puede estar en el futuro.",
       "invalidCode": "El código tiene 8 letras y números.",
@@ -589,8 +592,7 @@
       "next": "Próxima fecha especial",
       "inDays_one": "en {{count}} día",
       "inDays_other": "en {{count}} días",
-      "today": "hoy",
-      "noChapters": "Agreguen su primer capítulo en la Historia para empezar a contar sus días juntos."
+      "today": "hoy"
     },
     "story": {
       "photos_one": "{{count}} foto",
@@ -612,7 +614,12 @@
         "items": "Foto de perfil, editar o salir de la pareja, Google Drive, recordatorios de celebraciones en el dispositivo y eliminar la cuenta."
       },
       "saved": "Guardado.",
-      "photoCheckNote": "Una prueba temporal de esta vista previa."
+      "photoCheckNote": "Una prueba temporal de esta vista previa.",
+      "counter": {
+        "title": "Contador del inicio",
+        "hint": "Elige desde qué fecha cuenta el contador \"Juntos desde hace\".",
+        "together": "Juntos desde el {{date}}"
+      }
     },
     "photos": {
       "title": "Prueba de fotos",

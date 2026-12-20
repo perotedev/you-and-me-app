@@ -2,6 +2,7 @@
 export type CoupleErrorKey =
   | 'couple.errors.nameRequired'
   | 'couple.errors.nameTooLong'
+  | 'couple.errors.dateRequired'
   | 'couple.errors.invalidDate'
   | 'couple.errors.futureDate'
   | 'couple.errors.invalidCode'
@@ -39,6 +40,7 @@ const KEY_BY_CODE: Readonly<Record<string, CoupleErrorKey>> = {
 const FORM_KEYS: ReadonlySet<string> = new Set<CoupleErrorKey>([
   'couple.errors.nameRequired',
   'couple.errors.nameTooLong',
+  'couple.errors.dateRequired',
   'couple.errors.invalidDate',
   'couple.errors.futureDate',
   'couple.errors.invalidCode',

@@ -37,7 +37,7 @@ grant execute on function pg_temp.rows_of(text) to authenticated, service_role;
 
 set local role authenticated;
 select pg_temp.sign_in('a0000000-0000-0000-0000-00000000000a');
-insert into vals values ('ab', public.create_couple('Ana & Bia', '2023-02-14')::text);
+insert into vals values ('ab', public.create_couple('Ana & Bia', '2023-02-14', 'dating')::text);
 insert into vals select 'code', code from public.create_invite(pg_temp.val('ab')::uuid);
 with m as (
   insert into public.moments (couple_id, title, happened_on, language)
@@ -48,13 +48,13 @@ select public.accept_invite(pg_temp.val('code'));
 
 -- Cid left "Old" (still restorable) and now has "Current" alone.
 select pg_temp.sign_in('c0000000-0000-0000-0000-00000000000c');
-insert into vals values ('old', public.create_couple('Old', '2020-01-01')::text);
+insert into vals values ('old', public.create_couple('Old', '2020-01-01', 'dating')::text);
 select public.leave_couple(pg_temp.val('old')::uuid);
-insert into vals values ('cur', public.create_couple('Current', '2021-01-01')::text);
+insert into vals values ('cur', public.create_couple('Current', '2021-01-01', 'dating')::text);
 
 -- Dan is alone in "Dan".
 select pg_temp.sign_in('d0000000-0000-0000-0000-00000000000d');
-insert into vals values ('dan', public.create_couple('Dan', '2022-01-01')::text);
+insert into vals values ('dan', public.create_couple('Dan', '2022-01-01', 'dating')::text);
 
 -- Clients cannot call the new functions -------------------------------------------------------
 

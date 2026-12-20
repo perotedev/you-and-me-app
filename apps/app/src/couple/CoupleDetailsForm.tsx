@@ -59,7 +59,8 @@ export function CoupleDetailsForm({ initial, submitTitle, withStage, onSubmit, o
     setFieldErrors({});
     setBusy(true);
     const { stage: chosen, ...details } = parsed.data;
-    const result = await onSubmit(details, chosen);
+    // The Expo form always has a stage chosen, so its spaces keep a first chapter.
+    const result = await onSubmit(details, chosen ?? stage);
     setBusy(false);
     setError(result);
   }

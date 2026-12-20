@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { AVATAR_BUCKET, formatDate, localToday, togetherFor } from 'shared';
@@ -11,6 +11,7 @@ import BlurText from '@/components/bits/react-bits/BlurText';
 import CountUp from '@/components/bits/react-bits/CountUp';
 import { Icon } from '@/components/icons';
 import { Photo } from '@/components/Photo';
+import { counterStart } from '@/couple/counterStart';
 import { InvitePanel } from '@/couple/InvitePanel';
 import { StatusView } from '@/components/StatusView';
 import { celebrationText, nextCelebration } from '@/data/celebrations';
@@ -120,11 +121,9 @@ function Hero({ couple, data }: { couple: Couple; data: CoupleData }) {
   const { t } = useTranslation();
   const clock = useClock();
   const today = localToday();
-  const start = useMemo(
-    () => [...data.chapters].map((chapter) => chapter.startedOn).sort()[0] ?? null,
-    [data.chapters],
-  );
-  const together = start ? togetherFor(start, today) : null;
+  // "Together since", or the chapter chosen in Settings.
+  const start = counterStart(couple.startedOn, couple.counterChapterId, data.chapters);
+  const together = togetherFor(start, today);
   const paths = couple.members.flatMap((member) =>
     member.avatar_path ? [member.avatar_path] : [],
   );
@@ -166,7 +165,7 @@ function Hero({ couple, data }: { couple: Couple; data: CoupleData }) {
           <BlurText text={couple.name} animateBy="words" trigger="load" />
         )}
       </div>
-      {together && start ? (
+      {together ? (
         <div className="relative">
           <p className="mt-5 text-xs font-bold tracking-[0.2em] text-accent uppercase">
             {t('web.hero.together')}
@@ -195,9 +194,7 @@ function Hero({ couple, data }: { couple: Couple; data: CoupleData }) {
             })}
           </p>
         </div>
-      ) : (
-        <p className="relative mt-4 text-sm text-muted">{t('web.hero.noChapters')}</p>
-      )}
+      ) : null}
     </section>
   );
 }

@@ -18,6 +18,8 @@ export interface Couple {
   id: string;
   name: string;
   startedOn: string;
+  /** The chapter the Home counter counts from; null counts from `startedOn`. */
+  counterChapterId: string | null;
   /** Set while a partner is in the space; cleared when they leave. */
   partnerJoinedAt: string | null;
   /** True when a partner left and only they can be invited back. */
@@ -61,7 +63,7 @@ async function load(userId: string): Promise<Pick<AuthState, 'profile' | 'couple
   const [couple, members, invite] = await Promise.all([
     supabase
       .from('couples')
-      .select('id, name, started_on, partner_joined_at, former_partner_id')
+      .select('id, name, started_on, counter_chapter_id, partner_joined_at, former_partner_id')
       .eq('id', coupleId)
       .maybeSingle(),
     supabase.from('couple_members').select('user_id').eq('couple_id', coupleId),
@@ -95,6 +97,7 @@ async function load(userId: string): Promise<Pick<AuthState, 'profile' | 'couple
       id: couple.data.id,
       name: couple.data.name,
       startedOn: couple.data.started_on,
+      counterChapterId: couple.data.counter_chapter_id,
       partnerJoinedAt: couple.data.partner_joined_at,
       // Only whether it is set; the id itself is never shown.
       hasFormerPartner: couple.data.former_partner_id !== null,

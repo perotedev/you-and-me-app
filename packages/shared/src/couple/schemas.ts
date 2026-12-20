@@ -72,12 +72,13 @@ export const coupleDetailsSchema = z.object({
     .max(COUPLE_NAME_MAX_LENGTH, { error: 'couple.errors.nameTooLong' }),
   startedOn: z
     .string()
+    .min(1, { error: 'couple.errors.dateRequired', abort: true })
     .refine(isIsoDate, { error: 'couple.errors.invalidDate' })
     .refine((value) => value <= localToday(), { error: 'couple.errors.futureDate' }),
 });
 
 /**
- * Relationship stages a couple can be in, in story order. Creating a space starts its
+ * Relationship stages a couple can be in, in story order. Creating a space can start its
  * first chapter with one of them; they are the chapter kinds without `custom`.
  */
 export const COUPLE_STAGES = [
@@ -90,11 +91,15 @@ export const COUPLE_STAGES = [
   'golden_years',
 ] as const;
 export type CoupleStage = (typeof COUPLE_STAGES)[number];
+/** The stage the Expo app's form starts at; the web asks with no stage chosen. */
 export const DEFAULT_COUPLE_STAGE: CoupleStage = 'dating';
 
-/** Creating a space: the couple's details and the stage of its first chapter. */
+/**
+ * Creating a space: the couple's details and, only when the person chooses one, the stage
+ * that starts its first chapter. Without a stage no chapter is created.
+ */
 export const createCoupleSchema = coupleDetailsSchema.extend({
-  stage: z.enum(COUPLE_STAGES, { error: 'couple.errors.generic' }).default(DEFAULT_COUPLE_STAGE),
+  stage: z.enum(COUPLE_STAGES, { error: 'couple.errors.generic' }).optional(),
 });
 
 export const inviteCodeSchema = z.object({

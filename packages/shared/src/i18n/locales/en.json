@@ -112,7 +112,9 @@
     "create": {
       "title": "Create your space",
       "submit": "Create space",
-      "stageLabel": "Where are you now?"
+      "stageLabel": "Where are you now?",
+      "stageQuestion": "Does this date also start a stage?",
+      "noStage": "No"
     },
     "join": {
       "title": "Join your partner",
@@ -125,7 +127,7 @@
   "couple": {
     "title": "Couple",
     "nameLabel": "Name of your space",
-    "namePlaceholder": "Ana & Bia",
+    "namePlaceholder": "Romeo & Juliet",
     "startedOnLabel": "Together since",
     "startedOnValue": "Together since {{date}}",
     "chooseDate": "Choose a date",
@@ -148,6 +150,7 @@
     "errors": {
       "nameRequired": "Enter a name for your space.",
       "nameTooLong": "Use at most 80 characters.",
+      "dateRequired": "Choose the date you got together.",
       "invalidDate": "Choose a valid date.",
       "futureDate": "The date cannot be in the future.",
       "invalidCode": "The code has 8 letters and numbers.",
@@ -589,8 +592,7 @@
       "next": "Next special date",
       "inDays_one": "in {{count}} day",
       "inDays_other": "in {{count}} days",
-      "today": "today",
-      "noChapters": "Add your first chapter in the Story to start counting your days together."
+      "today": "today"
     },
     "story": {
       "photos_one": "{{count}} photo",
@@ -612,7 +614,12 @@
         "items": "Profile photo, editing or leaving your couple, Google Drive, celebration reminders on the device, and deleting the account."
       },
       "saved": "Saved.",
-      "photoCheckNote": "A temporary test for this preview."
+      "photoCheckNote": "A temporary test for this preview.",
+      "counter": {
+        "title": "Home counter",
+        "hint": "Choose the date the \"Together for\" counter counts from.",
+        "together": "Together since {{date}}"
+      }
     },
     "photos": {
       "title": "Photo check",

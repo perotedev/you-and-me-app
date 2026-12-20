@@ -1,7 +1,9 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  chapterKindKey,
   displayNameSchema,
+  formatDate,
   formErrorKey,
   GENDERS,
   LOCALE_NAMES,
@@ -15,7 +17,7 @@ import {
 import { canInvite, useAuth, type Couple } from '@/auth/AuthProvider';
 import { signOut } from '@/auth/signOut';
 import { FadeIn } from '@/components/bits/FadeIn';
-import { languageChoice, setLanguageChoice } from '@/i18n';
+import { languageChoice, numberLocale, setLanguageChoice } from '@/i18n';
 import {
   canPromptInstall,
   isIos,
@@ -24,7 +26,10 @@ import {
   promptInstall,
   subscribeInstall,
 } from '@/lib/install';
+import { setCounterStart } from '@/couple/actions';
 import { InvitePanel } from '@/couple/InvitePanel';
+import { useCoupleData } from '@/data/useCoupleData';
+import { dateFromIso } from '@/lib/dates';
 import { supabase } from '@/lib/supabase';
 import {
   currentSubscription,
@@ -334,6 +339,65 @@ function LanguageSection() {
   );
 }
 
+/** What the Home counter counts from: "Together since" or one of the couple's chapters. */
+function CounterSection({ couple }: { couple: Couple }) {
+  const { t } = useTranslation();
+  const auth = useAuth();
+  const state = useCoupleData();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const chapters = state.status === 'ready' ? state.data.chapters : [];
+  // A chosen chapter that was deleted counts as "Together since" (the server clears it too).
+  const chosen = chapters.some((chapter) => chapter.id === couple.counterChapterId)
+    ? couple.counterChapterId
+    : null;
+  const date = (iso: string) => formatDate(dateFromIso(iso), 'long', numberLocale());
+  const newestFirst = [...chapters].sort((a, b) => b.startedOn.localeCompare(a.startedOn));
+
+  async function choose(chapterId: string | null) {
+    if (chapterId === chosen) return;
+    setBusy(true);
+    setFailed(false);
+    const result = await setCounterStart(couple.id, chapterId);
+    if (result.error) setFailed(true);
+    else await auth?.refresh();
+    setBusy(false);
+  }
+
+  return (
+    <Section title={t('web.settings.counter.title')}>
+      <p className="text-muted">{t('web.settings.counter.hint')}</p>
+      <div
+        role="radiogroup"
+        aria-label={t('web.settings.counter.title')}
+        className="flex flex-col gap-2"
+      >
+        <Choice selected={chosen === null} disabled={busy} onSelect={() => void choose(null)}>
+          {t('web.settings.counter.together', { date: date(couple.startedOn) })}
+        </Choice>
+        {newestFirst.map((chapter) => (
+          <Choice
+            key={chapter.id}
+            selected={chapter.id === chosen}
+            disabled={busy}
+            onSelect={() => void choose(chapter.id)}
+          >
+            <span className="flex flex-col">
+              <span className="font-semibold">
+                {chapter.title ?? t(chapterKindKey(chapter.kind))}
+              </span>
+              <span className="text-sm text-muted">
+                {t('story.since', { date: date(chapter.startedOn) })}
+              </span>
+            </span>
+          </Choice>
+        ))}
+      </div>
+      {failed ? <p className="text-sm text-accent">{t('web.error')}</p> : null}
+    </Section>
+  );
+}
+
 function AppearanceSection() {
   const { t } = useTranslation();
   const auth = useAuth();
@@ -445,8 +509,10 @@ function AccountSection() {
 export function SettingsPage({ couple }: { couple: Couple }) {
   const { t } = useTranslation();
   const sections = [
-    ...(canInvite(couple) ? [<InvitePanel key="invite" couple={couple} />] : []),
+    // The profile always comes first (asked by the user).
     <ProfileSection key="profile" />,
+    ...(canInvite(couple) ? [<InvitePanel key="invite" couple={couple} />] : []),
+    <CounterSection key="counter" couple={couple} />,
     <LanguageSection key="language" />,
     <AppearanceSection key="appearance" />,
     <CelebrationsSection key="celebrations" />,

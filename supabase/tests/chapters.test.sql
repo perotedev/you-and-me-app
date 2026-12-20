@@ -26,12 +26,12 @@ grant execute on function pg_temp.val(text) to authenticated, service_role;
 
 set local role authenticated;
 select pg_temp.sign_in('a0000000-0000-0000-0000-00000000000a');
-insert into vals values ('couple', public.create_couple('Ana & Bia', '2023-02-14')::text);
+insert into vals values ('couple', public.create_couple('Ana & Bia', '2023-02-14', 'dating')::text);
 
 select results_eq(
   $$ select kind, title, started_on, created_by from public.chapters $$,
   $$ values ('dating'::text, null::text, '2023-02-14'::date, 'a0000000-0000-0000-0000-00000000000a'::uuid) $$,
-  'creating a space starts a dating chapter on its start date'
+  'creating a space with the dating stage starts that chapter on its start date'
 );
 
 -- Member writes and rules -------------------------------------------------------------------
@@ -113,7 +113,7 @@ select is((select count(*)::int from public.chapters), 2, 'the deleted chapter i
 -- An outsider with his own couple -----------------------------------------------------------
 
 select pg_temp.sign_in('c0000000-0000-0000-0000-00000000000c');
-insert into vals values ('other', public.create_couple('Cid & Dora', '2022-01-01')::text);
+insert into vals values ('other', public.create_couple('Cid & Dora', '2022-01-01', 'dating')::text);
 
 select results_eq(
   $$ select started_on from public.chapters $$,

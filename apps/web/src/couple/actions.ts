@@ -47,13 +47,27 @@ export function inviteLinkBase(): string {
 /** Creates the caller's space; its first chapter is the given relationship stage. */
 export async function createCouple(
   details: CoupleDetailsInput,
-  stage: CoupleStage,
+  stage?: CoupleStage,
 ): Promise<ActionResult> {
   if (!supabase) return GENERIC;
+  // Without a stage the server creates no chapter.
   const { error } = await supabase.rpc('create_couple', {
     name: details.name,
     started_on: details.startedOn,
-    stage,
+    ...(stage ? { stage } : {}),
+  });
+  return error ? fail(error) : { error: null, data: null };
+}
+
+/** Sets what the Home counter counts from: a chapter of the couple, or null for "Together since". */
+export async function setCounterStart(
+  coupleId: string,
+  chapterId: string | null,
+): Promise<ActionResult> {
+  if (!supabase) return GENERIC;
+  const { error } = await supabase.rpc('set_counter_start', {
+    couple_id: coupleId,
+    ...(chapterId ? { chapter_id: chapterId } : {}),
   });
   return error ? fail(error) : { error: null, data: null };
 }

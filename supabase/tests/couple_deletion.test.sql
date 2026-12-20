@@ -37,7 +37,7 @@ grant execute on function pg_temp.rows_of(text) to authenticated;
 
 set local role authenticated;
 select pg_temp.sign_in('a0000000-0000-0000-0000-00000000000a');
-insert into vals values ('ab', public.create_couple('Ana & Bia', '2023-02-14')::text);
+insert into vals values ('ab', public.create_couple('Ana & Bia', '2023-02-14', 'dating')::text);
 insert into vals select 'code', code from public.create_invite(pg_temp.val('ab')::uuid);
 with m as (
   insert into public.moments (couple_id, title, happened_on, language)
@@ -123,7 +123,7 @@ select is_empty($$ select id from public.my_deleted_couple() $$, 'and no restore
 -- Not while in another couple ---------------------------------------------------------------
 
 select public.leave_couple(pg_temp.val('ab')::uuid);
-insert into vals values ('new', public.create_couple('New space', '2025-01-01')::text);
+insert into vals values ('new', public.create_couple('New space', '2025-01-01', 'dating')::text);
 select throws_ok($$ select public.restore_couple(pg_temp.val('ab')::uuid) $$, 'P0001', 'already_in_couple',
   'Ana cannot restore while she belongs to another couple');
 select ok((pg_temp.couple_row(pg_temp.val('ab'))).deleted_at is not null, 'the deleted space stays deleted');
@@ -165,7 +165,7 @@ reset role;
 -- Cid's space has a member: even marked as old, it is never purged.
 set local role authenticated;
 select pg_temp.sign_in('c0000000-0000-0000-0000-00000000000c');
-insert into vals values ('cid', public.create_couple('Cid', '2022-01-01')::text);
+insert into vals values ('cid', public.create_couple('Cid', '2022-01-01', 'dating')::text);
 reset role;
 update public.couples set deleted_at = now() - interval '3 days', deleted_by = 'c0000000-0000-0000-0000-00000000000c'
   where id = (select v from vals where k = 'cid')::uuid;

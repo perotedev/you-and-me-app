@@ -28,7 +28,7 @@ vi.mock('@/lib/supabase', () => ({
 
 vi.stubGlobal('window', { location: { origin: 'https://example.test' } });
 
-const { acceptInvite, createCouple, sendInviteEmail } = await import('./actions');
+const { acceptInvite, createCouple, sendInviteEmail, setCounterStart } = await import('./actions');
 const { clearPendingCode, loadPendingCode, savePendingCode } = await import('./pendingCode');
 
 beforeEach(() => {
@@ -60,6 +60,28 @@ describe('createCouple', () => {
     expect(calls).toEqual([
       'rpc:create_couple:{"name":"Ana & Bia","started_on":"2021-03-10","stage":"engaged"}',
     ]);
+  });
+
+  it('sends no stage when none is chosen, so no chapter is created', async () => {
+    await createCouple({ name: 'Ana & Bia', startedOn: '2021-03-10' });
+    expect(calls).toEqual(['rpc:create_couple:{"name":"Ana & Bia","started_on":"2021-03-10"}']);
+  });
+});
+
+describe('setCounterStart', () => {
+  it('sends the chosen chapter', async () => {
+    await setCounterStart('c1', 'ch1');
+    expect(calls).toEqual(['rpc:set_counter_start:{"couple_id":"c1","chapter_id":"ch1"}']);
+  });
+
+  it('sends no chapter to count from "Together since"', async () => {
+    await setCounterStart('c1', null);
+    expect(calls).toEqual(['rpc:set_counter_start:{"couple_id":"c1"}']);
+  });
+
+  it('maps errors to keys', async () => {
+    answers.set('set_counter_start', { error: { message: 'not_member' } });
+    expect(await setCounterStart('c1', null)).toEqual({ error: 'couple.errors.notMember' });
   });
 });
 

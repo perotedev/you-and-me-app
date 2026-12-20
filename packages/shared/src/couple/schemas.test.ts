@@ -96,8 +96,14 @@ describe('initialEntryDate', () => {
 describe('createCoupleSchema', () => {
   const details = { name: 'Ana & Bia', startedOn: '2018-02-14' };
 
-  it('defaults the stage to dating', () => {
-    expect(createCoupleSchema.parse(details)).toEqual({ ...details, stage: 'dating' });
+  it('leaves the stage out when none is chosen, so no chapter is created', () => {
+    expect(createCoupleSchema.parse(details)).toEqual(details);
+  });
+
+  it('asks for the date when it is empty', () => {
+    expect(firstError(createCoupleSchema.safeParse({ ...details, startedOn: '' }))).toBe(
+      'couple.errors.dateRequired',
+    );
   });
 
   it.each(COUPLE_STAGES)('accepts the %s stage', (stage) => {

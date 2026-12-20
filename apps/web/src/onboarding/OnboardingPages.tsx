@@ -7,10 +7,8 @@ import {
   COUPLE_STAGES,
   coupleFormErrorKey,
   createCoupleSchema,
-  DEFAULT_COUPLE_STAGE,
   formatDateTime,
   inviteCodeSchema,
-  localToday,
   type CoupleErrorKey,
   type CoupleStage,
 } from 'shared';
@@ -123,13 +121,21 @@ export function OnboardingPage() {
   );
 }
 
-/** The space's name, start date and current stage, which becomes the first chapter. */
+/** Stage choice on the Create page: a couple stage, or none (no first chapter). */
+const NO_STAGE = 'none';
+type StageChoice = CoupleStage | typeof NO_STAGE;
+
+/**
+ * The space's name and "Together since" date, and whether that date also starts a stage.
+ * A first chapter is created only when the person chooses one.
+ */
 export function CreateCouplePage() {
   const { t } = useTranslation();
   const auth = useAuth();
   const [name, setName] = useState('');
-  const [startedOn, setStartedOn] = useState(localToday);
-  const [stage, setStage] = useState<CoupleStage>(DEFAULT_COUPLE_STAGE);
+  // Empty on purpose: the person always picks the date.
+  const [startedOn, setStartedOn] = useState('');
+  const [stage, setStage] = useState<StageChoice>(NO_STAGE);
   const [errors, setErrors] = useState<{ name?: CoupleErrorKey; startedOn?: CoupleErrorKey }>({});
   const [error, setError] = useState<CoupleErrorKey | null>(null);
   const [busy, setBusy] = useState(false);
@@ -137,7 +143,11 @@ export function CreateCouplePage() {
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     setError(null);
-    const parsed = createCoupleSchema.safeParse({ name, startedOn, stage });
+    const parsed = createCoupleSchema.safeParse({
+      name,
+      startedOn,
+      stage: stage === NO_STAGE ? undefined : stage,
+    });
     if (!parsed.success) {
       const next: typeof errors = {};
       for (const issue of parsed.error.issues) {
@@ -182,8 +192,11 @@ export function CreateCouplePage() {
           error={errors.startedOn && t(errors.startedOn)}
         />
         <KindChips
-          label={t('onboarding.create.stageLabel')}
-          options={COUPLE_STAGES.map((value) => ({ value, label: t(chapterKindKey(value)) }))}
+          label={t('onboarding.create.stageQuestion')}
+          options={[
+            { value: NO_STAGE, label: t('onboarding.create.noStage') },
+            ...COUPLE_STAGES.map((value) => ({ value, label: t(chapterKindKey(value)) })),
+          ]}
           value={stage}
           onChange={setStage}
         />
