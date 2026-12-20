@@ -163,6 +163,29 @@ export async function googleAccount(token: string): Promise<string> {
   return data.user.permissionId;
 }
 
+/** A byte count Google sends as a decimal string; null when absent or not a whole number. */
+function byteCount(value: unknown): number | null {
+  if (typeof value !== 'string' || !/^\d+$/.test(value)) return null;
+  const count = Number(value);
+  return Number.isSafeInteger(count) ? count : null;
+}
+
+/**
+ * The Google account's storage limit and usage, in bytes (`limit` null when unlimited).
+ * `about` answers with the `drive.file` scope; only these two numbers are read.
+ */
+export async function driveQuota(token: string): Promise<{ limit: number | null; usage: number }> {
+  const response = await driveFetch(token, `${API}/about?fields=storageQuota(limit,usage)`);
+  if (!response.ok) {
+    await response.body?.cancel();
+    throw new Error('about_failed');
+  }
+  const data = (await response.json()) as { storageQuota?: { limit?: unknown; usage?: unknown } };
+  const usage = byteCount(data.storageQuota?.usage);
+  if (usage === null) throw new Error('about_failed');
+  return { limit: byteCount(data.storageQuota?.limit), usage };
+}
+
 /** True when the folder still exists and is not in the trash. */
 export async function folderExists(token: string, folderId: string): Promise<boolean> {
   const response = await driveFetch(

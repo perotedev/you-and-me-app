@@ -1,18 +1,23 @@
 // drive-connect: starts connecting the caller's Google Drive as their couple's storage, or
-// disconnects it. `start` returns Google's authorization URL with a signed, short-lived state;
-// the tokens are received by drive-oauth-callback and never reach a device.
+// disconnects it, or reads its space. `start` returns Google's authorization URL with a
+// signed, short-lived state; the tokens are received by drive-oauth-callback and never reach
+// a device. `quota` returns only the Google account's storage limit and usage.
 // Only the member who connected the Drive may disconnect it. Never log tokens or URLs.
 import {
   DRIVE_STATE_TTL_SECONDS,
   driveConnectRequestSchema,
+  type DriveQuotaResponse,
   signToken,
 } from '../_shared/drive-schemas.ts';
 import {
+  accessToken,
   AUTH_URL,
   callbackUrl,
   connectedDrive,
   disconnect,
   DRIVE_SCOPE,
+  DriveUnavailable,
+  driveQuota,
   googleClient,
 } from '../_shared/drive.ts';
 import { caller, preflight, readJson, reply } from '../_shared/http.ts';
@@ -38,6 +43,18 @@ Deno.serve(async (request) => {
 
   try {
     const drive = await connectedDrive(admin, coupleId);
+
+    if (parsed.data.action === 'quota') {
+      if (!drive) return reply(200, { connected: false } satisfies DriveQuotaResponse);
+      try {
+        const quota = await driveQuota(await accessToken(admin, drive.id));
+        return reply(200, { connected: true, ...quota } satisfies DriveQuotaResponse);
+      } catch (error) {
+        // accessToken() has already marked a revoked connection disconnected.
+        if (error instanceof DriveUnavailable) return reply(409, { error: 'drive_unavailable' });
+        return reply(502, { error: 'generic' });
+      }
+    }
 
     if (parsed.data.action === 'disconnect') {
       if (!drive) return reply(409, { error: 'not_connected' });

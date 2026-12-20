@@ -9,18 +9,89 @@ import { numberLocale } from '@/i18n';
 
 import { type CoupleDrive, disconnectDrive, startDriveConnection } from './drive';
 import { StorageError } from './storage';
-import { useStorage } from './useStorage';
+import { type DriveSpace, useStorage } from './useStorage';
 
 const CONNECT = 'connect';
 const DISCONNECT = 'disconnect';
 
-/** "Photos are kept in …": the app's storage, your Drive, or the partner's Drive by name. */
-function useDestination(drive: CoupleDrive | null, couple: Couple, userId: string | undefined) {
+/** The name of whoever connected the Drive, or "your partner" when it is unknown. */
+function useOwnerName(drive: CoupleDrive | null, couple: Couple): string {
   const { t } = useTranslation();
-  if (!drive) return t('drive.storage.app');
-  if (drive.connectedBy === userId) return t('drive.storage.driveYou');
-  const name = couple.members.find((member) => member.id === drive.connectedBy)?.display_name;
-  return t('drive.storage.drive', { name: name?.trim() || t('drive.storage.someone') });
+  const name = couple.members.find((member) => member.id === drive?.connectedBy)?.display_name;
+  return name?.trim() || t('drive.storage.someone');
+}
+
+/** A labelled bar of `used` out of `max` bytes, with its sentence below. */
+function UsageBar({
+  label,
+  used,
+  max,
+  text,
+}: {
+  label: string;
+  used: number;
+  max: number;
+  text: string;
+}) {
+  const percent = max > 0 ? Math.min(100, (used / max) * 100) : 100;
+  return (
+    <>
+      <div
+        role="progressbar"
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={max}
+        aria-valuenow={Math.min(used, max)}
+        aria-valuetext={text}
+        className="h-2 w-full overflow-hidden rounded-full bg-ink/10"
+      >
+        <div className="h-full rounded-full bg-accent" style={{ width: `${percent}%` }} />
+      </div>
+      <p className="text-sm text-muted">{text}</p>
+    </>
+  );
+}
+
+/** The connected Drive's space: sentence and bar, or the used space alone when unlimited. */
+function DriveSpaceView({
+  space,
+  mine,
+  owner,
+}: {
+  space: DriveSpace;
+  mine: boolean;
+  owner: string;
+}) {
+  const { t } = useTranslation();
+  const locale = numberLocale();
+  const used = formatBytes(space.usage, locale);
+  const text =
+    space.limit === null
+      ? mine
+        ? t('web.storage.driveUsedYou', { used })
+        : t('web.storage.driveUsed', { name: owner, used })
+      : mine
+        ? t('web.storage.driveUsageYou', { used, limit: formatBytes(space.limit, locale) })
+        : t('web.storage.driveUsage', {
+            name: owner,
+            used,
+            limit: formatBytes(space.limit, locale),
+          });
+  return (
+    <div className="flex flex-col gap-1.5">
+      {space.limit === null ? (
+        <p className="text-sm text-muted">{text}</p>
+      ) : (
+        <UsageBar
+          label={t('web.storage.driveLabel')}
+          used={space.usage}
+          max={space.limit}
+          text={text}
+        />
+      )}
+      <p className="text-xs text-muted">{t('web.storage.driveShared')}</p>
+    </div>
+  );
 }
 
 /** Settings "Storage": where new photos go, the space used, and the Google Drive. */
@@ -28,13 +99,18 @@ export function StorageSection({ couple }: { couple: Couple }) {
   const { t } = useTranslation();
   const auth = useAuth();
   const userId = auth?.session?.user.id;
-  const { drive, usage, refresh } = useStorage(couple.id);
-  const destination = useDestination(drive ?? null, couple, userId);
+  const { drive, usage, driveSpace, refresh } = useStorage(couple.id);
+  const owner = useOwnerName(drive ?? null, couple);
   const [dialog, setDialog] = useState<typeof CONNECT | typeof DISCONNECT | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [waiting, setWaiting] = useState(false);
   const isConnector = Boolean(drive && userId && drive.connectedBy === userId);
+  const destination = !drive
+    ? t('drive.storage.app')
+    : isConnector
+      ? t('drive.storage.driveYou')
+      : t('drive.storage.drive', { name: owner });
 
   const locale = numberLocale();
   const usageText =
@@ -44,8 +120,6 @@ export function StorageSection({ couple }: { couple: Couple }) {
           used: formatBytes(usage, locale),
           quota: formatBytes(SUPABASE_STORAGE_QUOTA_BYTES, locale),
         });
-  const percent =
-    usage === undefined ? 0 : Math.min(100, (usage / SUPABASE_STORAGE_QUOTA_BYTES) * 100);
 
   function close() {
     if (busy) return;
@@ -95,6 +169,17 @@ export function StorageSection({ couple }: { couple: Couple }) {
         <p className="text-ink">{destination}</p>
       )}
 
+      {drive ? (
+        driveSpace === undefined ? (
+          <div className="flex flex-col gap-1.5" aria-hidden="true">
+            <div className="skeleton h-2 w-full rounded-full" />
+            <div className="skeleton h-4 w-2/3 rounded-md" />
+          </div>
+        ) : driveSpace ? (
+          <DriveSpaceView space={driveSpace} mine={isConnector} owner={owner} />
+        ) : null
+      ) : null}
+
       <div className="flex flex-col gap-1.5">
         <p className="text-sm font-semibold text-muted">{t('web.storage.usageLabel')}</p>
         {usage === undefined ? (
@@ -103,20 +188,12 @@ export function StorageSection({ couple }: { couple: Couple }) {
             <div className="skeleton h-4 w-1/2 rounded-md" aria-hidden="true" />
           </>
         ) : (
-          <>
-            <div
-              role="progressbar"
-              aria-label={t('web.storage.usageLabel')}
-              aria-valuemin={0}
-              aria-valuemax={SUPABASE_STORAGE_QUOTA_BYTES}
-              aria-valuenow={Math.min(usage, SUPABASE_STORAGE_QUOTA_BYTES)}
-              aria-valuetext={usageText}
-              className="h-2 w-full overflow-hidden rounded-full bg-ink/10"
-            >
-              <div className="h-full rounded-full bg-accent" style={{ width: `${percent}%` }} />
-            </div>
-            <p className="text-sm text-muted">{usageText}</p>
-          </>
+          <UsageBar
+            label={t('web.storage.usageLabel')}
+            used={usage}
+            max={SUPABASE_STORAGE_QUOTA_BYTES}
+            text={usageText}
+          />
         )}
       </div>
 

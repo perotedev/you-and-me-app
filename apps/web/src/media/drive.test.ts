@@ -35,7 +35,8 @@ vi.mock('@/lib/supabase', () => ({
   },
 }));
 
-const { disconnectDrive, fetchDrive, fetchUsage, startDriveConnection } = await import('./drive');
+const { disconnectDrive, fetchDrive, fetchDriveQuota, fetchUsage, startDriveConnection } =
+  await import('./drive');
 const { StorageError } = await import('./storage');
 
 const httpError = (body: unknown) => ({
@@ -136,5 +137,31 @@ describe('disconnect', () => {
     answers.set('drive-connect', { error: httpError({ error: 'not_connector' }) });
     const failure = await disconnectDrive().catch((error: unknown) => error);
     expect((failure as InstanceType<typeof StorageError>).code).toBe('not_connector');
+  });
+});
+
+describe('Drive space', () => {
+  it('reads the space of the connected Drive', async () => {
+    answers.set('drive-connect', { data: { connected: true, limit: 1000, usage: 250 } });
+    expect(await fetchDriveQuota()).toEqual({ connected: true, limit: 1000, usage: 250 });
+    expect(calls).toEqual(['invoke:drive-connect:{"action":"quota"}']);
+  });
+
+  it('reads no Drive and an unlimited account', async () => {
+    answers.set('drive-connect', { data: { connected: false } });
+    expect(await fetchDriveQuota()).toEqual({ connected: false });
+    answers.set('drive-connect', { data: { connected: true, limit: null, usage: 5 } });
+    expect(await fetchDriveQuota()).toEqual({ connected: true, limit: null, usage: 5 });
+  });
+
+  it('throws drive_unavailable when the access is gone', async () => {
+    answers.set('drive-connect', { error: httpError({ error: 'drive_unavailable' }) });
+    const failure = await fetchDriveQuota().catch((error: unknown) => error);
+    expect((failure as InstanceType<typeof StorageError>).code).toBe('drive_unavailable');
+  });
+
+  it('refuses an answer of the wrong shape', async () => {
+    answers.set('drive-connect', { data: { connected: true, limit: 'a lot', usage: 5 } });
+    await expect(fetchDriveQuota()).rejects.toBeInstanceOf(StorageError);
   });
 });

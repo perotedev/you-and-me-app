@@ -2,11 +2,26 @@
 // supabase/functions/_shared. After editing, run `pnpm functions:shared`.
 import { z } from 'zod';
 
-/** Body of drive-connect: start a Google authorization, or disconnect the couple's Drive. */
+/**
+ * Body of drive-connect: start a Google authorization, disconnect the couple's Drive, or
+ * read the connected Drive's space.
+ */
 export const driveConnectRequestSchema = z
-  .object({ action: z.enum(['start', 'disconnect']) })
+  .object({ action: z.enum(['start', 'disconnect', 'quota']) })
   .strict();
 export type DriveConnectRequest = z.infer<typeof driveConnectRequestSchema>;
+
+const bytes = z.number().int().nonnegative();
+
+/**
+ * Answer of drive-connect `quota`: no Drive connected, or the Google account's storage in
+ * bytes (`limit` null when the account has no limit). Nothing else about the account.
+ */
+export const driveQuotaResponseSchema = z.discriminatedUnion('connected', [
+  z.object({ connected: z.literal(false) }).strict(),
+  z.object({ connected: z.literal(true), limit: bytes.nullable(), usage: bytes }).strict(),
+]);
+export type DriveQuotaResponse = z.infer<typeof driveQuotaResponseSchema>;
 
 /** Body of media-view-links and media-remove: the photos, by id. */
 export const mediaIdsRequestSchema = z

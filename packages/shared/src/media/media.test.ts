@@ -84,6 +84,14 @@ describe('formatBytes', () => {
   it('shows kilobytes under 1 MB', () => {
     expect(formatBytes(400 * 1024, 'en-US')).toBe('400 kB');
   });
+
+  it('shows gigabytes and terabytes for Drive sizes', () => {
+    const GB = 1024 ** 3;
+    expect(formatBytes(15 * GB, 'en-US')).toBe('15 GB');
+    expect(formatBytes(3.2 * GB, 'pt-BR')).toBe('3,2 GB');
+    expect(formatBytes(2 * 1024 * GB, 'en-US')).toBe('2 TB');
+    expect(formatBytes(1023 * 1024 * 1024, 'en-US')).toBe('1,023 MB');
+  });
 });
 
 describe('exifTakenAt', () => {

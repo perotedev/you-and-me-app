@@ -682,7 +682,13 @@
       }
     },
     "storage": {
-      "usageLabel": "Espacio usado en la app"
+      "usageLabel": "Espacio usado en la app",
+      "driveLabel": "Espacio usado en Google Drive",
+      "driveUsageYou": "Tu Google Drive: {{used}} de {{limit}} usados",
+      "driveUsage": "Google Drive de {{name}}: {{used}} de {{limit}} usados",
+      "driveUsedYou": "Tu Google Drive: {{used}} usados",
+      "driveUsed": "Google Drive de {{name}}: {{used}} usados",
+      "driveShared": "Este espacio se comparte con Gmail y Google Fotos de esa cuenta de Google."
     }
   }
 }

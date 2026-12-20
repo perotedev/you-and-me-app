@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   driveConnectRequestSchema,
+  driveQuotaResponseSchema,
   mediaIdsRequestSchema,
   signMediaLink,
   signToken,
@@ -14,7 +15,7 @@ const NOW = 1_800_000_000;
 const ID = '3f2b8c1e-4a5d-4e6f-8a7b-9c0d1e2f3a4b';
 
 describe('driveConnectRequestSchema', () => {
-  it.each(['start', 'disconnect'])('accepts %s', (action) => {
+  it.each(['start', 'disconnect', 'quota'])('accepts %s', (action) => {
     expect(driveConnectRequestSchema.safeParse({ action }).success).toBe(true);
   });
   it.each([{}, { action: 'connect' }, { action: 'start', coupleId: ID }])('rejects %j', (body) => {
@@ -78,5 +79,24 @@ describe('media links', () => {
     ).toBe(false);
     expect(await verifyMediaLink(ID, NOW + 120, signature, SECRET, NOW)).toBe(false);
     expect(await verifyMediaLink(ID, NOW + 60, signature, SECRET, NOW + 61)).toBe(false);
+  });
+});
+
+describe('driveQuotaResponseSchema', () => {
+  it.each([
+    { connected: false },
+    { connected: true, limit: 16_106_127_360, usage: 3_435_973_837 },
+    { connected: true, limit: null, usage: 0 },
+  ])('accepts %j', (body) => {
+    expect(driveQuotaResponseSchema.safeParse(body).success).toBe(true);
+  });
+  it.each([
+    { connected: true, usage: 10 },
+    { connected: true, limit: -1, usage: 10 },
+    { connected: true, limit: 100, usage: 1.5 },
+    { connected: true, limit: 100, usage: -3 },
+    { connected: false, usage: 10 },
+  ])('rejects %j', (body) => {
+    expect(driveQuotaResponseSchema.safeParse(body).success).toBe(false);
   });
 });

@@ -1,3 +1,5 @@
+import { driveQuotaResponseSchema, type DriveQuotaResponse } from 'shared';
+
 import { supabase } from '@/lib/supabase';
 
 import { invoke } from './invoke';
@@ -58,4 +60,17 @@ export async function startDriveConnection(): Promise<void> {
 /** Disconnects the Drive the caller connected. Throws StorageError. */
 export async function disconnectDrive(): Promise<void> {
   await invoke<{ disconnected: true }>('drive-connect', { action: 'disconnect' });
+}
+
+/**
+ * The connected Drive's space, read by the server with the connection's own access. Throws
+ * StorageError: `drive_unavailable` when the access is gone (the connection is now
+ * disconnected), `generic` for anything else or an answer of the wrong shape.
+ */
+export async function fetchDriveQuota(): Promise<DriveQuotaResponse> {
+  const answer = driveQuotaResponseSchema.safeParse(
+    await invoke<unknown>('drive-connect', { action: 'quota' }),
+  );
+  if (!answer.success) throw new StorageError('generic');
+  return answer.data;
 }
