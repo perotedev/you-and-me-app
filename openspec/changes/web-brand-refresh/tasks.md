@@ -20,6 +20,9 @@
 
 - [x] 5.1 Deepen the blue and neutral `tint` in `packages/shared/src/theme/palettes.ts` and add a palette test that keeps every tint apart from the card and the screen. Verify in the browser, in the blue palette, the Home's next-date card, the Story icons and the selected tab.
 
+- [x] 5.2 Show the four-color Google "G" before the label of the "Continue with Google" button (inline SVG, `aria-hidden`). Verify in the browser that it shows, aligned with the label, and that the button still starts the Google sign-in.
+- [x] 5.3 Replace the sign-in subtitle `web.signIn.subtitle` in en, pt-BR and es with a line that does not mention the app. Verify it in the browser in pt-BR.
+
 ## 6. Checks and release
 
 - [x] 6.1 Run `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm format:check`, `pnpm --filter web build` and `node scripts/check-secrets.mjs --all`, and confirm they pass.

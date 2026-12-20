@@ -42,6 +42,12 @@ Out of scope:
   - the iPhone home screen icon is the opaque symbol, because iOS needs an opaque icon;
   - the browser tab and the notifications use the transparent symbol;
   - the sign-in uses the full transparent logo.
+- **Google logo** (asked by the user): the "Continue with Google" button shows the
+  four-color Google "G" before its label again, as the Expo app did; the web version
+  had lost it.
+- **Sign-in subtitle** (asked by the user): "Sign in with the same account you use in the
+  app" no longer makes sense, since the web is the only app. It becomes "Sign in to
+  relive your story together."
 - **Badge tint** (asked by the user after the first release): the soft accent behind
   badges and icon tiles (the "in 57 days" pill, the calendar and chapter icons, the
   avatar placeholder) is deeper in the blue and neutral palettes. It was almost the color

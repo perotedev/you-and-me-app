@@ -569,7 +569,7 @@
     },
     "signIn": {
       "title": "Welcome",
-      "subtitle": "Sign in with the same account you use in the app.",
+      "subtitle": "Sign in to relive your story together.",
       "codeHint": "Type the 6-digit code from the e-mail here."
     },
     "signOut": "Sign out",

@@ -65,5 +65,5 @@ changed.
 ## Follow-ups
 
 - Rest of step 4: couple settings (name, date, leave), storage and Drive, account deletion.
-- The sign-in subtitle (`web.signIn.subtitle` or similar) still says "use the same account you use in the app"; reword it now that the web is the only app.
+- The sign-in subtitle that mentioned "the app" is reworded in `web-brand-refresh`.
 - The e-mail invite needs the web origin in `INVITE_LINK_ORIGINS` (local `.env` and cloud secret); until then it fails with `invalid_link`.

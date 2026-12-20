@@ -89,6 +89,24 @@ The web app SHALL use the brand's Web/PWA icons, one variant for each use:
 - **WHEN** the person looks at the tab
 - **THEN** the tab shows the transparent symbol
 
+### Requirement: Google button logo
+The "Continue with Google" button on the sign-in screen SHALL show the Google "G" logo
+before its label.
+
+#### Scenario: Sign-in screen
+- **GIVEN** a person on the sign-in screen
+- **WHEN** they look at the Google option
+- **THEN** the button shows the colored Google "G" followed by "Continue with Google"
+
+### Requirement: Sign-in subtitle
+The sign-in screen's subtitle SHALL invite the person in without mentioning another app.
+
+#### Scenario: Sign-in screen
+- **GIVEN** a person on the sign-in screen
+- **WHEN** they read the subtitle
+- **THEN** it reads "Sign in to relive your story together." (or its pt-BR or es version)
+  and says nothing about using the same account as an app
+
 ### Requirement: Visible badges
 Badges and icon tiles drawn with the palette's soft accent SHALL stand out from the white
 cards and from the screen background in every palette, while the accent and the body text

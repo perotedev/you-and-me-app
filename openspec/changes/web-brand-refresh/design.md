@@ -89,6 +89,13 @@ Today every icon is the full logo with the text on a rounded square. The new ico
 - **File names:** they stay the same, so the manifest and `index.html` keep their paths.
   The service worker precaches the new files on the next build.
 
+### Google logo
+
+The Expo app drew Ionicons' one-color `logo-google`. The web uses the standard four-color
+"G" from Google's sign-in branding, inline as an 18 px SVG before the label, so it needs
+no new file or dependency. It is decorative (`aria-hidden`): the label already says
+"Google".
+
 ### Badge tint
 
 The blue tint `#eef4fc` measured 1.11:1 against the white card and 1.03:1 against the
