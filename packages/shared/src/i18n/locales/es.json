@@ -611,7 +611,7 @@
     "settings": {
       "inApp": {
         "title": "Próximamente en la web",
-        "items": "Salir de la pareja, Google Drive y recordatorios de celebraciones en el dispositivo."
+        "items": "Salir de la pareja y recordatorios de celebraciones en el dispositivo."
       },
       "saved": "Guardado.",
       "photoCheckNote": "Una prueba temporal de esta vista previa.",
@@ -680,6 +680,9 @@
         "area": "Encuadre de la foto. Usa las flechas para moverla y + o - para el zoom.",
         "use": "Usar foto"
       }
+    },
+    "storage": {
+      "usageLabel": "Espacio usado en la app"
     }
   }
 }

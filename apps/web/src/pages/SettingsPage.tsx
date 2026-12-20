@@ -52,6 +52,8 @@ import {
 
 import { prepareProfilePhoto, removeProfilePhoto, setProfilePhoto } from '@/profile/photo';
 import { CropDialog } from '@/profile/CropDialog';
+import { Section } from '@/components/Section';
+import { StorageSection } from '@/media/StorageSection';
 import type { CropFractions } from '@/profile/crop';
 
 function InstallCard() {
@@ -220,15 +222,6 @@ function useSaveProfile() {
     return error === null;
   }
   return { save, busy };
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="card flex flex-col gap-3 p-5">
-      <h2 className="font-display text-2xl font-bold text-ink">{title}</h2>
-      {children}
-    </section>
-  );
 }
 
 /** The space's name and "Together since", editable by both members. */
@@ -772,6 +765,7 @@ export function SettingsPage({ couple }: { couple: Couple }) {
     // The profile always comes first (asked by the user).
     <ProfileSection key="profile" />,
     <SpaceSection key="space" couple={couple} />,
+    <StorageSection key="storage" couple={couple} />,
     ...(canInvite(couple) ? [<InvitePanel key="invite" couple={couple} />] : []),
     <CounterSection key="counter" couple={couple} />,
     <LanguageSection key="language" />,

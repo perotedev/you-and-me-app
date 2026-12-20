@@ -611,7 +611,7 @@
     "settings": {
       "inApp": {
         "title": "Em breve na web",
-        "items": "Sair do casal, Google Drive e lembretes de comemoração no aparelho."
+        "items": "Sair do casal e lembretes de comemoração no aparelho."
       },
       "saved": "Salvo.",
       "photoCheckNote": "Um teste temporário desta prévia.",
@@ -680,6 +680,9 @@
         "area": "Enquadramento da foto. Use as setas para mover e + ou - para o zoom.",
         "use": "Usar foto"
       }
+    },
+    "storage": {
+      "usageLabel": "Espaço usado no app"
     }
   }
 }

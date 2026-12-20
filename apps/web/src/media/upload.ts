@@ -8,32 +8,18 @@ import {
 } from 'shared';
 
 import { env } from '@/lib/env';
-import { supabase } from '@/lib/supabase';
 
+import { fetchDrive, fetchUsage } from './drive';
+import { invoke } from './invoke';
 import { StorageError, type UploadProvider, type UploadSession } from './storage';
+
+export { invoke };
 
 const BUCKET = 'media';
 
 /** The translation key for any failure; server messages are never shown. */
 export const uploadErrorKey = (error: unknown): MediaErrorKey =>
   error instanceof StorageError ? mediaErrorKey(error.code) : 'media.errors.generic';
-
-/** Calls a media function; its `{ error: code }` answers become StorageError. */
-export async function invoke<T>(name: string, body: Record<string, unknown>): Promise<T> {
-  if (!supabase) throw new StorageError('generic');
-  const { data, error } = await supabase.functions.invoke<T>(name, { body });
-  if (error) {
-    let code = 'generic';
-    const response = (error as { context?: unknown }).context;
-    if (response instanceof Response) {
-      const payload = (await response.json().catch(() => null)) as { error?: unknown } | null;
-      if (typeof payload?.error === 'string') code = payload.error;
-    }
-    throw new StorageError(code);
-  }
-  if (!data) throw new StorageError('generic');
-  return data;
-}
 
 /**
  * PUT of one JPEG with progress (fetch cannot report upload progress): to a signed Storage
@@ -109,16 +95,10 @@ export const mediaUploads: UploadProvider = {
  * it could not be read; the server still enforces the quota on every reservation.
  */
 export async function hasRoomFor(coupleId: string, bytes: number): Promise<boolean | undefined> {
-  if (!supabase) return undefined;
-  const drive = await supabase
-    .from('drive_connections')
-    .select('connected_by')
-    .eq('couple_id', coupleId)
-    .eq('status', 'connected')
-    .maybeSingle();
-  if (drive.error) return undefined;
-  if (drive.data) return true;
-  const usage = await supabase.rpc('media_usage', { target: coupleId });
-  if (usage.error) return undefined;
-  return Number(usage.data) + bytes <= SUPABASE_STORAGE_QUOTA_BYTES;
+  const drive = await fetchDrive(coupleId);
+  if (drive === undefined) return undefined;
+  if (drive !== null) return true;
+  const used = await fetchUsage(coupleId);
+  if (used === undefined) return undefined;
+  return used + bytes <= SUPABASE_STORAGE_QUOTA_BYTES;
 }
