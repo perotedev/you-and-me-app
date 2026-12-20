@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
-import type { MomentErrorKey } from 'shared';
+import { MAX_PHOTOS_PER_UPLOAD, type MomentErrorKey, type PhotoTarget } from 'shared';
 
 import { ConfirmDialog } from '@/components/form/ConfirmDialog';
 import { Icon } from '@/components/icons';
@@ -13,17 +13,52 @@ import { entryInfo } from '@/data/photoInfo';
 import type { CoupleData, Photo as StoryPhoto } from '@/data/story';
 import { useCoupleData, useCoupleReload } from '@/data/useCoupleData';
 import { useSignedUrls } from '@/data/useSignedUrls';
-import { deleteMoment } from '@/data/write';
+import { deleteMoment, deletePhoto } from '@/data/write';
 import { numberLocale } from '@/i18n';
+import { usePhotoUploads } from '@/media/usePhotoUploads';
+import { AddPhotoButton, PhotoUploadList } from '@/photos/PhotoUploadList';
 
 import { milestoneDeleteBody, useDeleteMilestone } from './MilestoneFormPage';
 
 const MEDIA_BUCKET = 'media';
 
-/** The entry's photos as thumbnails; each opens the viewer on that photo. */
-function Thumbnails({ photos, data }: { photos: StoryPhoto[]; data: CoupleData }) {
+/**
+ * The entry's photos as thumbnails, each opening the viewer, and "Add photos": picking starts
+ * the upload at once, and the list stays under the thumbnails until every photo is stored.
+ */
+function Thumbnails({
+  photos,
+  data,
+  target,
+}: {
+  photos: StoryPhoto[];
+  data: CoupleData;
+  target: PhotoTarget;
+}) {
   const { t } = useTranslation();
-  const viewer = usePhotoViewer(data, { linkEntries: false });
+  const uploads = usePhotoUploads();
+  const preparing = uploads.items.some((item) => item.status === 'preparing');
+
+  async function send() {
+    await uploads.upload(target);
+    await reload();
+    // Stored photos now show as thumbnails; only the ones still to send stay listed.
+    uploads.removeDone();
+  }
+
+  async function onPick(files: File[]) {
+    if ((await uploads.pick(files, MAX_PHOTOS_PER_UPLOAD)) > 0) await send();
+  }
+
+  const { reload } = useCoupleReload();
+  const viewer = usePhotoViewer(data, {
+    linkEntries: false,
+    onDelete: async (photo) => {
+      const ok = await deletePhoto(photo.id);
+      if (ok) await reload();
+      return ok;
+    },
+  });
   const thumbs = useSignedUrls(
     MEDIA_BUCKET,
     photos.map((photo) => photo.thumbKey),
@@ -31,8 +66,16 @@ function Thumbnails({ photos, data }: { photos: StoryPhoto[]; data: CoupleData }
   return (
     <section className="flex flex-col gap-3">
       {viewer.element}
-      <h2 className="font-display text-2xl font-semibold text-ink">{t('moments.detail.photos')}</h2>
-      {photos.length === 0 ? (
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-display text-2xl font-semibold text-ink">
+          {t('moments.detail.photos')}
+        </h2>
+        <AddPhotoButton
+          disabled={uploads.busy || preparing}
+          onPick={(files) => void onPick(files)}
+        />
+      </div>
+      {photos.length === 0 && uploads.items.length === 0 ? (
         <p className="text-muted">{t('moments.detail.noPhotos')}</p>
       ) : (
         <ul className="grid grid-cols-3 gap-1.5">
@@ -57,6 +100,12 @@ function Thumbnails({ photos, data }: { photos: StoryPhoto[]; data: CoupleData }
           })}
         </ul>
       )}
+      {preparing ? <p className="text-sm text-muted">{t('media.preparing')}</p> : null}
+      <PhotoUploadList
+        items={uploads.items}
+        onRemove={uploads.busy ? undefined : uploads.remove}
+        onRetry={() => void send()}
+      />
     </section>
   );
 }
@@ -167,7 +216,7 @@ export function MomentPage() {
       }
     >
       <Details info={info} place={moment.place} />
-      <Thumbnails photos={moment.photos} data={state.data} />
+      <Thumbnails photos={moment.photos} data={state.data} target={{ momentId: moment.id }} />
       {confirming ? (
         <ConfirmDialog
           title={t('moments.detail.deleteTitle')}
@@ -229,7 +278,11 @@ export function MilestonePage() {
       }
     >
       <Details info={info} />
-      <Thumbnails photos={milestone.photos} data={state.data} />
+      <Thumbnails
+        photos={milestone.photos}
+        data={state.data}
+        target={{ milestoneId: milestone.id }}
+      />
       {confirming ? (
         <ConfirmDialog
           title={t('story.milestoneForm.deleteTitle')}

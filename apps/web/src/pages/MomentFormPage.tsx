@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import {
   initialEntryDate,
+  MAX_PHOTOS_PER_UPLOAD,
   MOMENT_DESCRIPTION_MAX_LENGTH,
   MOMENT_PLACE_MAX_LENGTH,
   MOMENT_TITLE_MAX_LENGTH,
@@ -10,6 +11,7 @@ import {
   momentSchema,
   type AppLocale,
   type MomentErrorKey,
+  type MomentValues,
 } from 'shared';
 
 import type { Couple } from '@/auth/AuthProvider';
@@ -21,6 +23,8 @@ import type { Moment } from '@/data/story';
 import { useCoupleData, useCoupleReload } from '@/data/useCoupleData';
 import { createMoment, updateMoment } from '@/data/write';
 import { appLocale } from '@/i18n';
+import { usePhotoUploads } from '@/media/usePhotoUploads';
+import { AddPhotoButton, PhotoUploadList } from '@/photos/PhotoUploadList';
 
 type Field = 'title' | 'happenedOn' | 'endedOn' | 'place' | 'description';
 type FieldErrors = Partial<Record<Field, MomentErrorKey>>;
@@ -32,17 +36,23 @@ const FIELDS: ReadonlySet<string> = new Set<Field>([
   'description',
 ]);
 
-function MomentForm({
+export function MomentForm({
   couple,
   moment,
   defaultDate,
+  onCreate,
+  onCancel,
 }: {
   couple: Couple;
   moment?: Moment;
   defaultDate: string;
+  /** Saves a new moment elsewhere (the quick add); returns an error to show, or null. */
+  onCreate?: (values: MomentValues) => Promise<MomentErrorKey | null>;
+  onCancel?: () => void;
 }) {
   const { t } = useTranslation();
-  const back = useBack();
+  const goBack = useBack();
+  const back = onCancel ?? goBack;
   const navigate = useNavigate();
   const { reload } = useCoupleReload();
   const [title, setTitle] = useState(moment?.title ?? '');
@@ -55,6 +65,31 @@ function MomentForm({
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [error, setError] = useState<MomentErrorKey | 'moments.notFound' | null>(null);
   const [busy, setBusy] = useState(false);
+  const uploads = usePhotoUploads();
+  // Set when the new moment was saved but some photos were not stored.
+  const [savedId, setSavedId] = useState<string | null>(null);
+  const preparing = uploads.items.some((item) => item.status === 'preparing');
+
+  /** Sends the photos to the new moment, then opens it; otherwise offers a retry. */
+  async function sendPhotos(momentId: string) {
+    if (uploads.items.length > 0 && !(await uploads.upload({ momentId }))) {
+      setSavedId(momentId);
+      setBusy(false);
+      return;
+    }
+    // The new moment's screen takes the form's place, so Back returns to where it began.
+    await reload(() => void navigate(`/moments/${momentId}`, { replace: true }));
+  }
+
+  async function retry() {
+    if (!savedId) return;
+    setBusy(true);
+    await sendPhotos(savedId);
+  }
+
+  function openSaved() {
+    if (savedId) void reload(() => void navigate(`/moments/${savedId}`, { replace: true }));
+  }
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -91,14 +126,19 @@ function MomentForm({
       back();
       return;
     }
+    if (onCreate) {
+      const refused = await onCreate(parsed.data);
+      setBusy(false);
+      setError(refused);
+      return;
+    }
     const created = await createMoment(couple.id, parsed.data);
     if ('error' in created) {
       setBusy(false);
       setError(created.error);
       return;
     }
-    // The new moment's screen takes the form's place, so Back returns to where it began.
-    await reload(() => void navigate(`/moments/${created.id}`, { replace: true }));
+    await sendPhotos(created.id);
   }
 
   const message = (key: MomentErrorKey | undefined) => (key ? t(key) : null);
@@ -147,13 +187,51 @@ function MomentForm({
         error={message(fieldErrors.description)}
       />
       <LanguageSelect value={language} onChange={setLanguage} />
-      <FormButtons
-        busy={busy}
-        error={error && t(error)}
-        saveLabel={moment ? t('moments.form.saveChanges') : t('moments.form.save')}
-        cancelLabel={t('moments.form.cancel')}
-        onCancel={back}
-      />
+      {moment || onCreate ? null : (
+        <section className="flex flex-col gap-3" aria-labelledby="new-moment-photos">
+          <h2 id="new-moment-photos" className="text-sm font-semibold text-ink">
+            {t('moments.detail.photos')}
+          </h2>
+          <PhotoUploadList
+            items={uploads.items}
+            onRemove={savedId ? undefined : uploads.remove}
+            onRetry={savedId ? () => void retry() : undefined}
+          />
+          {preparing ? <p className="text-sm text-muted">{t('media.preparing')}</p> : null}
+          {savedId || uploads.items.length >= MAX_PHOTOS_PER_UPLOAD ? null : (
+            <AddPhotoButton
+              disabled={busy}
+              onPick={(files) => void uploads.pick(files, MAX_PHOTOS_PER_UPLOAD)}
+            />
+          )}
+        </section>
+      )}
+      {savedId ? (
+        <div className="flex flex-col gap-3">
+          <p role="alert" className="text-sm font-semibold text-accent">
+            {t('media.notStored')}
+          </p>
+          <button
+            type="button"
+            className="btn disabled:opacity-60"
+            disabled={busy || uploads.busy}
+            onClick={() => void retry()}
+          >
+            {t('media.retryAll')}
+          </button>
+          <button type="button" className="btn-soft" onClick={openSaved}>
+            {t('moments.form.openMoment')}
+          </button>
+        </div>
+      ) : (
+        <FormButtons
+          busy={busy || preparing}
+          error={error && t(error)}
+          saveLabel={moment ? t('moments.form.saveChanges') : t('moments.form.save')}
+          cancelLabel={t('moments.form.cancel')}
+          onCancel={back}
+        />
+      )}
     </form>
   );
 }

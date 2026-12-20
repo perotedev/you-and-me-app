@@ -10,6 +10,7 @@ import {
   STORY_TITLE_MAX_LENGTH,
   storyFormErrorKey,
   type MilestoneKind,
+  type MilestoneValues,
   type StoryErrorKey,
 } from 'shared';
 
@@ -58,19 +59,25 @@ export function useDeleteMilestone(milestone: Milestone | undefined) {
   return { remove, busy, error, clearError: () => setError(null) };
 }
 
-function MilestoneForm({
+export function MilestoneForm({
   couple,
   milestone,
   kinds,
   defaultDate,
+  onCreate,
+  onCancel,
 }: {
   couple: Couple;
   milestone?: Milestone;
   kinds: MilestoneKind[];
   defaultDate: string;
+  /** Saves a new milestone elsewhere (the quick add); returns an error to show, or null. */
+  onCreate?: (values: MilestoneValues) => Promise<StoryErrorKey | null>;
+  onCancel?: () => void;
 }) {
   const { t } = useTranslation();
-  const back = useBack();
+  const goBack = useBack();
+  const back = onCancel ?? goBack;
   const { reload } = useCoupleReload();
   const [kind, setKind] = useState<MilestoneKind>(milestone?.kind ?? kinds[0] ?? CUSTOM);
   const [name, setName] = useState(milestone?.title ?? '');
@@ -99,6 +106,12 @@ function MilestoneForm({
     }
     setFieldErrors({});
     setBusy(true);
+    if (onCreate && !milestone) {
+      const refused = await onCreate(parsed.data);
+      setBusy(false);
+      setError(refused);
+      return;
+    }
     const result = await saveMilestone(couple.id, parsed.data, milestone?.id);
     if (result) {
       setBusy(false);

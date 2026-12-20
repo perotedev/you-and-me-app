@@ -46,10 +46,12 @@ vi.mock('@/lib/supabase', () => ({
 }));
 
 const {
+  createMilestone,
   createMoment,
   deleteChapter,
   deleteMilestone,
   deleteMoment,
+  deletePhoto,
   saveChapter,
   saveMilestone,
   updateMoment,
@@ -120,6 +122,20 @@ describe('milestones', () => {
     expect(await saveMilestone('c1', milestone)).toBe('story.errors.kindTaken');
   });
 
+  it('creates one and returns its id', async () => {
+    results.set('milestones', { data: { id: 'ms1' } });
+    expect(await createMilestone('c1', milestone)).toEqual({ id: 'ms1' });
+    expect(calls[0]).toBe('from:milestones');
+    expect(calls[1]).toContain('"couple_id":"c1"');
+  });
+
+  it('maps a used kind on create', async () => {
+    results.set('milestones', {
+      error: { code: '23505', message: 'violates "milestones_one_per_kind"' },
+    });
+    expect(await createMilestone('c1', milestone)).toEqual({ error: 'story.errors.kindTaken' });
+  });
+
   it('removes the photos before the row', async () => {
     expect(await deleteMilestone({ id: 'm1', photos: [{ id: 'p1' }, { id: 'p2' }] })).toBeNull();
     expect(calls).toEqual([
@@ -171,5 +187,22 @@ describe('moments', () => {
       'moments.errors.generic',
     );
     expect(calls).not.toContain('delete');
+  });
+});
+
+describe('one photo', () => {
+  it('is deleted when the server removed it', async () => {
+    results.set('media-remove', { data: { removed: ['p1'] } });
+    expect(await deletePhoto('p1')).toBe(true);
+  });
+
+  it('fails when the server removed nothing, as for a former partner', async () => {
+    results.set('media-remove', { data: { removed: [] } });
+    expect(await deletePhoto('p1')).toBe(false);
+  });
+
+  it('fails on a function error', async () => {
+    results.set('media-remove', { error: { message: 'generic' } });
+    expect(await deletePhoto('p1')).toBe(false);
   });
 });

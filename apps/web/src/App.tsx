@@ -24,6 +24,7 @@ import { HomePage } from '@/pages/HomePage';
 import { MilestoneFormPage } from '@/pages/MilestoneFormPage';
 import { MomentFormPage } from '@/pages/MomentFormPage';
 import { SettingsPage } from '@/pages/SettingsPage';
+import { QuickAddPage } from '@/pages/QuickAddPage';
 import { SignInPage } from '@/pages/SignInPage';
 import { StoryPage } from '@/pages/StoryPage';
 import { applyPalette } from '@/theme';
@@ -117,6 +118,7 @@ function AppRoutes() {
         <Route path="milestones/new" element={<MilestoneFormPage couple={couple} />} />
         <Route path="milestones/:id" element={<MilestonePage />} />
         <Route path="milestones/:id/edit" element={<MilestoneFormPage couple={couple} />} />
+        <Route path="add" element={<QuickAddPage couple={couple} />} />
         <Route path="moments/new" element={<MomentFormPage couple={couple} />} />
         <Route path="moments/:id" element={<MomentPage />} />
         <Route path="moments/:id/edit" element={<MomentFormPage couple={couple} />} />

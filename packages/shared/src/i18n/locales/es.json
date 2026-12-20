@@ -600,7 +600,7 @@
       "editChapter": "Editar el capítulo {{name}}"
     },
     "gallery": {
-      "empty": "Aún no hay fotos. Las fotos se agregan en la app.",
+      "empty": "Aún no hay fotos. Agrega las primeras con el botón +.",
       "more": "Cargando más fotos…"
     },
     "viewer": {
@@ -611,7 +611,7 @@
     "settings": {
       "inApp": {
         "title": "Próximamente en la web",
-        "items": "Foto de perfil, salir de la pareja, Google Drive y recordatorios de celebraciones en el dispositivo."
+        "items": "Salir de la pareja, Google Drive y recordatorios de celebraciones en el dispositivo."
       },
       "saved": "Guardado.",
       "photoCheckNote": "Una prueba temporal de esta vista previa.",
@@ -623,16 +623,6 @@
       "space": {
         "title": "Nuestro espacio"
       }
-    },
-    "photos": {
-      "title": "Prueba de fotos",
-      "intro": "Elige fotos para ver si este teléfono conserva su fecha y ubicación. No se sube nada.",
-      "pick": "Elegir fotos",
-      "date": "Fecha de la foto",
-      "location": "Ubicación",
-      "present": "presente",
-      "missing": "ausente",
-      "failed": "No se pudo leer esta foto."
     },
     "install": {
       "title": "Instalar la app",
@@ -675,6 +665,21 @@
     "invite": {
       "copy": "Copiar invitación",
       "copied": "Copiado. Pégalo en un mensaje para tu pareja."
+    },
+    "media": {
+      "photoNumber": "Foto {{number}}"
+    },
+    "quickAdd": {
+      "open": "Agregar fotos"
+    },
+    "profile": {
+      "crop": {
+        "title": "Ajusta tu foto",
+        "hint": "Arrastra para moverla y usa el zoom para elegir lo que se ve.",
+        "zoom": "Zoom",
+        "area": "Encuadre de la foto. Usa las flechas para moverla y + o - para el zoom.",
+        "use": "Usar foto"
+      }
     }
   }
 }

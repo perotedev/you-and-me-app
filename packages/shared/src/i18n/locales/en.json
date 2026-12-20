@@ -600,7 +600,7 @@
       "editChapter": "Edit the chapter {{name}}"
     },
     "gallery": {
-      "empty": "No photos yet. Photos are added in the app.",
+      "empty": "No photos yet. Add the first ones with the + button.",
       "more": "Loading more photos…"
     },
     "viewer": {
@@ -611,7 +611,7 @@
     "settings": {
       "inApp": {
         "title": "Coming soon to the web",
-        "items": "Profile photo, leaving the couple, Google Drive and celebration reminders on the device."
+        "items": "Leaving the couple, Google Drive and celebration reminders on the device."
       },
       "saved": "Saved.",
       "photoCheckNote": "A temporary test for this preview.",
@@ -623,16 +623,6 @@
       "space": {
         "title": "Our space"
       }
-    },
-    "photos": {
-      "title": "Photo check",
-      "intro": "Pick photos to see whether this phone keeps their date and location. Nothing is uploaded.",
-      "pick": "Pick photos",
-      "date": "Date taken",
-      "location": "Location",
-      "present": "present",
-      "missing": "missing",
-      "failed": "This photo could not be read."
     },
     "install": {
       "title": "Install the app",
@@ -675,6 +665,21 @@
     "invite": {
       "copy": "Copy invite",
       "copied": "Copied. Paste it in a message to your partner."
+    },
+    "media": {
+      "photoNumber": "Photo {{number}}"
+    },
+    "quickAdd": {
+      "open": "Add photos"
+    },
+    "profile": {
+      "crop": {
+        "title": "Frame your photo",
+        "hint": "Drag to move it and zoom in to choose what shows.",
+        "zoom": "Zoom",
+        "area": "Photo frame. Use the arrow keys to move the photo and + or - to zoom.",
+        "use": "Use photo"
+      }
     }
   }
 }

@@ -1,6 +1,7 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  AVATAR_BUCKET,
   chapterKindKey,
   COUPLE_NAME_MAX_LENGTH,
   coupleDetailsSchema,
@@ -21,6 +22,7 @@ import {
 import { canInvite, useAuth, type Couple } from '@/auth/AuthProvider';
 import { deleteAccount, leaveDeletedAccount } from '@/auth/deleteAccount';
 import { signOut } from '@/auth/signOut';
+import { Avatar } from '@/components/Avatar';
 import { FadeIn } from '@/components/bits/FadeIn';
 import { ConfirmDialog } from '@/components/form/ConfirmDialog';
 import { DateField, TextField } from '@/components/form/fields';
@@ -36,6 +38,7 @@ import {
 import { setCounterStart, updateCouple } from '@/couple/actions';
 import { InvitePanel } from '@/couple/InvitePanel';
 import { useCoupleData } from '@/data/useCoupleData';
+import { useSignedUrls } from '@/data/useSignedUrls';
 import { dateFromIso } from '@/lib/dates';
 import { supabase } from '@/lib/supabase';
 import {
@@ -47,7 +50,9 @@ import {
   type TestResult,
 } from '@/push/push';
 
-import { PhotoCheck } from './PhotoCheck';
+import { prepareProfilePhoto, removeProfilePhoto, setProfilePhoto } from '@/profile/photo';
+import { CropDialog } from '@/profile/CropDialog';
+import type { CropFractions } from '@/profile/crop';
 
 function InstallCard() {
   const { t } = useTranslation();
@@ -277,6 +282,129 @@ function SpaceSection({ couple }: { couple: Couple }) {
   );
 }
 
+/** The member's own photo: add or change (centre square, 512 px), or remove after asking. */
+function ProfilePhoto() {
+  const { t } = useTranslation();
+  const auth = useAuth();
+  const profile = auth?.profile ?? undefined;
+  const userId = auth?.session?.user.id;
+  const path = profile?.avatar_path ?? null;
+  const avatar = useSignedUrls(AVATAR_BUCKET, path ? [path] : []);
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  /** A picked photo waiting in the crop step. */
+  const [picked, setPicked] = useState<File | null>(null);
+  const hasPhoto = Boolean(profile?.avatar_path ?? profile?.avatar_url);
+
+  async function run(work: () => Promise<void>): Promise<boolean> {
+    setBusy(true);
+    setFailed(false);
+    try {
+      await work();
+      await auth?.refresh();
+      return true;
+    } catch {
+      setFailed(true);
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onUse(file: File, crop: CropFractions) {
+    if (!userId) return;
+    const saved = await run(async () =>
+      setProfilePhoto(userId, path, await prepareProfilePhoto(file, crop)),
+    );
+    if (saved) setPicked(null);
+  }
+
+  async function onRemove() {
+    if (!userId) return;
+    if (await run(() => removeProfilePhoto(userId, path))) setConfirming(false);
+  }
+
+  return (
+    <div className="flex items-center gap-4">
+      <Avatar
+        profile={profile}
+        url={path ? avatar.urls.get(path) : undefined}
+        ready={avatar.ready}
+      />
+      <div className="flex flex-col items-start gap-1">
+        <button
+          type="button"
+          className="btn-soft"
+          disabled={busy || !userId}
+          aria-busy={busy}
+          onClick={() => input.current?.click()}
+        >
+          {hasPhoto ? t('profile.changePhoto') : t('profile.addPhoto')}
+        </button>
+        {hasPhoto ? (
+          <button
+            type="button"
+            className="px-2 text-sm font-semibold text-accent"
+            disabled={busy}
+            onClick={() => {
+              setFailed(false);
+              setConfirming(true);
+            }}
+          >
+            {t('profile.removePhoto')}
+          </button>
+        ) : null}
+        <input
+          ref={input}
+          type="file"
+          accept="image/*"
+          hidden
+          tabIndex={-1}
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (file) {
+              setFailed(false);
+              setPicked(file);
+            }
+          }}
+        />
+      </div>
+      {failed && !confirming && !picked ? (
+        <p role="alert" className="text-sm font-semibold text-accent">
+          {t('profile.errors.photoFailed')}
+        </p>
+      ) : null}
+      {picked ? (
+        <CropDialog
+          file={picked}
+          busy={busy}
+          error={failed ? t('profile.errors.photoFailed') : null}
+          onUse={(crop) => void onUse(picked, crop)}
+          onCancel={() => {
+            setFailed(false);
+            setPicked(null);
+          }}
+        />
+      ) : null}
+      {confirming ? (
+        <ConfirmDialog
+          title={t('profile.removePhotoTitle')}
+          body={t('profile.removePhotoBody')}
+          confirmLabel={t('profile.confirmRemove')}
+          cancelLabel={t('profile.cancel')}
+          busy={busy}
+          error={failed ? t('profile.errors.photoFailed') : null}
+          onConfirm={() => void onRemove()}
+          onCancel={() => setConfirming(false)}
+        />
+      ) : null}
+    </div>
+  );
+}
+
 function ProfileSection() {
   const { t } = useTranslation();
   const auth = useAuth();
@@ -302,6 +430,7 @@ function ProfileSection() {
 
   return (
     <Section title={t('profile.title')}>
+      <ProfilePhoto />
       <form className="flex flex-col gap-3" onSubmit={(event) => void onSubmit(event)}>
         <label className="text-sm font-semibold text-ink" htmlFor={NAME_FIELD}>
           {t('profile.nameLabel')}
@@ -650,7 +779,6 @@ export function SettingsPage({ couple }: { couple: Couple }) {
     <CelebrationsSection key="celebrations" />,
     <InstallCard key="install" />,
     <PushCard key="push" couple={couple} />,
-    <PhotoCheck key="photos" />,
     <Section key="in-app" title={t('web.settings.inApp.title')}>
       <p className="text-muted">{t('web.settings.inApp.items')}</p>
     </Section>,

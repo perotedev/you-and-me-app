@@ -114,6 +114,12 @@ close the quick add.
 - **WHEN** they cancel the file chooser
 - **THEN** they return to where they were and nothing is stored
 
+#### Scenario: Photos tab without photos
+- **GIVEN** a couple with no photos
+- **WHEN** a member opens the Photos tab
+- **THEN** the screen is titled "Photos", like its tab, and tells them to add the first
+  photos with the "+", with no mention of a separate app
+
 ### Requirement: Suggested moments in the quick add
 
 When the photos picked in the quick add form more than one group, the quick add SHALL offer
@@ -163,15 +169,29 @@ and show the error.
 ### Requirement: Profile photo in Settings
 
 The Settings profile section SHALL let a member add, change and remove their own photo.
-The web app SHALL take the centre square of the picked image at 512 × 512 px as JPEG,
-with no EXIF. Removing SHALL ask for confirmation. The new photo SHALL show on the Home at
+Before saving, the web app SHALL show a crop step, as the app's system cropper did: a
+square frame with a round guide, starting on the centre square, where the member drags
+the photo and zooms in (slider, wheel, pinch, or the arrow keys) and then uses or cancels
+it. The web app SHALL save the chosen square at 512 × 512 px as JPEG, with no EXIF.
+Cancelling SHALL keep the current photo. Removing SHALL ask for confirmation. The new photo SHALL show on the Home at
 once, and the partner SHALL see it.
 
 #### Scenario: Add a profile photo
 - **GIVEN** a member with no profile photo
-- **WHEN** they pick a 3000 × 2000 px photo in Settings
+- **WHEN** they pick a 3000 × 2000 px photo in Settings and use it without moving it
 - **THEN** their photo is the centre square at 512 × 512 px, and the Home shows it
   instead of their initial
+
+#### Scenario: Crop the profile photo
+- **GIVEN** the crop step open on a 3000 × 2000 px photo
+- **WHEN** the member zooms in, drags the photo to its left edge and uses it
+- **THEN** the saved 512 × 512 px photo is the square they framed, and the frame never
+  goes past the photo's edges
+
+#### Scenario: Cancel the crop
+- **GIVEN** a member with a profile photo and the crop step open on a new one
+- **WHEN** they cancel or press Esc
+- **THEN** nothing is uploaded and their current photo stays
 
 #### Scenario: Remove the profile photo
 - **GIVEN** a member with a profile photo
@@ -188,7 +208,8 @@ change only their own profile photo.
 #### Scenario: Former partner
 - **GIVEN** a person who left the couple with the moment screen still open
 - **WHEN** they try to add or delete a photo
-- **THEN** nothing is stored or deleted and they see the generic error
+- **THEN** nothing is stored or deleted
+- **AND** an upload shows that they are no longer in this space, and a delete shows the generic error
 
 #### Scenario: Another couple's entry
 - **GIVEN** a signed-in person from another couple

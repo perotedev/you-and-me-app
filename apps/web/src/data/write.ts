@@ -31,6 +31,19 @@ async function removePhotos(photoIds: readonly string[]): Promise<boolean> {
   return !error;
 }
 
+/**
+ * Deletes one photo (its files, then its row); false when it was not deleted. The function
+ * skips photos the caller cannot see (another couple, a former partner) and answers with
+ * what it removed, so an empty answer is a failure here.
+ */
+export async function deletePhoto(photoId: string): Promise<boolean> {
+  if (!supabase) return false;
+  const { data, error } = await supabase.functions.invoke<{ removed?: string[] }>('media-remove', {
+    body: { mediaIds: [photoId] },
+  });
+  return !error && (data?.removed ?? []).includes(photoId);
+}
+
 /** Creates the chapter, or updates it when `id` is given. Returns an error key or null. */
 export async function saveChapter(
   coupleId: string,
@@ -85,6 +98,27 @@ export async function saveMilestone(
   }
   const { error } = await supabase.from('milestones').insert({ ...row, couple_id: coupleId });
   return error ? storyErrorKey(error) : null;
+}
+
+/** Creates a milestone; returns its id, or the error key to show (quick add). */
+export async function createMilestone(
+  coupleId: string,
+  values: MilestoneValues,
+): Promise<{ id: string } | { error: StoryErrorKey }> {
+  if (!supabase) return { error: STORY_GENERIC };
+  const { data, error } = await supabase
+    .from('milestones')
+    .insert({
+      couple_id: coupleId,
+      kind: values.kind,
+      title: values.title,
+      happened_on: values.happenedOn,
+      note: values.note,
+    })
+    .select('id')
+    .single();
+  if (error) return { error: storyErrorKey(error) };
+  return { id: data.id };
 }
 
 /** Deletes the milestone and its photos: the files first, then the row (media rows cascade). */

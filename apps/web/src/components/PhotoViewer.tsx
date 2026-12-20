@@ -1,9 +1,11 @@
 import { AnimatePresence, motion, useReducedMotion, type PanInfo } from 'motion/react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
+import { ConfirmDialog } from '@/components/form/ConfirmDialog';
+import { Icon } from '@/components/icons';
 import { fetchFullLinks, type FullLinks } from '@/data/fullPhotos';
 import { photoInfo } from '@/data/photoInfo';
 import type { CoupleData, Photo } from '@/data/story';
@@ -30,6 +32,8 @@ interface Props extends ViewerList {
   data: CoupleData | null;
   /** The info's title opens the photo's moment or milestone. */
   linkEntries: boolean;
+  /** Offers "Delete photo"; resolves false when the photo was not deleted. */
+  onDelete?: (photo: Photo) => Promise<boolean>;
   onClose: () => void;
 }
 
@@ -42,10 +46,24 @@ function Arrow({ direction }: { direction: 'left' | 'right' }) {
 }
 
 /** Full-size photos over the page: swipe, arrow keys or buttons to move, Esc to close. */
-function Viewer({ photos, index: start, data, linkEntries, onClose }: Props) {
+function Viewer({ photos: given, index: start, data, linkEntries, onDelete, onClose }: Props) {
   const { t } = useTranslation();
   const reduced = useReducedMotion();
   const [index, setIndex] = useState(start);
+  // Photos deleted while the viewer is open leave its list at once.
+  const [deleted, setDeleted] = useState<ReadonlySet<string>>(() => new Set());
+  const photos = useMemo(
+    () => (deleted.size === 0 ? given : given.filter((item) => !deleted.has(item.id))),
+    [given, deleted],
+  );
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteFailed, setDeleteFailed] = useState(false);
+  // Esc and the arrows belong to the confirmation while it is open.
+  const confirmingRef = useRef(false);
+  useEffect(() => {
+    confirmingRef.current = confirming;
+  }, [confirming]);
   const [links, setLinks] = useState<FullLinks>(() => new Map());
   const [loaded, setLoaded] = useState<Set<string>>(() => new Set());
   const [sharing, setSharing] = useState(false);
@@ -95,6 +113,7 @@ function Viewer({ photos, index: start, data, linkEntries, onClose }: Props) {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (confirmingRef.current) return;
       if (event.key === CLOSE_KEY) onClose();
       else if (NEXT_KEYS.has(event.key)) go(1);
       else if (PREVIOUS_KEYS.has(event.key)) go(-1);
@@ -117,6 +136,27 @@ function Viewer({ photos, index: start, data, linkEntries, onClose }: Props) {
 
   function markLoaded(id: string) {
     setLoaded((current) => (current.has(id) ? current : new Set(current).add(id)));
+  }
+
+  async function onConfirmDelete(target: Photo) {
+    if (!onDelete) return;
+    setDeleting(true);
+    setDeleteFailed(false);
+    const ok = await onDelete(target);
+    setDeleting(false);
+    if (!ok) {
+      setDeleteFailed(true);
+      return;
+    }
+    setConfirming(false);
+    const left = photos.length - 1;
+    if (left === 0) {
+      onClose();
+      return;
+    }
+    setDeleted((current) => new Set(current).add(target.id));
+    // The next photo takes its place; at the end, the previous one.
+    setIndex((current) => Math.min(current, left - 1));
   }
 
   async function onShare(id: string, url: string) {
@@ -165,6 +205,19 @@ function Viewer({ photos, index: start, data, linkEntries, onClose }: Props) {
                 <path d="M12 15V4M8 8l4-4 4 4M5 12v7h14v-7" />
               </svg>
               {sharing ? t('moments.gallery.sharing') : t('moments.gallery.share')}
+            </button>
+          ) : null}
+          {onDelete ? (
+            <button
+              type="button"
+              onClick={() => {
+                setDeleteFailed(false);
+                setConfirming(true);
+              }}
+              aria-label={t('moments.detail.deletePhoto')}
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10"
+            >
+              <Icon name="trash" className="h-5 w-5" />
             </button>
           ) : null}
           <button
@@ -278,6 +331,18 @@ function Viewer({ photos, index: start, data, linkEntries, onClose }: Props) {
       ) : (
         <div className="h-[max(1rem,env(safe-area-inset-bottom))]" />
       )}
+      {confirming ? (
+        <ConfirmDialog
+          title={t('moments.detail.deletePhotoTitle')}
+          body={t('moments.detail.deletePhotoBody')}
+          confirmLabel={deleting ? t('web.entry.deleting') : t('moments.detail.deletePhoto')}
+          cancelLabel={t('moments.detail.cancel')}
+          busy={deleting}
+          error={deleteFailed ? t('media.errors.generic') : null}
+          onConfirm={() => void onConfirmDelete(photo)}
+          onCancel={() => setConfirming(false)}
+        />
+      ) : null}
     </motion.div>
   );
 }
@@ -286,7 +351,13 @@ function Viewer({ photos, index: start, data, linkEntries, onClose }: Props) {
  * One viewer for a page: `open(photos, index)` shows it, `element` goes anywhere in the page.
  * With `linkEntries`, the title under each photo opens its moment or milestone.
  */
-export function usePhotoViewer(data: CoupleData | null, { linkEntries = true } = {}) {
+export function usePhotoViewer(
+  data: CoupleData | null,
+  {
+    linkEntries = true,
+    onDelete,
+  }: { linkEntries?: boolean; onDelete?: (photo: Photo) => Promise<boolean> } = {},
+) {
   const [list, setList] = useState<ViewerList | null>(null);
   const open = useCallback((photos: Photo[], index: number) => {
     if (photos.length > 0) setList({ photos, index });
@@ -301,6 +372,7 @@ export function usePhotoViewer(data: CoupleData | null, { linkEntries = true } =
           index={list.index}
           data={data}
           linkEntries={linkEntries}
+          onDelete={onDelete}
           onClose={close}
         />
       ) : null}

@@ -60,8 +60,10 @@ A hidden `<input type="file" accept="image/*" multiple>`, opened from a button.
   the app's "gallery or camera" dialog is not needed.
 - **The 20-photo limit:** browsers cannot cap how many files are picked, so the web app
   keeps the first 20 (100 in the quick add).
-- **Cancelling:** browsers fire `cancel` on the input where they support it. Elsewhere,
-  the quick add treats getting focus back with no files picked as cancel.
+- **Cancelling:** the "+" opens the chooser during the tap, before the quick add screen
+  opens, because browsers (Safari on iPhone above all) open a file chooser only right
+  after a tap. A cancelled chooser picks nothing, so the member simply stays where they
+  were; no `cancel` event or focus check is needed.
 
 Alternative: a "gallery or camera" dialog with `capture`. It adds a step for no gain,
 because the phone's chooser already offers the camera.
@@ -125,7 +127,8 @@ the Expo app untouched.
 ### 5. Quick add screen
 
 - **Route:** `/add`, outside the tab layout, with Back. The "+" on the Home and the
-  Gallery opens it. That "+" is a single button: the Story keeps its Chapter/Milestone
+  Gallery opens the file chooser, then hands the picked files to `/add` in memory. Opened
+  directly, `/add` shows an "Add photos" button instead. That "+" is a single button: the Story keeps its Chapter/Milestone
   menu.
 - **Steps, as in the app:** `picking → choose → other | newMoment | newMilestone | split →
   uploading`.
@@ -157,8 +160,14 @@ the Expo app untouched.
 
 `web/src/profile/photo.ts`, copied from the app:
 
-- **Prepare:** take the centre square, draw it at 512 × 512 px on a canvas, and encode
-  it as JPEG 0.85.
+- **Crop:** a dialog shows the photo in a square frame with a round guide (the avatar is
+  round). Its state is a centre and a zoom in image pixels (`profile/crop.ts`, pure and
+  unit-tested): zoom 1 is the largest square, up to 4×; the square is kept inside the
+  image. Dragging moves the photo (one pointer), two pointers pinch, the wheel and a
+  slider zoom, and the arrow keys move it. The result is a square as fractions of the
+  image, so the displayed size and the decoded size need not match. No new dependency.
+- **Prepare:** draw the chosen square (the centre square when none is given) at
+  512 × 512 px on a canvas, and encode it as JPEG 0.85.
 - **Upload:** `POST` to the avatar bucket at `avatarPath(userId, uuid)`.
 - **Save:** update `profiles.avatar_path`, then delete the previous file. "Remove photo"
   clears `avatar_path` and `avatar_url`, then deletes the file.

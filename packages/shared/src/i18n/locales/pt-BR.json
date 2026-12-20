@@ -600,7 +600,7 @@
       "editChapter": "Editar o capítulo {{name}}"
     },
     "gallery": {
-      "empty": "Ainda não há fotos. As fotos são adicionadas no app.",
+      "empty": "Ainda não há fotos. Adicione as primeiras no botão +.",
       "more": "Carregando mais fotos…"
     },
     "viewer": {
@@ -611,7 +611,7 @@
     "settings": {
       "inApp": {
         "title": "Em breve na web",
-        "items": "Foto de perfil, sair do casal, Google Drive e lembretes de comemoração no aparelho."
+        "items": "Sair do casal, Google Drive e lembretes de comemoração no aparelho."
       },
       "saved": "Salvo.",
       "photoCheckNote": "Um teste temporário desta prévia.",
@@ -623,16 +623,6 @@
       "space": {
         "title": "Nosso espaço"
       }
-    },
-    "photos": {
-      "title": "Teste de fotos",
-      "intro": "Escolha fotos para ver se este celular mantém a data e a localização delas. Nada é enviado.",
-      "pick": "Escolher fotos",
-      "date": "Data da foto",
-      "location": "Localização",
-      "present": "presente",
-      "missing": "ausente",
-      "failed": "Não foi possível ler esta foto."
     },
     "install": {
       "title": "Instalar o app",
@@ -675,6 +665,21 @@
     "invite": {
       "copy": "Copiar convite",
       "copied": "Copiado. Cole numa mensagem para seu parceiro ou parceira."
+    },
+    "media": {
+      "photoNumber": "Foto {{number}}"
+    },
+    "quickAdd": {
+      "open": "Adicionar fotos"
+    },
+    "profile": {
+      "crop": {
+        "title": "Ajuste sua foto",
+        "hint": "Arraste para mover e use o zoom para escolher o que aparece.",
+        "zoom": "Zoom",
+        "area": "Enquadramento da foto. Use as setas para mover e + ou - para o zoom.",
+        "use": "Usar foto"
+      }
     }
   }
 }

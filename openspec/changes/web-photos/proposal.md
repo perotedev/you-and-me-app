@@ -40,8 +40,9 @@ The AI changes (8, 11, 13, 14) wait until the migration is done.
   - or "Split into N moments" when the photos form more than one group, as in the app
     (one group per day, split within a day when photos are more than 50 km apart).
 - **Delete a photo:** "Delete photo" in the photo viewer, after confirming.
-- **Profile photo:** add, change and remove your own photo in Settings. The centre square
-  is taken at 512 × 512 px, as the app does on the web.
+- **Profile photo:** add, change and remove your own photo in Settings. A crop step lets
+  you frame the square (drag and zoom), as the phone's cropper did in the app; it is
+  saved at 512 × 512 px.
 - **Photo check removed:** the temporary "Photo check" section leaves Settings. Real
   uploads replace it.
 

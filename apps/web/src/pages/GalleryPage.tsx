@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { QuickAddButton } from '@/quickAdd/QuickAddButton';
 import { useTranslation } from 'react-i18next';
 
 import type { Couple } from '@/auth/AuthProvider';
 import { Photo } from '@/components/Photo';
 import { usePhotoViewer } from '@/components/PhotoViewer';
+import { deletePhoto } from '@/data/write';
 import { fetchGalleryPage, GALLERY_PAGE_SIZE, type GalleryPhoto } from '@/data/gallery';
 import { useCoupleData, useCoupleReload } from '@/data/useCoupleData';
 import { supabase } from '@/lib/supabase';
@@ -140,11 +142,18 @@ function byMonth(photos: GalleryPhoto[]): { month: string; items: number[] }[] {
 
 export function GalleryPage({ couple }: { couple: Couple }) {
   const { t } = useTranslation();
-  const { version } = useCoupleReload();
+  const { reload, version } = useCoupleReload();
   const gallery = useGallery(couple.id, version);
   // The entries behind the photos, for the viewer's info; the grid does not wait for them.
   const entries = useCoupleData();
-  const viewer = usePhotoViewer(entries.status === 'ready' ? entries.data : null);
+  const viewer = usePhotoViewer(entries.status === 'ready' ? entries.data : null, {
+    onDelete: async (photo) => {
+      const ok = await deletePhoto(photo.id);
+      // The entries and this grid load again (a new `version`).
+      if (ok) await reload();
+      return ok;
+    },
+  });
   const end = useRef<HTMLDivElement>(null);
   const { loadMore, done, status } = gallery;
 
@@ -167,8 +176,9 @@ export function GalleryPage({ couple }: { couple: Couple }) {
   return (
     <div className="flex flex-col gap-5">
       {viewer.element}
+      <QuickAddButton />
       <header>
-        <h1 className="font-display text-4xl font-bold text-ink">{t('gallery.title')}</h1>
+        <h1 className="font-display text-4xl font-bold text-ink">{t('web.nav.photos')}</h1>
       </header>
       {status === 'loading' ? (
         <div className="grid grid-cols-3 gap-1.5" aria-busy="true" aria-label={t('web.loading')}>
