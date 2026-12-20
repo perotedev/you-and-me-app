@@ -15,4 +15,4 @@
 ## 3. Checks and release
 
 - [x] 3.1 Run `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm format:check`, `pnpm --filter web build` and `node scripts/check-secrets.mjs --all`, and confirm they pass.
-- [ ] 3.2 With the user's approval, commit and push, and verify the Cloudflare Pages deploy (no backend change). Then the user connects their real Google Drive from the web in the cloud, uploads a photo that lands in the "You & Me" folder, opens it, and disconnects; the couple checks the section on their phones.
+- [x] 3.2 With the user's approval, commit and push, and verify the Cloudflare Pages deploy (no backend change). Then the user connects their real Google Drive from the web in the cloud, uploads a photo that lands in the "You & Me" folder, opens it, and disconnects; the couple checks the section on their phones.

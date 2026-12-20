@@ -2,7 +2,7 @@
 
 ## 0. Before starting
 
-- [ ] 0.1 `web-storage-and-drive` and `web-drive-free-space` are done and archived (this change modifies their requirements).
+- [x] 0.1 `web-storage-and-drive` and `web-drive-free-space` are done and archived (this change modifies their requirements).
 
 ## 1. Database
 

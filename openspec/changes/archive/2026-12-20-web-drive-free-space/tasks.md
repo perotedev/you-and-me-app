@@ -18,4 +18,4 @@
 ## 4. Checks and release
 
 - [x] 4.1 Run `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm format:check`, `pnpm --filter web build` and `node scripts/check-secrets.mjs --all`, and confirm they pass.
-- [ ] 4.2 With the user's approval: deploy `drive-connect` to the cloud, then commit and push and verify the Cloudflare Pages deploy. The user checks the real figure with their connected Drive.
+- [x] 4.2 With the user's approval: deploy `drive-connect` to the cloud, then commit and push and verify the Cloudflare Pages deploy. The user checks the real figure with their connected Drive.

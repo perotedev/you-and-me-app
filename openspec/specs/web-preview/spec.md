@@ -178,10 +178,10 @@ its date and description, the chapter, the day taken) and SHALL offer sharing th
 
 The Settings tab SHALL start with the member's profile and SHALL let the member change
 their name, profile photo, language, appearance and celebration reminders (monthiversary
-and e-mail), edit the space's name and "Together since" date, and delete their account,
-with the same rules as the app. It SHALL hold the install help, the push test and
-sign-out, and SHALL list what is not on the web yet: leaving the couple, Google Drive and
-reminders on the device.
+and e-mail), edit the space's name and "Together since" date, see and change where photos are kept
+(storage), and delete their account, with the same rules as the app. It SHALL hold the
+install help, the push test and sign-out, and SHALL list what is not on the web yet:
+leaving the couple and reminders on the device.
 
 #### Scenario: Change the name
 - **GIVEN** a member in Settings
@@ -251,6 +251,12 @@ reminders on the device.
 - **WHEN** the tab opens
 - **THEN** there is no "Photo check" section
 
+#### Scenario: Coming soon to the web
+- **GIVEN** a member in Settings
+- **WHEN** the tab opens
+- **THEN** "Coming soon to the web" lists leaving the couple and reminders on the device,
+  and not Google Drive
+
 ### Requirement: Only the couple's own data
 
 The preview SHALL show only the signed-in member's own couple, through the same access
@@ -300,3 +306,106 @@ its start date changes, the counter SHALL follow it.
 - **GIVEN** a signed-in person who is not a member of the couple
 - **WHEN** they try to set the couple's counter start
 - **THEN** the request is refused and nothing changes
+
+### Requirement: Storage in Settings
+
+The Settings tab SHALL have a "Storage" section after "Our space". It SHALL say where new
+photos go (the app's storage, the member's own Google Drive, or the partner's Google Drive
+by name) and SHALL show the space the couple's photos use in the app's storage against its
+quota, as text and a bar, with or without a Drive connected. While the status or the usage
+is loading, the section SHALL show placeholders, not a wrong value. When no Drive is
+connected, any member SHALL be able to connect their own: the web app SHALL show the app's
+notice first, then open Google's consent page in a new tab, say to finish there and come
+back, and read the status again when the tab comes back to the front. Only the member who
+connected the Drive SHALL see "Disconnect Google Drive", which SHALL ask for confirmation.
+The rules of connecting and disconnecting are those of `couple-storage`; the web SHALL
+NOT ask Google for any other scope. Failures SHALL show the app's error texts and change
+nothing.
+
+#### Scenario: App storage
+- **GIVEN** a couple with no Drive connected that uses 12 MB of the app's storage
+- **WHEN** a member opens Settings
+- **THEN** the storage section says photos are kept in the app's storage, shows
+  "12 MB of 50 MB used with photos" with a matching bar, and offers "Connect Google Drive"
+
+#### Scenario: Connect from the web
+- **GIVEN** Ana in Settings with no Drive connected
+- **WHEN** she chooses "Connect Google Drive", reads the notice and continues
+- **THEN** Google's consent page opens in a new tab and the section says to finish there
+  and come back
+- **AND** after she allows access and returns to the tab, the section says photos are
+  kept in her Google Drive and offers "Disconnect Google Drive"
+
+#### Scenario: Consent cancelled
+- **GIVEN** Ana sent to Google's consent page from the web
+- **WHEN** she cancels there and returns to the tab
+- **THEN** the section still says the app's storage and offers "Connect Google Drive"
+
+#### Scenario: Partner's Drive
+- **GIVEN** a couple whose Drive Ana connected
+- **WHEN** Bia opens Settings
+- **THEN** the section says photos are kept in Ana's Google Drive, and Bia sees neither
+  "Connect Google Drive" nor "Disconnect Google Drive"
+
+#### Scenario: Disconnect from the web
+- **GIVEN** Ana, who connected the couple's Drive
+- **WHEN** she chooses "Disconnect Google Drive" and confirms
+- **THEN** the section says the app's storage again and new photos go there
+- **AND** Esc or Cancel in the confirmation changes nothing
+
+#### Scenario: A Drive connected meanwhile
+- **GIVEN** Ana and Bia both in Settings with no Drive connected
+- **WHEN** Ana connects her Drive and Bia then tries to connect hers
+- **THEN** Bia sees that a Google Drive is already connected to the space, and Ana's
+  stays connected
+
+#### Scenario: Not a member
+- **GIVEN** Cid, signed in and a member of another couple
+- **WHEN** he asks for Ana and Bia's usage or Drive status
+- **THEN** he gets neither, and connecting or disconnecting a Drive acts only on his own
+  couple, so Ana and Bia's storage is unchanged
+
+### Requirement: Drive space in Settings
+
+When the couple has a Google Drive connected, the Settings storage section SHALL show that
+Drive's space as a second sentence and bar: the used space against the Google account's
+limit, or only the used space when the account has no limit. It SHALL name whose Drive it
+is ("your Google Drive" for the member who connected it, the partner's name otherwise) and
+SHALL say that the space is shared by the whole Google account. Both members SHALL see it.
+While it loads the section SHALL show a placeholder; when it cannot be read, the Drive bar
+SHALL NOT be shown and the rest of the section SHALL stay as it is. The space SHALL be read
+through the server with the connection's existing access; no token SHALL reach the device
+and no other Google scope SHALL be asked for.
+
+#### Scenario: Drive with a limit
+- **GIVEN** a couple whose Drive Ana connected, with 3.2 GB used of 15 GB
+- **WHEN** Ana opens Settings
+- **THEN** the storage section shows "Your Google Drive: 3.2 GB of 15 GB used" with a
+  matching bar, says the space is shared by the whole Google account, and still shows the
+  app's storage bar
+
+#### Scenario: Partner sees it
+- **GIVEN** the same couple
+- **WHEN** Bia opens Settings
+- **THEN** she sees "Google Drive of Ana: 3.2 GB of 15 GB used" with the bar
+
+#### Scenario: No limit
+- **GIVEN** a connected Google account whose storage has no limit
+- **WHEN** a member opens Settings
+- **THEN** the section shows the used space without a bar
+
+#### Scenario: No Drive
+- **GIVEN** a couple with no Drive connected
+- **WHEN** a member opens Settings
+- **THEN** no Drive space is shown and nothing is asked of Google
+
+#### Scenario: Access revoked
+- **GIVEN** Ana removed the app's access in her Google account
+- **WHEN** a member opens Settings
+- **THEN** no Drive bar is shown, the connection is marked disconnected, and the section
+  says photos are kept in the app's storage after it reads the status again
+
+#### Scenario: Not a member
+- **GIVEN** Cid, signed in and a member of another couple
+- **WHEN** he asks the server for a Drive's space
+- **THEN** he gets only his own couple's Drive space, never Ana and Bia's
