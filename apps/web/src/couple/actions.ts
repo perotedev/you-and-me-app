@@ -73,6 +73,18 @@ export async function updateCouple(
   return error ? fail(error) : { error: null, data: null };
 }
 
+/**
+ * Leaves the couple: with a partner the space stays with them; as the last member it is
+ * marked deleted (restorable for 24 hours). The server also disconnects the caller's own
+ * Drive in that space.
+ */
+export async function leaveCouple(coupleId: string): Promise<ActionResult<'left' | 'deleted'>> {
+  if (!supabase) return GENERIC;
+  const { data, error } = await supabase.rpc('leave_couple', { couple_id: coupleId });
+  if (error) return fail(error);
+  return { error: null, data: data === 'deleted' ? 'deleted' : 'left' };
+}
+
 /** Sets what the Home counter counts from: a chapter of the couple, or null for "Together since". */
 export async function setCounterStart(
   coupleId: string,

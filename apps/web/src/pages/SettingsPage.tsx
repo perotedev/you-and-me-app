@@ -35,7 +35,7 @@ import {
   promptInstall,
   subscribeInstall,
 } from '@/lib/install';
-import { setCounterStart, updateCouple } from '@/couple/actions';
+import { leaveCouple, setCounterStart, updateCouple } from '@/couple/actions';
 import { InvitePanel } from '@/couple/InvitePanel';
 import { useCoupleData } from '@/data/useCoupleData';
 import { useSignedUrls } from '@/data/useSignedUrls';
@@ -53,6 +53,8 @@ import {
 import { prepareProfilePhoto, removeProfilePhoto, setProfilePhoto } from '@/profile/photo';
 import { CropDialog } from '@/profile/CropDialog';
 import { Section } from '@/components/Section';
+import { disconnectDrive, fetchDrives } from '@/media/drive';
+import { StorageError } from '@/media/storage';
 import { StorageSection } from '@/media/StorageSection';
 import type { CropFractions } from '@/profile/crop';
 
@@ -271,7 +273,98 @@ function SpaceSection({ couple }: { couple: Couple }) {
           </p>
         ) : null}
       </form>
+      <LeaveCouple couple={couple} />
     </Section>
+  );
+}
+
+/**
+ * "Leave the couple" with its confirmation. The member's own Drive is disconnected first, so
+ * its access is also revoked at Google (the server only forgets the token when leaving).
+ */
+function LeaveCouple({ couple }: { couple: Couple }) {
+  const { t } = useTranslation();
+  const auth = useAuth();
+  const userId = auth?.session?.user.id;
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  /** Whether the member has their own Drive in this space; null while unknown. */
+  const [hasDrive, setHasDrive] = useState<boolean | null>(null);
+  const partner = couple.members.find((member) => member.id !== userId);
+  const someone = t('drive.storage.someone');
+  const partnerName =
+    partner?.display_name.trim() || someone.charAt(0).toLocaleUpperCase() + someone.slice(1);
+
+  function open() {
+    setError(null);
+    setHasDrive(null);
+    setAsking(true);
+    void fetchDrives(couple.id).then((drives) =>
+      setHasDrive(drives ? drives.some((drive) => drive.connectedBy === userId) : null),
+    );
+  }
+
+  function close() {
+    if (busy) return;
+    setAsking(false);
+  }
+
+  async function onLeave() {
+    setBusy(true);
+    setError(null);
+    // Read again: the Drive may have been connected or disconnected meanwhile.
+    const drives = await fetchDrives(couple.id);
+    if (drives?.some((drive) => drive.connectedBy === userId)) {
+      try {
+        await disconnectDrive();
+      } catch (failure) {
+        if (!(failure instanceof StorageError && failure.code === 'not_connected')) {
+          setBusy(false);
+          setError(t('couple.errors.generic'));
+          return;
+        }
+      }
+    }
+    const result = await leaveCouple(couple.id);
+    if (result.error) {
+      setBusy(false);
+      setError(t(result.error));
+      return;
+    }
+    // A full load drops the couple's data kept in memory and shows onboarding.
+    window.location.replace('/');
+  }
+
+  const body = [
+    partner ? t('couple.leave.bodyPartner', { name: partnerName }) : t('couple.leave.bodyLast'),
+    hasDrive ? t('couple.leave.drive') : null,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  return (
+    <>
+      <button
+        type="button"
+        className="w-fit text-sm font-semibold text-accent underline-offset-4 hover:underline"
+        onClick={open}
+      >
+        {t('couple.leave.button')}
+      </button>
+      {asking ? (
+        <ConfirmDialog
+          title={t('couple.leave.title')}
+          body={body}
+          confirmLabel={partner ? t('couple.leave.confirm') : t('couple.leave.confirmDelete')}
+          cancelLabel={t('account.cancel')}
+          busy={busy}
+          error={error}
+          onConfirm={() => void onLeave()}
+          onCancel={close}
+        />
+      ) : null}
+    </>
   );
 }
 

@@ -28,7 +28,7 @@ vi.mock('@/lib/supabase', () => ({
 
 vi.stubGlobal('window', { location: { origin: 'https://example.test' } });
 
-const { acceptInvite, createCouple, sendInviteEmail, setCounterStart, updateCouple } =
+const { acceptInvite, createCouple, leaveCouple, sendInviteEmail, setCounterStart, updateCouple } =
   await import('./actions');
 const { clearPendingCode, loadPendingCode, savePendingCode } = await import('./pendingCode');
 
@@ -82,6 +82,26 @@ describe('updateCouple', () => {
     expect(await updateCouple('c1', { name: 'A', startedOn: '2026-11-18' })).toEqual({
       error: 'couple.errors.futureDate',
     });
+  });
+});
+
+describe('leaveCouple', () => {
+  it('leaves the given space and says whether it stays with the partner', async () => {
+    answers.set('leave_couple', { data: 'left' });
+    expect(await leaveCouple('c1')).toEqual({ error: null, data: 'left' });
+    expect(calls).toEqual(['rpc:leave_couple:{"couple_id":"c1"}']);
+  });
+
+  it('says when the space was deleted because the caller was the last member', async () => {
+    answers.set('leave_couple', { data: 'deleted' });
+    expect(await leaveCouple('c1')).toEqual({ error: null, data: 'deleted' });
+  });
+
+  it('maps not_member and other errors to keys', async () => {
+    answers.set('leave_couple', { error: { message: 'not_member' } });
+    expect(await leaveCouple('c1')).toEqual({ error: 'couple.errors.notMember' });
+    answers.set('leave_couple', { error: { message: 'connection lost' } });
+    expect(await leaveCouple('c1')).toEqual({ error: 'couple.errors.generic' });
   });
 });
 

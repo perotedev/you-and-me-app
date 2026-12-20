@@ -142,10 +142,11 @@
     "leave": {
       "button": "Sair do casal",
       "title": "Sair do casal?",
-      "bodyPartner": "Você perderá o acesso a este espaço e a tudo o que há nele. {{name}} continua com o espaço, e você não poderá voltar.",
+      "bodyPartner": "Você perderá o acesso a este espaço e a tudo o que há nele. {{name}} continua com o espaço e pode convidar você de volta.",
       "bodyLast": "Você é o último membro. O espaço e tudo o que há nele serão excluídos. Você pode restaurá-lo por 24 horas; depois disso ele é excluído para sempre.",
       "confirm": "Sair",
-      "confirmDelete": "Sair e apagar"
+      "confirmDelete": "Sair e apagar",
+      "drive": "Seu Google Drive será desconectado deste espaço. As fotos que já estão nele continuam no seu Drive."
     },
     "errors": {
       "nameRequired": "Dê um nome ao seu espaço.",
@@ -619,7 +620,7 @@
     "settings": {
       "inApp": {
         "title": "Em breve na web",
-        "items": "Sair do casal e lembretes de comemoração no aparelho."
+        "items": "Lembretes de comemoração no aparelho."
       },
       "saved": "Salvo.",
       "photoCheckNote": "Um teste temporário desta prévia.",

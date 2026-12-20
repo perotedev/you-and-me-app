@@ -142,10 +142,11 @@
     "leave": {
       "button": "Leave the couple",
       "title": "Leave the couple?",
-      "bodyPartner": "You will lose access to this space and everything in it. {{name}} keeps the space, and you cannot come back to it.",
+      "bodyPartner": "You will lose access to this space and everything in it. {{name}} keeps the space and can invite you back.",
       "bodyLast": "You are the last member. The space and everything in it will be deleted. You can restore it for 24 hours; after that it is deleted forever.",
       "confirm": "Leave",
-      "confirmDelete": "Leave and delete"
+      "confirmDelete": "Leave and delete",
+      "drive": "Your Google Drive will be disconnected from this space. The photos already in it stay in your Drive."
     },
     "errors": {
       "nameRequired": "Enter a name for your space.",
@@ -619,7 +620,7 @@
     "settings": {
       "inApp": {
         "title": "Coming soon to the web",
-        "items": "Leaving the couple and celebration reminders on the device."
+        "items": "Celebration reminders on the device."
       },
       "saved": "Saved.",
       "photoCheckNote": "A temporary test for this preview.",

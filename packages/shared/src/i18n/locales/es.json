@@ -142,10 +142,11 @@
     "leave": {
       "button": "Salir de la pareja",
       "title": "¿Salir de la pareja?",
-      "bodyPartner": "Perderás el acceso a este espacio y a todo lo que contiene. {{name}} conserva el espacio y no podrás volver a él.",
+      "bodyPartner": "Perderás el acceso a este espacio y a todo lo que contiene. {{name}} se queda con el espacio y puede invitarte de nuevo.",
       "bodyLast": "Eres el último miembro. El espacio y todo lo que contiene se eliminarán. Puedes restaurarlo durante 24 horas; después se elimina para siempre.",
       "confirm": "Salir",
-      "confirmDelete": "Salir y eliminar"
+      "confirmDelete": "Salir y eliminar",
+      "drive": "Tu Google Drive se desconectará de este espacio. Las fotos que ya están en él siguen en tu Drive."
     },
     "errors": {
       "nameRequired": "Escribe un nombre para su espacio.",
@@ -619,7 +620,7 @@
     "settings": {
       "inApp": {
         "title": "Próximamente en la web",
-        "items": "Salir de la pareja y recordatorios de celebraciones en el dispositivo."
+        "items": "Recordatorios de celebraciones en el dispositivo."
       },
       "saved": "Guardado.",
       "photoCheckNote": "Una prueba temporal de esta vista previa.",
