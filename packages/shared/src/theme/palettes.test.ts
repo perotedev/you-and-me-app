@@ -46,6 +46,12 @@ describe('palettes', () => {
     },
   );
 
+  it.each(Object.entries(PALETTES))('%s badges stand out from cards and screen', (_name, p) => {
+    // Pills and icon tiles use the tint: it must not blend into white cards or the screen.
+    expect(contrastRatio(p.tint, p.surface)).toBeGreaterThanOrEqual(1.15);
+    expect(contrastRatio(p.tint, p.background)).toBeGreaterThanOrEqual(1.07);
+  });
+
   it.each(Object.entries(PALETTES))('%s sets cards apart from the screen', (_name, p) => {
     // A soft tint: lighter than the selected-option tint, but not white.
     expect(p.background).not.toBe(p.surface);

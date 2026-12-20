@@ -42,6 +42,10 @@ Out of scope:
   - the iPhone home screen icon is the opaque symbol, because iOS needs an opaque icon;
   - the browser tab and the notifications use the transparent symbol;
   - the sign-in uses the full transparent logo.
+- **Badge tint** (asked by the user after the first release): the soft accent behind
+  badges and icon tiles (the "in 57 days" pill, the calendar and chapter icons, the
+  avatar placeholder) is deeper in the blue and neutral palettes. It was almost the color
+  of the cards and the screen background, so the badges were hard to see.
 
 ## Capabilities
 

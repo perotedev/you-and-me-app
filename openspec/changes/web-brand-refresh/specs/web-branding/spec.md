@@ -88,3 +88,13 @@ The web app SHALL use the brand's Web/PWA icons, one variant for each use:
 - **GIVEN** the app open in a desktop browser
 - **WHEN** the person looks at the tab
 - **THEN** the tab shows the transparent symbol
+
+### Requirement: Visible badges
+Badges and icon tiles drawn with the palette's soft accent SHALL stand out from the white
+cards and from the screen background in every palette, while the accent and the body text
+on them stay readable (4.5:1).
+
+#### Scenario: Next special date in the blue palette
+- **GIVEN** a person whose palette is blue
+- **WHEN** the Home shows the next special date card
+- **THEN** the calendar tile and the "in N days" pill are clearly set apart from the card

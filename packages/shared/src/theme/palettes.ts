@@ -41,11 +41,11 @@ export const SHARED_COLORS = {
 
 export const PALETTES: Record<PaletteName, Palette> = {
   // Blue tones.
-  male: { ...SHARED_COLORS, primary: '#1a5fb4', tint: '#eef4fc', background: '#f3f7fd' },
+  male: { ...SHARED_COLORS, primary: '#1a5fb4', tint: '#e0eafa', background: '#f3f7fd' },
   // Light pink tints; the accent is a deeper rose so white labels stay readable.
   female: { ...SHARED_COLORS, primary: '#b0306a', tint: '#fde8f0', background: '#fdf3f7' },
   // Graphite: "other", no gender chosen, and signed-out screens.
-  neutral: { ...SHARED_COLORS, primary: '#4a4a52', tint: '#f1f1f3', background: '#f4f4f6' },
+  neutral: { ...SHARED_COLORS, primary: '#4a4a52', tint: '#e9e9ed', background: '#f4f4f6' },
 };
 
 export function paletteNameFor(gender: ProfileGender): PaletteName {

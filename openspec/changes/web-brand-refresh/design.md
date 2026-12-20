@@ -89,6 +89,16 @@ Today every icon is the full logo with the text on a rounded square. The new ico
 - **File names:** they stay the same, so the manifest and `index.html` keep their paths.
   The service worker precaches the new files on the next build.
 
+### Badge tint
+
+The blue tint `#eef4fc` measured 1.11:1 against the white card and 1.03:1 against the
+screen; the rose tint `#fde8f0` measures 1.17:1 and 1.08:1 and reads well. Blue `#e0eafa`
+(1.21:1 and 1.13:1) and graphite `#e9e9ed` (1.21:1 and 1.10:1) sit slightly above the rose,
+because a pale blue looks fainter than a pale pink of the same luminance. The accent and
+the body text on the new tints still pass 4.5:1. The rose palette does not change. The
+tint lives in `packages/shared/src/theme/palettes.ts`, and a palette test keeps every tint
+at least 1.15:1 from the card and 1.07:1 from the screen.
+
 ## Risks / Trade-offs
 
 - **Old phones:** 28 animated SVGs could cost frames. Motion animates only `transform`

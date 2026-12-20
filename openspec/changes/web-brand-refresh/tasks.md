@@ -16,10 +16,14 @@
 
 - [x] 4.1 Replace the icons from `09_Web_PWA` as in the design table: manifest `any` and `maskable`, the iPhone icon (cropped opaque symbol at 180 px), the favicon, and the notification badge in `sw.ts`. Verify the built manifest's icons, the favicon in the tab, and that the 180 px icon is fully opaque.
 
-## 5. Checks and release
+## 5. Badge tint
 
-- [x] 5.1 Run `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm format:check`, `pnpm --filter web build` and `node scripts/check-secrets.mjs --all`, and confirm they pass.
-- [ ] 5.2 With the user's approval, commit and push; verify the Cloudflare Pages deploy serves the new build, then the couple looks at the sign-in, the titles and the installed icon on their phones.
+- [x] 5.1 Deepen the blue and neutral `tint` in `packages/shared/src/theme/palettes.ts` and add a palette test that keeps every tint apart from the card and the screen. Verify in the browser, in the blue palette, the Home's next-date card, the Story icons and the selected tab.
+
+## 6. Checks and release
+
+- [x] 6.1 Run `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm format:check`, `pnpm --filter web build` and `node scripts/check-secrets.mjs --all`, and confirm they pass.
+- [ ] 6.2 With the user's approval, commit and push; verify the Cloudflare Pages deploy serves the new build, then the couple looks at the sign-in, the titles and the installed icon on their phones.
 
 ## Workflow follow-up
 
