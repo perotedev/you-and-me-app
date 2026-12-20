@@ -107,7 +107,7 @@ function AppRoutes() {
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<HomePage couple={couple} />} />
-          <Route path="story" element={<StoryPage />} />
+          <Route path="story" element={<StoryPage couple={couple} />} />
           <Route path="photos" element={<GalleryPage couple={couple} />} />
           <Route path="settings" element={<SettingsPage couple={couple} />} />
           <Route path="app" element={<Navigate to="/settings" replace />} />

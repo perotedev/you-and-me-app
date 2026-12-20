@@ -1,95 +1,61 @@
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import {
   buildStory,
   chapterKindKey,
   formatDate,
   localToday,
+  matchingMilestoneKinds,
+  MILESTONE_KINDS,
   milestoneKindKey,
-  type StoryEntry,
 } from 'shared';
 
+import type { Couple } from '@/auth/AuthProvider';
 import { AddMenu } from '@/components/AddMenu';
 import { FadeIn } from '@/components/bits/FadeIn';
 import { Icon } from '@/components/icons';
-import { Photo } from '@/components/Photo';
 import { StatusView } from '@/components/StatusView';
-import type { Milestone, Moment, Photo as StoryPhoto } from '@/data/story';
+import { EntryRow, type Entry } from '@/story/EntryRow';
+import type { CoupleData } from '@/data/story';
 import { useCoupleData } from '@/data/useCoupleData';
 import { useSignedUrls, type SignedUrls } from '@/data/useSignedUrls';
 import { dateFromIso } from '@/lib/dates';
 import { numberLocale } from '@/i18n';
+import { SearchBar } from '@/story/SearchBar';
+import { NO_FILTERS, useStorySearch, type StoryFilters } from '@/story/search';
 
 const MEDIA_BUCKET = 'media';
 
-type Entry = StoryEntry<Milestone, Moment>;
-
-/** A row's first photo, or the entry's icon when it has none. */
-function Cover({
-  photos,
-  thumbs,
-  icon,
-}: {
-  photos: StoryPhoto[];
-  thumbs: SignedUrls;
-  icon: 'star' | 'heart';
-}) {
-  const cover = photos[0];
-  if (!cover) {
-    return (
-      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-tint text-accent">
-        <Icon name={icon} />
-      </div>
-    );
-  }
-  const url = thumbs.urls.get(cover.thumbKey);
-  return (
-    <Photo src={url} failed={thumbs.ready && !url} className="h-14 w-14 shrink-0 rounded-2xl" />
-  );
+/** The search kept in the Story's history entry, so coming back restores it. */
+interface SavedSearch {
+  query: string;
+  filters: StoryFilters;
 }
 
-const ROW =
-  'card flex items-center gap-3 p-3 transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-accent';
+function savedSearch(state: unknown): SavedSearch | null {
+  const saved = (state as { search?: SavedSearch } | null)?.search;
+  return saved && typeof saved.query === 'string' && saved.filters ? saved : null;
+}
 
-/** A moment or milestone; it opens the entry's screen. */
-function EntryRow({ entry, thumbs }: { entry: Entry; thumbs: SignedUrls }) {
-  const { t } = useTranslation();
-  const date = (iso: string) => formatDate(dateFromIso(iso), 'long', numberLocale());
-  if (entry.kind === 'milestone') {
-    const milestone = entry.milestone;
-    const name = milestone.title ?? t(milestoneKindKey(milestone.kind));
-    return (
-      <Link to={`/milestones/${milestone.id}`} className={ROW}>
-        <Cover photos={milestone.photos} thumbs={thumbs} icon="star" />
-        <div className="min-w-0">
-          <p className="truncate font-semibold text-ink">{name}</p>
-          <p className="text-sm text-muted">{date(milestone.happenedOn)}</p>
-          {milestone.note ? (
-            <p className="mt-0.5 line-clamp-2 text-sm text-muted">{milestone.note}</p>
-          ) : null}
-        </div>
-      </Link>
+/**
+ * Text and filters, restored from the history entry and written back to it on change. The
+ * address is left alone, so the text never reaches the hosting logs.
+ */
+function useSavedSearch() {
+  const location = useLocation();
+  const [initial] = useState(() => savedSearch(location.state));
+  const [query, setQuery] = useState(initial?.query ?? '');
+  const [filters, setFilters] = useState<StoryFilters>(initial?.filters ?? NO_FILTERS);
+  useEffect(() => {
+    // React Router keeps its own state under `usr`; the rest of the entry stays as it is.
+    const current = (window.history.state ?? {}) as { usr?: Record<string, unknown> };
+    window.history.replaceState(
+      { ...current, usr: { ...current.usr, search: { query, filters } } },
+      '',
     );
-  }
-  const moment = entry.moment;
-  return (
-    <Link to={`/moments/${moment.id}`} className={ROW}>
-      <Cover photos={moment.photos} thumbs={thumbs} icon="heart" />
-      <div className="min-w-0">
-        <p className="truncate font-semibold text-ink">{moment.title}</p>
-        <p className="text-sm text-muted">
-          {moment.endedOn
-            ? t('story.range', { from: date(moment.happenedOn), to: date(moment.endedOn) })
-            : date(moment.happenedOn)}
-        </p>
-        {moment.photos.length > 0 ? (
-          <p className="text-xs text-muted">
-            {t('web.story.photos', { count: moment.photos.length })}
-          </p>
-        ) : null}
-      </div>
-    </Link>
-  );
+  }, [query, filters]);
+  return { query, setQuery, filters, setFilters };
 }
 
 /** "Add milestone" or "Add moment" in a chapter, starting on the chapter's first day. */
@@ -113,8 +79,7 @@ function entryKey(entry: Entry): string {
   return entry.kind === 'moment' ? entry.moment.id : entry.milestone.id;
 }
 
-export function StoryPage() {
-  const { t } = useTranslation();
+export function StoryPage({ couple }: { couple: Couple }) {
   const state = useCoupleData();
   const data = state.status === 'ready' ? state.data : null;
   const thumbs = useSignedUrls(
@@ -126,15 +91,55 @@ export function StoryPage() {
       : [],
   );
   if (state.status !== 'ready') return <StatusView state={state} />;
+  return <StoryView coupleId={couple.id} data={state.data} thumbs={thumbs} />;
+}
 
-  const story = buildStory(
-    state.data.chapters,
-    state.data.milestones,
-    localToday(),
-    state.data.moments,
-  );
+function StoryView({
+  coupleId,
+  data,
+  thumbs,
+}: {
+  coupleId: string;
+  data: CoupleData;
+  thumbs: SignedUrls;
+}) {
+  const { t } = useTranslation();
+  const { query, setQuery, filters, setFilters } = useSavedSearch();
+
+  const story = buildStory(data.chapters, data.milestones, localToday(), data.moments);
   const chapters = [...story.chapters].reverse();
   const date = (iso: string) => formatDate(dateFromIso(iso), 'long', numberLocale());
+  const chapterName = (chapter: (typeof chapters)[number]['chapter']) =>
+    chapter.title ?? t(chapterKindKey(chapter.kind));
+
+  // A chapter filter is its dates: from its start to its last day (open while current).
+  const filterChapter = story.chapters.find(({ chapter }) => chapter.id === filters.chapterId);
+  const search = useStorySearch(coupleId, {
+    query,
+    milestoneKinds: matchingMilestoneKinds(query, MILESTONE_KINDS, (kind) =>
+      t(milestoneKindKey(kind)),
+    ),
+    filters,
+    chapterRange: filterChapter
+      ? { from: filterChapter.chapter.startedOn, to: filterChapter.endsOn }
+      : null,
+  });
+  const searching = search.status !== 'idle';
+  const momentsById = new Map(data.moments.map((moment) => [moment.id, moment]));
+  const milestonesById = new Map(data.milestones.map((milestone) => [milestone.id, milestone]));
+  // Results whose entry is not loaded yet are skipped until the next reload.
+  const results = search.hits.flatMap<Entry>((hit) => {
+    if (hit.kind === 'moment') {
+      const moment = momentsById.get(hit.id);
+      return moment ? [{ kind: 'moment', moment }] : [];
+    }
+    const milestone = milestonesById.get(hit.id);
+    return milestone ? [{ kind: 'milestone', milestone }] : [];
+  });
+  const clearSearch = () => {
+    setQuery('');
+    setFilters(NO_FILTERS);
+  };
 
   return (
     // Bottom space so the last entry clears the "+" button.
@@ -143,12 +148,54 @@ export function StoryPage() {
       <header>
         <h1 className="font-display text-4xl font-bold text-ink">{t('story.title')}</h1>
       </header>
-      {chapters.length === 0 && story.beforeEntries.length === 0 ? (
+      <SearchBar
+        query={query}
+        onQuery={setQuery}
+        filters={filters}
+        onFilters={setFilters}
+        chapters={chapters.map(({ chapter }) => ({ id: chapter.id, name: chapterName(chapter) }))}
+      />
+      {searching ? (
+        <section className="flex flex-col gap-2.5" aria-label={t('story.search.label')}>
+          <p role="status" aria-live="polite" className="px-1 text-sm text-muted">
+            {search.status === 'ready' && results.length > 0
+              ? t('story.search.results', { count: results.length })
+              : search.status === 'loading' && results.length === 0
+                ? t('web.loading')
+                : ''}
+          </p>
+          {search.status === 'error' ? (
+            <p role="alert" className="px-1 text-sm font-semibold text-accent">
+              {t('story.search.error')}
+            </p>
+          ) : null}
+          {search.status === 'ready' && results.length === 0 ? (
+            <div className="card flex flex-col items-center gap-4 p-6 text-center">
+              <p className="text-ink">{t('story.search.none')}</p>
+              <button type="button" className="btn-soft" onClick={clearSearch}>
+                {t('story.search.clear')}
+              </button>
+            </div>
+          ) : null}
+          {search.status === 'error'
+            ? null
+            : results.map((entry) => (
+                <EntryRow key={entryKey(entry)} entry={entry} thumbs={thumbs} />
+              ))}
+          {search.more ? (
+            <p className="px-1 text-sm text-muted">
+              {t('story.search.more', { count: results.length })}
+            </p>
+          ) : null}
+        </section>
+      ) : null}
+      {!searching && chapters.length === 0 && story.beforeEntries.length === 0 ? (
         <p className="text-muted">{t('story.empty')}</p>
       ) : null}
-      <ol className="relative flex flex-col gap-6 border-l-2 border-line pl-5">
+      {/* Kept mounted while a search shows instead, so its scroll and covers stay. */}
+      <ol hidden={searching} className="relative flex flex-col gap-6 border-l-2 border-line pl-5">
         {chapters.map(({ chapter, endsOn, isCurrent, entries }, index) => {
-          const name = chapter.title ?? t(chapterKindKey(chapter.kind));
+          const name = chapterName(chapter);
           return (
             <li key={chapter.id} className="relative">
               <span
