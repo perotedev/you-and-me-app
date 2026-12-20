@@ -15,4 +15,4 @@
 
 - [x] 3.1 Run `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm format:check`, `pnpm --filter web build` and `node scripts/check-secrets.mjs --all`, and confirm they pass.
 - [x] 3.2 Update the `web-photos` change's Settings delta to include this change's text.
-- [ ] 3.3 With the user's approval, commit and push, and verify the Cloudflare Pages deploy (no backend change to deploy).
+- [x] 3.3 With the user's approval, commit and push, and verify the Cloudflare Pages deploy (no backend change to deploy).
