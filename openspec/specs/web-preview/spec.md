@@ -179,9 +179,9 @@ its date and description, the chapter, the day taken) and SHALL offer sharing th
 The Settings tab SHALL start with the member's profile and SHALL let the member change
 their name, profile photo, language, appearance and celebration reminders (monthiversary
 and e-mail), edit the space's name and "Together since" date, see and change where photos are kept
-(storage), and delete their account, with the same rules as the app. It SHALL hold the
-install help, the push test and sign-out, and SHALL list what is not on the web yet:
-leaving the couple and reminders on the device.
+(storage), leave the couple, and delete their account, with the same rules as the app. It
+SHALL hold the install help, the push test and sign-out, and SHALL list what is not on the
+web yet: reminders on the device.
 
 #### Scenario: Change the name
 - **GIVEN** a member in Settings
@@ -254,8 +254,38 @@ leaving the couple and reminders on the device.
 #### Scenario: Coming soon to the web
 - **GIVEN** a member in Settings
 - **WHEN** the tab opens
-- **THEN** "Coming soon to the web" lists leaving the couple and reminders on the device,
-  and not Google Drive
+- **THEN** "Coming soon to the web" lists reminders on the device, and neither leaving the
+  couple nor Google Drive
+
+#### Scenario: Leave with a partner
+- **GIVEN** Ana and Bia in a space, Bia in "Our space"
+- **WHEN** Bia chooses "Leave the couple", reads that Ana keeps the space and can invite her back, and confirms
+- **THEN** Bia sees the onboarding step and no longer reads the couple, and Ana keeps the space without a partner
+
+#### Scenario: Leave as the last member
+- **GIVEN** Ana alone in her space
+- **WHEN** she chooses "Leave the couple", reads that the space and everything in it are deleted and can be restored for 24 hours, and confirms
+- **THEN** she sees the onboarding step with the option to restore that space
+
+#### Scenario: Leave with a connected Drive
+- **GIVEN** Bia connected her own Drive
+- **WHEN** she opens the leave confirmation and confirms
+- **THEN** the confirmation said her Google Drive is disconnected and the photos already in it stay there, and after leaving her Drive is disconnected and its access revoked at Google
+
+#### Scenario: Leaving cancelled
+- **GIVEN** a member on the leave confirmation
+- **WHEN** they cancel or press Esc
+- **THEN** nothing changes and their Drive, if any, stays connected
+
+#### Scenario: Leaving fails
+- **GIVEN** a member on the leave confirmation
+- **WHEN** the leave request fails
+- **THEN** the confirmation stays open with an error, and the member is still in the space
+
+#### Scenario: Not a member leaves
+- **GIVEN** a signed-in person who is not a member of a couple
+- **WHEN** they try to make a member of that couple leave
+- **THEN** the request is refused and the couple and its Drives are unchanged
 
 ### Requirement: Only the couple's own data
 

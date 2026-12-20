@@ -74,7 +74,7 @@ A member with no connected Drive of their own SHALL be able to connect their own
 - **THEN** it is refused and no token is stored
 
 ### Requirement: Disconnecting the Drive
-Each member SHALL be able to disconnect their own Drive from Settings after confirming; a member MUST NOT disconnect the partner's. The connection SHALL also end when the person revokes the app's access in their Google account or deletes their app account. When it ends, the server MUST delete its Google tokens and revoke them when possible, that member's new photos SHALL go to the next destination (the partner's Drive, else Supabase Storage), and photos kept in that Drive SHALL show their thumbnail but, in place of the full photo, a notice that the photo is kept in a disconnected Google Drive. Their files MUST stay in that person's Drive. The other member's Drive, if any, SHALL stay connected. Reconnecting the same Google account SHALL make those photos available again.
+Each member SHALL be able to disconnect their own Drive from Settings after confirming; a member MUST NOT disconnect the partner's. The connection SHALL also end when the person revokes the app's access in their Google account, leaves the couple, or deletes their app account. When it ends, the server MUST delete its Google tokens and revoke them when possible, that member's new photos SHALL go to the next destination (the partner's Drive, else Supabase Storage), and photos kept in that Drive SHALL show their thumbnail but, in place of the full photo, a notice that the photo is kept in a disconnected Google Drive. Their files MUST stay in that person's Drive. The other member's Drive, if any, SHALL stay connected. Reconnecting the same Google account SHALL make those photos available again.
 
 #### Scenario: Disconnecting
 - **GIVEN** Ana connected her Drive, Bia has none, and the couple has 20 photos in Ana's Drive
@@ -115,6 +115,16 @@ Each member SHALL be able to disconnect their own Drive from Settings after conf
 - **GIVEN** Ana connected the Drive and Bia stays in the couple
 - **WHEN** Ana deletes her account
 - **THEN** Ana's Drive is disconnected, its files stay in Ana's Drive, Bia sees the disconnected notice on those photos, and Bia uploads to her own Drive if connected, else Supabase Storage
+
+#### Scenario: The connected person leaves the couple
+- **GIVEN** Ana and Bia each connected their own Drive, and the couple has 10 photos in Bia's Drive
+- **WHEN** Bia leaves the couple
+- **THEN** Bia's connection is disconnected and its tokens are deleted, Ana's new photos go to Ana's Drive and never to Bia's, the 10 photos show their thumbnails with the disconnected notice, and their files stay in Bia's Drive
+
+#### Scenario: Leaving without a Drive
+- **GIVEN** Ana connected her Drive and Bia has none
+- **WHEN** Bia leaves the couple
+- **THEN** Ana's Drive stays connected and keeps receiving Ana's new photos
 
 ### Requirement: Reading the Drive's space
 
