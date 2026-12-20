@@ -1,6 +1,5 @@
 @import 'tailwindcss';
-@import '@fontsource/playfair-display/600.css';
-@import '@fontsource/playfair-display/700.css';
+@import '@fontsource-variable/outfit';
 @import '@fontsource-variable/plus-jakarta-sans';
 
 /* The palette is set on <html> from the member's gender (see theme.ts); rose by default. */
@@ -16,7 +15,7 @@
 
 @theme inline {
   --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Playfair Display', ui-serif, Georgia, serif;
+  --font-display: 'Outfit Variable', ui-sans-serif, system-ui, sans-serif;
   --color-accent: var(--accent);
   --color-tint: var(--tint);
   --color-ink: var(--text);
@@ -102,4 +101,10 @@ body {
   .skeleton {
     animation: none;
   }
+}
+
+/* The logo's lettering is white: a tight plum outline and a soft glow keep it readable on
+   the light background. */
+.brand-logo {
+  filter: drop-shadow(0 1px 1px rgb(58 18 66 / 0.55)) drop-shadow(0 4px 12px rgb(58 18 66 / 0.3));
 }

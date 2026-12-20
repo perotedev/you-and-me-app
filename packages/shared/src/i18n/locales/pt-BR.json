@@ -572,10 +572,6 @@
       "subtitle": "Entre com a mesma conta que você usa no app.",
       "codeHint": "Digite aqui o código de 6 dígitos do e-mail."
     },
-    "notInCouple": {
-      "title": "Termine a configuração no app",
-      "body": "Crie ou entre no espaço do casal pelo app You & Me e depois volte aqui."
-    },
     "signOut": "Sair",
     "loading": "Carregando…",
     "error": "Algo deu errado. Tente de novo.",
@@ -613,7 +609,7 @@
     "settings": {
       "inApp": {
         "title": "Altere no app",
-        "items": "Foto de perfil, o casal e convites, Google Drive, lembretes de comemoração no aparelho e excluir a conta."
+        "items": "Foto de perfil, editar ou sair do casal, Google Drive, lembretes de comemoração no aparelho e excluir a conta."
       },
       "saved": "Salvo.",
       "photoCheckNote": "Um teste temporário desta prévia."
@@ -665,6 +661,10 @@
       "backToStory": "Voltar para a história",
       "saving": "Salvando…",
       "deleting": "Excluindo…"
+    },
+    "invite": {
+      "copy": "Copiar convite",
+      "copied": "Copiado. Cole numa mensagem para seu parceiro ou parceira."
     }
   }
 }

@@ -1,0 +1,102 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+interface Answer {
+  data?: unknown;
+  error?: unknown;
+}
+
+/** The answer of the next RPC or function call, by name. */
+const answers = new Map<string, Answer>();
+const calls: string[] = [];
+
+vi.mock('@/lib/supabase', () => ({
+  supabase: {
+    rpc: (name: string, args: unknown) => {
+      calls.push(`rpc:${name}:${JSON.stringify(args)}`);
+      const answer = answers.get(name) ?? {};
+      return Promise.resolve({ data: answer.data ?? null, error: answer.error ?? null });
+    },
+    functions: {
+      invoke: (name: string, options: { body: unknown }) => {
+        calls.push(`invoke:${name}:${JSON.stringify(options.body)}`);
+        const answer = answers.get(name) ?? {};
+        return Promise.resolve({ data: answer.data ?? null, error: answer.error ?? null });
+      },
+    },
+  },
+}));
+
+vi.stubGlobal('window', { location: { origin: 'https://example.test' } });
+
+const { acceptInvite, createCouple, sendInviteEmail } = await import('./actions');
+const { clearPendingCode, loadPendingCode, savePendingCode } = await import('./pendingCode');
+
+beforeEach(() => {
+  answers.clear();
+  calls.length = 0;
+});
+
+describe('acceptInvite', () => {
+  it('joins when the database returns the couple', async () => {
+    answers.set('accept_invite', { data: 'couple-id' });
+    expect(await acceptInvite('K7QM3XRP')).toEqual({ error: null, data: null });
+  });
+
+  it('treats a null answer as an unusable invite', async () => {
+    expect(await acceptInvite('K7QM3XRP')).toEqual({ error: 'couple.errors.invalidInvite' });
+  });
+
+  it('maps database error codes and never shows server text', async () => {
+    answers.set('accept_invite', { error: { message: 'already_in_couple' } });
+    expect(await acceptInvite('K7QM3XRP')).toEqual({ error: 'couple.errors.alreadyInCouple' });
+    answers.set('accept_invite', { error: { message: 'duplicate key value violates…' } });
+    expect(await acceptInvite('K7QM3XRP')).toEqual({ error: 'couple.errors.generic' });
+  });
+});
+
+describe('createCouple', () => {
+  it('sends the stage of the first chapter', async () => {
+    await createCouple({ name: 'Ana & Bia', startedOn: '2021-03-10' }, 'engaged');
+    expect(calls).toEqual([
+      'rpc:create_couple:{"name":"Ana & Bia","started_on":"2021-03-10","stage":"engaged"}',
+    ]);
+  });
+});
+
+describe('sendInviteEmail', () => {
+  it('sends the web invite link base', async () => {
+    answers.set('send-invite', { data: { code: 'K7QM3XRP', expiresAt: '2026-12-26' } });
+    const result = await sendInviteEmail('c1', 'bia@example.com', 'pt-BR');
+    expect(result).toEqual({
+      error: null,
+      data: { code: 'K7QM3XRP', expiresAt: '2026-12-26', email: 'bia@example.com' },
+    });
+    expect(calls[0]).toContain('"linkBase":"https://example.test/invite/"');
+  });
+
+  it('returns the invite with the error when only the e-mail failed', async () => {
+    const context = new Response(
+      JSON.stringify({ error: 'email_failed', code: 'K7QM3XRP', expiresAt: '2026-12-26' }),
+    );
+    answers.set('send-invite', { error: { context } });
+    expect(await sendInviteEmail('c1', 'bia@example.com', 'en')).toEqual({
+      error: 'couple.errors.emailFailed',
+      invite: { code: 'K7QM3XRP', expiresAt: '2026-12-26', email: null },
+    });
+  });
+});
+
+describe('pending code', () => {
+  it('keeps at most 20 characters and clears', () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, value),
+      removeItem: (key: string) => store.delete(key),
+    });
+    savePendingCode('K7QM-3XRP-0123456789-extra');
+    expect(loadPendingCode()).toBe('K7QM-3XRP-0123456789');
+    clearPendingCode();
+    expect(loadPendingCode()).toBeNull();
+  });
+});

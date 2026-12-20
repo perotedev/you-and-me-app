@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { AVATAR_BUCKET, formatDate, localToday, togetherFor } from 'shared';
 
-import { useAuth, type Couple, type Profile } from '@/auth/AuthProvider';
+import { canInvite, useAuth, type Couple, type Profile } from '@/auth/AuthProvider';
 import { Aurora } from '@/components/bits/Aurora';
 import { FadeIn } from '@/components/bits/FadeIn';
 import { FloatingHearts } from '@/components/bits/FloatingHearts';
@@ -11,6 +11,7 @@ import BlurText from '@/components/bits/react-bits/BlurText';
 import CountUp from '@/components/bits/react-bits/CountUp';
 import { Icon } from '@/components/icons';
 import { Photo } from '@/components/Photo';
+import { InvitePanel } from '@/couple/InvitePanel';
 import { StatusView } from '@/components/StatusView';
 import { celebrationText, nextCelebration } from '@/data/celebrations';
 import type { CoupleData, Moment } from '@/data/story';
@@ -278,6 +279,11 @@ export function HomePage({ couple }: { couple: Couple }) {
       <FadeIn>
         <Hero couple={couple} data={state.data} />
       </FadeIn>
+      {canInvite(couple) ? (
+        <FadeIn delay={0.05}>
+          <InvitePanel couple={couple} />
+        </FadeIn>
+      ) : null}
       <FadeIn delay={0.1}>
         <NextDate data={state.data} />
       </FadeIn>

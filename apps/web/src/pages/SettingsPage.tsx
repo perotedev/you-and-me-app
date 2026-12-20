@@ -12,7 +12,8 @@ import {
   type Tables,
 } from 'shared';
 
-import { useAuth, type Couple } from '@/auth/AuthProvider';
+import { canInvite, useAuth, type Couple } from '@/auth/AuthProvider';
+import { signOut } from '@/auth/signOut';
 import { FadeIn } from '@/components/bits/FadeIn';
 import { languageChoice, setLanguageChoice } from '@/i18n';
 import {
@@ -23,6 +24,7 @@ import {
   promptInstall,
   subscribeInstall,
 } from '@/lib/install';
+import { InvitePanel } from '@/couple/InvitePanel';
 import { supabase } from '@/lib/supabase';
 import {
   currentSubscription,
@@ -420,12 +422,6 @@ function CelebrationsSection() {
   );
 }
 
-/** Signing out also turns this device's notifications off, so they stop with the session. */
-async function signOut() {
-  await turnOff().catch(() => undefined);
-  await supabase?.auth.signOut();
-}
-
 function AccountSection() {
   const { t } = useTranslation();
   const auth = useAuth();
@@ -449,6 +445,7 @@ function AccountSection() {
 export function SettingsPage({ couple }: { couple: Couple }) {
   const { t } = useTranslation();
   const sections = [
+    ...(canInvite(couple) ? [<InvitePanel key="invite" couple={couple} />] : []),
     <ProfileSection key="profile" />,
     <LanguageSection key="language" />,
     <AppearanceSection key="appearance" />,

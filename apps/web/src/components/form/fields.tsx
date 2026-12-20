@@ -57,6 +57,8 @@ interface TextProps {
   max?: number;
   placeholder?: string;
   autoFocus?: boolean;
+  /** The input type, for the right phone keyboard; text by default. */
+  type?: 'text' | 'email';
 }
 
 export function TextField({
@@ -67,13 +69,14 @@ export function TextField({
   max,
   placeholder,
   autoFocus,
+  type = 'text',
 }: TextProps) {
   return (
     <Field label={label} error={error} counter={max ? { length: value.length, max } : undefined}>
       {({ id, describedBy }) => (
         <input
           id={id}
-          type="text"
+          type={type}
           value={value}
           placeholder={placeholder}
           autoFocus={autoFocus}

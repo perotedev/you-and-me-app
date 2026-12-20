@@ -572,10 +572,6 @@
       "subtitle": "Inicia sesión con la misma cuenta que usas en la app.",
       "codeHint": "Escribe aquí el código de 6 dígitos del correo."
     },
-    "notInCouple": {
-      "title": "Termina la configuración en la app",
-      "body": "Crea o únete al espacio de la pareja en la app You & Me y luego vuelve aquí."
-    },
     "signOut": "Cerrar sesión",
     "loading": "Cargando…",
     "error": "Algo salió mal. Inténtalo de nuevo.",
@@ -613,7 +609,7 @@
     "settings": {
       "inApp": {
         "title": "Cámbialo en la app",
-        "items": "Foto de perfil, la pareja e invitaciones, Google Drive, recordatorios de celebraciones en el dispositivo y eliminar la cuenta."
+        "items": "Foto de perfil, editar o salir de la pareja, Google Drive, recordatorios de celebraciones en el dispositivo y eliminar la cuenta."
       },
       "saved": "Guardado.",
       "photoCheckNote": "Una prueba temporal de esta vista previa."
@@ -665,6 +661,10 @@
       "backToStory": "Volver a la historia",
       "saving": "Guardando…",
       "deleting": "Eliminando…"
+    },
+    "invite": {
+      "copy": "Copiar invitación",
+      "copied": "Copiado. Pégalo en un mensaje para tu pareja."
     }
   }
 }

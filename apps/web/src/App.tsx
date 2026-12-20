@@ -1,11 +1,21 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import { parseGender } from 'shared';
 
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
 import { Layout } from '@/components/Layout';
 import { CoupleDataProvider } from '@/data/useCoupleData';
-import { supabase } from '@/lib/supabase';
+import { FirstAccessPage } from '@/onboarding/FirstAccessPage';
+import { GateScreen } from '@/onboarding/GateScreen';
+import { InviteLinkPage } from '@/onboarding/InviteLinkPage';
+import {
+  CREATE_PATH,
+  CreateCouplePage,
+  JOIN_PATH,
+  JoinCouplePage,
+  OnboardingPage,
+} from '@/onboarding/OnboardingPages';
 import { AuthCallback } from '@/pages/AuthCallback';
 import { ChapterFormPage } from '@/pages/ChapterFormPage';
 import { MilestonePage, MomentPage } from '@/pages/EntryPage';
@@ -17,6 +27,9 @@ import { SettingsPage } from '@/pages/SettingsPage';
 import { SignInPage } from '@/pages/SignInPage';
 import { StoryPage } from '@/pages/StoryPage';
 import { applyPalette } from '@/theme';
+
+const HOME = '/';
+const SIGN_IN = '/sign-in';
 
 function Splash() {
   const { t } = useTranslation();
@@ -31,32 +44,19 @@ function Splash() {
   );
 }
 
-function Message({ title, body, retry }: { title: string; body?: string; retry?: boolean }) {
+/** The couple could not be loaded: try again, with the language and sign-out under it. */
+function LoadError() {
   const { t } = useTranslation();
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6">
-      <div className="card flex flex-col gap-4 p-6 text-center">
-        <h1 className="font-display text-2xl font-bold text-ink">{title}</h1>
-        {body && <p className="text-muted">{body}</p>}
-        {retry && (
-          <button type="button" className="btn justify-center" onClick={() => location.reload()}>
-            {t('web.retry')}
-          </button>
-        )}
-        <button
-          type="button"
-          className="btn-soft justify-center"
-          onClick={() => void supabase?.auth.signOut()}
-        >
-          {t('web.signOut')}
-        </button>
-      </div>
-    </div>
+    <GateScreen title={t('web.error')}>
+      <button type="button" className="btn justify-center" onClick={() => location.reload()}>
+        {t('web.retry')}
+      </button>
+    </GateScreen>
   );
 }
 
 function AppRoutes() {
-  const { t } = useTranslation();
   const auth = useAuth();
   const gender = auth?.profile?.gender;
 
@@ -71,14 +71,33 @@ function AppRoutes() {
       <Routes>
         <Route path="/auth/callback" element={<AuthCallback />} />
         <Route path="/sign-in" element={<SignInPage />} />
-        <Route path="*" element={<Navigate to="/sign-in" replace />} />
+        <Route path="/invite/:code" element={<InviteLinkPage keep to={SIGN_IN} />} />
+        <Route path="*" element={<Navigate to={SIGN_IN} replace />} />
       </Routes>
     );
   }
 
-  if (auth.couple === undefined) return <Message title={t('web.error')} retry />;
+  // First access: a name and a style before anything else.
+  if (!auth.profile?.display_name || !parseGender(auth.profile.gender)) {
+    return (
+      <Routes>
+        <Route path="/invite/:code" element={<InviteLinkPage keep to={HOME} />} />
+        <Route path="*" element={<FirstAccessPage />} />
+      </Routes>
+    );
+  }
+
+  if (auth.couple === undefined) return <LoadError />;
   if (auth.couple === null) {
-    return <Message title={t('web.notInCouple.title')} body={t('web.notInCouple.body')} />;
+    return (
+      <Routes>
+        <Route index element={<OnboardingPage />} />
+        <Route path={CREATE_PATH} element={<CreateCouplePage />} />
+        <Route path={JOIN_PATH} element={<JoinCouplePage />} />
+        <Route path="/invite/:code" element={<InviteLinkPage keep to={HOME} />} />
+        <Route path="*" element={<Navigate to={HOME} replace />} />
+      </Routes>
+    );
   }
 
   const couple = auth.couple;
@@ -101,7 +120,8 @@ function AppRoutes() {
         <Route path="moments/new" element={<MomentFormPage couple={couple} />} />
         <Route path="moments/:id" element={<MomentPage />} />
         <Route path="moments/:id/edit" element={<MomentFormPage couple={couple} />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="/invite/:code" element={<InviteLinkPage keep={false} to={HOME} />} />
+        <Route path="*" element={<Navigate to={HOME} replace />} />
       </Routes>
     </CoupleDataProvider>
   );

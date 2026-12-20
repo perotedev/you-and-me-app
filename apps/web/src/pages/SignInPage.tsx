@@ -14,6 +14,8 @@ import { FloatingHearts } from '@/components/bits/FloatingHearts';
 import { i18n } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 
+/** The full logo without the app icon's box (`branding/.../09_Web_PWA`). */
+const LOGO = '/brand/logo.png';
 const RESEND_SECONDS = 60;
 type ErrorKey = AuthErrorKey | FormErrorKey;
 
@@ -118,17 +120,13 @@ export function SignInPage() {
 
   return (
     <div className="relative mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6 py-10">
-      <FloatingHearts />
+      <FloatingHearts variant="screen" />
       <FadeIn>
         <div className="card relative p-7">
-          <img
-            src="/icons/icon-192.png"
-            alt=""
-            className="mx-auto h-20 w-20 rounded-3xl shadow-md"
-          />
+          <img src={LOGO} alt={t('branding.logo')} className="brand-logo mx-auto w-32" />
           {step === 'email' ? (
             <>
-              <h1 className="mt-5 text-center font-display text-4xl font-bold text-ink">
+              <h1 className="mt-4 text-center font-display text-4xl font-bold text-ink">
                 {t('web.signIn.title')}
               </h1>
               <p className="mt-2 text-center text-muted">{t('web.signIn.subtitle')}</p>
@@ -162,7 +160,7 @@ export function SignInPage() {
             </>
           ) : (
             <>
-              <h1 className="mt-5 text-center font-display text-3xl font-bold text-ink">
+              <h1 className="mt-4 text-center font-display text-3xl font-bold text-ink">
                 {t('auth.checkInbox.title')}
               </h1>
               <p className="mt-2 text-center text-muted">
