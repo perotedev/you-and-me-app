@@ -59,6 +59,20 @@ export async function createCouple(
   return error ? fail(error) : { error: null, data: null };
 }
 
+/** Saves the space's name and "Together since" date; any member may. */
+export async function updateCouple(
+  coupleId: string,
+  details: CoupleDetailsInput,
+): Promise<ActionResult> {
+  if (!supabase) return GENERIC;
+  const { error } = await supabase.rpc('update_couple', {
+    couple_id: coupleId,
+    name: details.name,
+    started_on: details.startedOn,
+  });
+  return error ? fail(error) : { error: null, data: null };
+}
+
 /** Sets what the Home counter counts from: a chapter of the couple, or null for "Together since". */
 export async function setCounterStart(
   coupleId: string,

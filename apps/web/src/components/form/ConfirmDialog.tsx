@@ -13,7 +13,9 @@ export function ConfirmDialog({
   confirmLabel,
   cancelLabel,
   busy = false,
+  confirmDisabled = false,
   error,
+  children,
   onConfirm,
   onCancel,
 }: {
@@ -22,6 +24,10 @@ export function ConfirmDialog({
   confirmLabel: string;
   cancelLabel: string;
   busy?: boolean;
+  /** Keeps the confirm button off, for example until a word is typed. */
+  confirmDisabled?: boolean;
+  /** Extra content below the body, such as a confirmation field. */
+  children?: React.ReactNode;
   /** A failed action, already translated; the dialog stays open. */
   error?: string | null;
   onConfirm: () => void;
@@ -88,6 +94,7 @@ export function ConfirmDialog({
             {body}
           </p>
         ) : null}
+        {children}
         {error ? (
           <p role="alert" className="text-sm font-semibold text-accent">
             {error}
@@ -100,7 +107,7 @@ export function ConfirmDialog({
           <button
             type="button"
             className="btn disabled:opacity-60"
-            disabled={busy}
+            disabled={busy || confirmDisabled}
             onClick={onConfirm}
           >
             {confirmLabel}

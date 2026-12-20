@@ -610,8 +610,8 @@
     },
     "settings": {
       "inApp": {
-        "title": "Cámbialo en la app",
-        "items": "Foto de perfil, editar o salir de la pareja, Google Drive, recordatorios de celebraciones en el dispositivo y eliminar la cuenta."
+        "title": "Próximamente en la web",
+        "items": "Foto de perfil, salir de la pareja, Google Drive y recordatorios de celebraciones en el dispositivo."
       },
       "saved": "Guardado.",
       "photoCheckNote": "Una prueba temporal de esta vista previa.",
@@ -619,6 +619,9 @@
         "title": "Contador del inicio",
         "hint": "Elige desde qué fecha cuenta el contador \"Juntos desde hace\".",
         "together": "Juntos desde el {{date}}"
+      },
+      "space": {
+        "title": "Nuestro espacio"
       }
     },
     "photos": {

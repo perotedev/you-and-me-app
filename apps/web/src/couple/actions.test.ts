@@ -28,7 +28,8 @@ vi.mock('@/lib/supabase', () => ({
 
 vi.stubGlobal('window', { location: { origin: 'https://example.test' } });
 
-const { acceptInvite, createCouple, sendInviteEmail, setCounterStart } = await import('./actions');
+const { acceptInvite, createCouple, sendInviteEmail, setCounterStart, updateCouple } =
+  await import('./actions');
 const { clearPendingCode, loadPendingCode, savePendingCode } = await import('./pendingCode');
 
 beforeEach(() => {
@@ -65,6 +66,22 @@ describe('createCouple', () => {
   it('sends no stage when none is chosen, so no chapter is created', async () => {
     await createCouple({ name: 'Ana & Bia', startedOn: '2021-03-10' });
     expect(calls).toEqual(['rpc:create_couple:{"name":"Ana & Bia","started_on":"2021-03-10"}']);
+  });
+});
+
+describe('updateCouple', () => {
+  it('sends the space id, name and date', async () => {
+    await updateCouple('c1', { name: 'Ana & Bia', startedOn: '2026-11-18' });
+    expect(calls).toEqual([
+      'rpc:update_couple:{"couple_id":"c1","name":"Ana & Bia","started_on":"2026-11-18"}',
+    ]);
+  });
+
+  it('maps errors to keys', async () => {
+    answers.set('update_couple', { error: { message: 'future_date' } });
+    expect(await updateCouple('c1', { name: 'A', startedOn: '2026-11-18' })).toEqual({
+      error: 'couple.errors.futureDate',
+    });
   });
 });
 

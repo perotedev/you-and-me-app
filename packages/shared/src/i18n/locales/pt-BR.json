@@ -610,8 +610,8 @@
     },
     "settings": {
       "inApp": {
-        "title": "Altere no app",
-        "items": "Foto de perfil, editar ou sair do casal, Google Drive, lembretes de comemoração no aparelho e excluir a conta."
+        "title": "Em breve na web",
+        "items": "Foto de perfil, sair do casal, Google Drive e lembretes de comemoração no aparelho."
       },
       "saved": "Salvo.",
       "photoCheckNote": "Um teste temporário desta prévia.",
@@ -619,6 +619,9 @@
         "title": "Contador da Home",
         "hint": "Escolha de que data o contador \"Juntos há\" começa a contar.",
         "together": "Juntos desde {{date}}"
+      },
+      "space": {
+        "title": "Nosso espaço"
       }
     },
     "photos": {

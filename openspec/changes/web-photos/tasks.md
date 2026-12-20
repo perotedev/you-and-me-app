@@ -23,7 +23,7 @@
 
 - [ ] 4.1 Viewer `onDelete`: a trash button, `ConfirmDialog`, `media-remove`, `reload()`, then the next photo or close. Turn it on for the entry screens and the Gallery. Verify delete, cancel, and the last photo of an entry.
 - [ ] 4.2 Profile photo in Settings: add or change (centre square at 512 × 512, JPEG 0.85, avatar bucket, `avatar_path`, the previous file deleted), remove after confirming, and the auth profile reloaded. Verify that the Home updates and that a write into the partner's folder is refused.
-- [ ] 4.3 Remove `PhotoCheck`, its Settings entry and the `web.photos.*` keys. Add the new `web.*` keys in en, pt-BR and es, reusing the app's `media.*`, `quickAdd.*`, `moments.*` and `profile.*` keys; verify `pnpm lint` and the shared catalog tests.
+- [ ] 4.3 Remove `PhotoCheck`, its Settings entry and the `web.photos.*` keys, and drop the profile photo from the `web.settings.inApp.items` list ("Coming soon to the web"). Add the new `web.*` keys in en, pt-BR and es, reusing the app's `media.*`, `quickAdd.*`, `moments.*` and `profile.*` keys; verify `pnpm lint` and the shared catalog tests.
 
 ## 5. Access checks
 

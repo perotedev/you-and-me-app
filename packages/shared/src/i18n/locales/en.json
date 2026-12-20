@@ -610,8 +610,8 @@
     },
     "settings": {
       "inApp": {
-        "title": "Change these in the app",
-        "items": "Profile photo, editing or leaving your couple, Google Drive, celebration reminders on the device, and deleting the account."
+        "title": "Coming soon to the web",
+        "items": "Profile photo, leaving the couple, Google Drive and celebration reminders on the device."
       },
       "saved": "Saved.",
       "photoCheckNote": "A temporary test for this preview.",
@@ -619,6 +619,9 @@
         "title": "Home counter",
         "hint": "Choose the date the \"Together for\" counter counts from.",
         "together": "Together since {{date}}"
+      },
+      "space": {
+        "title": "Our space"
       }
     },
     "photos": {

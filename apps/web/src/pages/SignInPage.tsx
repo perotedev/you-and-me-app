@@ -58,6 +58,12 @@ export function SignInPage() {
   const [error, setError] = useState<ErrorKey | null>(null);
   const [busy, setBusy] = useState(false);
   const [cooldown, setCooldown] = useState(0);
+  // Shown once after the account was deleted; the flag leaves the URL right away.
+  const [deleted] = useState(() => new URLSearchParams(window.location.search).has('deleted'));
+
+  useEffect(() => {
+    if (deleted) window.history.replaceState(null, '', window.location.pathname);
+  }, [deleted]);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -154,6 +160,14 @@ export function SignInPage() {
                 {t('web.signIn.title')}
               </h1>
               <p className="mt-2 text-center text-muted">{t('web.signIn.subtitle')}</p>
+              {deleted ? (
+                <p
+                  role="status"
+                  className="mt-4 rounded-2xl bg-tint px-4 py-3 text-center text-sm font-semibold text-ink"
+                >
+                  {t('account.deleted')}
+                </p>
+              ) : null}
               <form className="mt-6 flex flex-col gap-3" onSubmit={(event) => void onSend(event)}>
                 <label className="text-sm font-semibold text-ink" htmlFor="email">
                   {t('auth.signIn.emailLabel')}

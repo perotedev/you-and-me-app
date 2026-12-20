@@ -2,11 +2,15 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   chapterKindKey,
+  COUPLE_NAME_MAX_LENGTH,
+  coupleDetailsSchema,
+  coupleFormErrorKey,
   displayNameSchema,
   formatDate,
   formErrorKey,
   GENDERS,
   LOCALE_NAMES,
+  matchesConfirmWord,
   parseGender,
   SUPPORTED_LOCALES,
   type Gender,
@@ -15,8 +19,11 @@ import {
 } from 'shared';
 
 import { canInvite, useAuth, type Couple } from '@/auth/AuthProvider';
+import { deleteAccount, leaveDeletedAccount } from '@/auth/deleteAccount';
 import { signOut } from '@/auth/signOut';
 import { FadeIn } from '@/components/bits/FadeIn';
+import { ConfirmDialog } from '@/components/form/ConfirmDialog';
+import { DateField, TextField } from '@/components/form/fields';
 import { languageChoice, numberLocale, setLanguageChoice } from '@/i18n';
 import {
   canPromptInstall,
@@ -26,7 +33,7 @@ import {
   promptInstall,
   subscribeInstall,
 } from '@/lib/install';
-import { setCounterStart } from '@/couple/actions';
+import { setCounterStart, updateCouple } from '@/couple/actions';
 import { InvitePanel } from '@/couple/InvitePanel';
 import { useCoupleData } from '@/data/useCoupleData';
 import { dateFromIso } from '@/lib/dates';
@@ -216,6 +223,57 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       <h2 className="font-display text-2xl font-bold text-ink">{title}</h2>
       {children}
     </section>
+  );
+}
+
+/** The space's name and "Together since", editable by both members. */
+function SpaceSection({ couple }: { couple: Couple }) {
+  const { t } = useTranslation();
+  const auth = useAuth();
+  const [name, setName] = useState(couple.name);
+  const [startedOn, setStartedOn] = useState(couple.startedOn);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const changed = name.trim() !== couple.name || startedOn !== couple.startedOn;
+
+  async function onSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    setMessage(null);
+    const parsed = coupleDetailsSchema.safeParse({ name, startedOn });
+    if (!parsed.success) {
+      setFailed(true);
+      setMessage(t(coupleFormErrorKey(parsed.error.issues[0]?.message)));
+      return;
+    }
+    setBusy(true);
+    const result = await updateCouple(couple.id, parsed.data);
+    if (!result.error) await auth?.refresh();
+    setBusy(false);
+    setFailed(result.error !== null);
+    setMessage(result.error ? t(result.error) : t('web.settings.saved'));
+  }
+
+  return (
+    <Section title={t('web.settings.space.title')}>
+      <form className="flex flex-col gap-3" onSubmit={(event) => void onSubmit(event)} noValidate>
+        <TextField
+          label={t('couple.nameLabel')}
+          value={name}
+          onChange={setName}
+          max={COUPLE_NAME_MAX_LENGTH}
+        />
+        <DateField label={t('couple.startedOnLabel')} value={startedOn} onChange={setStartedOn} />
+        <button type="submit" className="btn w-fit" disabled={busy || !changed}>
+          {t('couple.save')}
+        </button>
+        {message ? (
+          <p role="status" className={`text-sm ${failed ? 'text-accent' : 'text-muted'}`}>
+            {message}
+          </p>
+        ) : null}
+      </form>
+    </Section>
   );
 }
 
@@ -486,9 +544,43 @@ function CelebrationsSection() {
   );
 }
 
-function AccountSection() {
+const DELETE_FIELD = 'delete-account-word';
+
+function AccountSection({ couple }: { couple: Couple }) {
   const { t } = useTranslation();
   const auth = useAuth();
+  const [asking, setAsking] = useState(false);
+  const [typed, setTyped] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const word = t('account.delete.word');
+  // A partner without a name yet still keeps the space, so the text must say so.
+  const hasPartner = couple.members.length > 1;
+  const someone = t('drive.storage.someone');
+  const partner =
+    couple.members[1]?.display_name.trim() ||
+    someone.charAt(0).toLocaleUpperCase() + someone.slice(1);
+
+  function close() {
+    if (busy) return;
+    setAsking(false);
+    setTyped('');
+    setFailed(false);
+  }
+
+  async function onDelete() {
+    setBusy(true);
+    setFailed(false);
+    if (!(await deleteAccount())) {
+      setBusy(false);
+      setFailed(true);
+      return;
+    }
+    await leaveDeletedAccount();
+    // A full load drops everything kept in memory for the deleted account.
+    window.location.replace('/sign-in?deleted=1');
+  }
+
   return (
     <Section title={t('account.title')}>
       <p className="text-ink">
@@ -501,6 +593,45 @@ function AccountSection() {
       >
         {t('account.signOut')}
       </button>
+      <button
+        type="button"
+        className="w-fit self-center text-sm font-semibold text-accent underline-offset-4 hover:underline"
+        onClick={() => setAsking(true)}
+      >
+        {t('account.delete.button')}
+      </button>
+      {asking ? (
+        <ConfirmDialog
+          title={t('account.delete.title')}
+          body={
+            hasPartner
+              ? t('account.delete.bodyPartner', { name: partner })
+              : t('account.delete.bodyAlone')
+          }
+          confirmLabel={t('account.delete.confirm')}
+          cancelLabel={t('account.cancel')}
+          busy={busy}
+          confirmDisabled={!matchesConfirmWord(typed, word)}
+          error={failed ? t('account.errors.deleteFailed') : null}
+          onConfirm={() => void onDelete()}
+          onCancel={close}
+        >
+          <div className="flex flex-col gap-2">
+            <label className="text-sm font-semibold text-ink" htmlFor={DELETE_FIELD}>
+              {t('account.delete.prompt', { word })}
+            </label>
+            <input
+              id={DELETE_FIELD}
+              className={INPUT}
+              autoComplete="off"
+              autoCapitalize="characters"
+              value={typed}
+              disabled={busy}
+              onChange={(event) => setTyped(event.target.value)}
+            />
+          </div>
+        </ConfirmDialog>
+      ) : null}
     </Section>
   );
 }
@@ -511,6 +642,7 @@ export function SettingsPage({ couple }: { couple: Couple }) {
   const sections = [
     // The profile always comes first (asked by the user).
     <ProfileSection key="profile" />,
+    <SpaceSection key="space" couple={couple} />,
     ...(canInvite(couple) ? [<InvitePanel key="invite" couple={couple} />] : []),
     <CounterSection key="counter" couple={couple} />,
     <LanguageSection key="language" />,
@@ -522,7 +654,7 @@ export function SettingsPage({ couple }: { couple: Couple }) {
     <Section key="in-app" title={t('web.settings.inApp.title')}>
       <p className="text-muted">{t('web.settings.inApp.items')}</p>
     </Section>,
-    <AccountSection key="account" />,
+    <AccountSection key="account" couple={couple} />,
   ];
   return (
     <div className="flex flex-col gap-4">
