@@ -26,4 +26,4 @@
 ## 4. Checks and release
 
 - [x] 4.1 Run `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm format:check`, `pnpm --filter web build`, `pnpm supabase test db` and `node scripts/check-secrets.mjs --all`, and confirm they pass.
-- [ ] 4.2 With the user's approval: push the migration to the cloud, deploy `drive-connect`, `drive-oauth-callback` and every function whose `_shared` copy changed, then commit and push the web and verify the Cloudflare Pages deploy. The couple connects both real Drives and checks that each one's photos land in their own "You & Me" folder and that both see all photos.
+- [x] 4.2 With the user's approval: push the migration to the cloud, deploy `drive-connect`, `drive-oauth-callback` and every function whose `_shared` copy changed, then commit and push the web and verify the Cloudflare Pages deploy. The couple connects both real Drives and checks that each one's photos land in their own "You & Me" folder and that both see all photos.
