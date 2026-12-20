@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useReducedMotion, type PanInfo } from 'motion/
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 
 import { fetchFullLinks, type FullLinks } from '@/data/fullPhotos';
 import { photoInfo } from '@/data/photoInfo';
@@ -27,6 +28,8 @@ export interface ViewerList {
 interface Props extends ViewerList {
   /** The couple's entries, for the info under each photo; null while not loaded. */
   data: CoupleData | null;
+  /** The info's title opens the photo's moment or milestone. */
+  linkEntries: boolean;
   onClose: () => void;
 }
 
@@ -39,7 +42,7 @@ function Arrow({ direction }: { direction: 'left' | 'right' }) {
 }
 
 /** Full-size photos over the page: swipe, arrow keys or buttons to move, Esc to close. */
-function Viewer({ photos, index: start, data, onClose }: Props) {
+function Viewer({ photos, index: start, data, linkEntries, onClose }: Props) {
   const { t } = useTranslation();
   const reduced = useReducedMotion();
   const [index, setIndex] = useState(start);
@@ -248,7 +251,21 @@ function Viewer({ photos, index: start, data, onClose }: Props) {
       </div>
       {info ? (
         <div className="mx-auto w-full max-w-xl px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <p className="font-display text-xl font-semibold">{info.title}</p>
+          {linkEntries ? (
+            <Link
+              to={`/${photo.entry.kind === 'moment' ? 'moments' : 'milestones'}/${photo.entry.id}`}
+              aria-label={`${info.title}. ${
+                photo.entry.kind === 'moment'
+                  ? t('moments.form.openMoment')
+                  : t('web.viewer.openMilestone')
+              }`}
+              className="font-display text-xl font-semibold underline decoration-white/40 underline-offset-4 hover:decoration-white"
+            >
+              {info.title}
+            </Link>
+          ) : (
+            <p className="font-display text-xl font-semibold">{info.title}</p>
+          )}
           <p className="text-sm text-white/75">{info.when}</p>
           {info.description ? (
             <p className="mt-1 line-clamp-3 text-sm whitespace-pre-line text-white/90">
@@ -265,8 +282,11 @@ function Viewer({ photos, index: start, data, onClose }: Props) {
   );
 }
 
-/** One viewer for a page: `open(photos, index)` shows it, `element` goes anywhere in the page. */
-export function usePhotoViewer(data: CoupleData | null) {
+/**
+ * One viewer for a page: `open(photos, index)` shows it, `element` goes anywhere in the page.
+ * With `linkEntries`, the title under each photo opens its moment or milestone.
+ */
+export function usePhotoViewer(data: CoupleData | null, { linkEntries = true } = {}) {
   const [list, setList] = useState<ViewerList | null>(null);
   const open = useCallback((photos: Photo[], index: number) => {
     if (photos.length > 0) setList({ photos, index });
@@ -275,7 +295,14 @@ export function usePhotoViewer(data: CoupleData | null) {
   const element = createPortal(
     <AnimatePresence>
       {list ? (
-        <Viewer key="viewer" photos={list.photos} index={list.index} data={data} onClose={close} />
+        <Viewer
+          key="viewer"
+          photos={list.photos}
+          index={list.index}
+          data={data}
+          linkEntries={linkEntries}
+          onClose={close}
+        />
       ) : null}
     </AnimatePresence>,
     document.body,

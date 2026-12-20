@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { AVATAR_BUCKET, formatDate, localToday, togetherFor } from 'shared';
 
 import { useAuth, type Couple, type Profile } from '@/auth/AuthProvider';
@@ -10,10 +11,9 @@ import BlurText from '@/components/bits/react-bits/BlurText';
 import CountUp from '@/components/bits/react-bits/CountUp';
 import { Icon } from '@/components/icons';
 import { Photo } from '@/components/Photo';
-import { usePhotoViewer } from '@/components/PhotoViewer';
 import { StatusView } from '@/components/StatusView';
 import { celebrationText, nextCelebration } from '@/data/celebrations';
-import type { CoupleData, Moment, Photo as StoryPhoto } from '@/data/story';
+import type { CoupleData, Moment } from '@/data/story';
 import { useCoupleData } from '@/data/useCoupleData';
 import { useSignedUrls } from '@/data/useSignedUrls';
 import { dateFromIso, daysBetween } from '@/lib/dates';
@@ -231,13 +231,8 @@ function NextDate({ data }: { data: CoupleData }) {
   );
 }
 
-function RecentMoments({
-  moments,
-  onOpen,
-}: {
-  moments: Moment[];
-  onOpen: (photos: StoryPhoto[], index: number) => void;
-}) {
+/** The latest moments with photos, as small prints; each opens its moment. */
+function RecentMoments({ moments }: { moments: Moment[] }) {
   const { t } = useTranslation();
   const recent = [...moments]
     .filter((moment) => moment.photos.length > 0)
@@ -253,12 +248,11 @@ function RecentMoments({
       {recent.map((moment, index) => {
         const key = moment.photos[0]?.thumbKey ?? '';
         return (
-          <button
-            type="button"
+          <Link
             key={moment.id}
-            onClick={() => onOpen(moment.photos, 0)}
+            to={`/moments/${moment.id}`}
             aria-label={t('gallery.openEntry', { name: moment.title })}
-            className="w-28 rounded-md bg-white p-1.5 pb-3 text-left shadow-lg transition-transform hover:scale-105"
+            className="block w-28 rounded-md bg-white p-1.5 pb-3 text-left shadow-lg transition-transform hover:scale-105"
             style={{ transform: `rotate(${(index - 1) * 4}deg)` }}
           >
             <Photo
@@ -269,7 +263,7 @@ function RecentMoments({
             <span className="mt-1.5 block truncate text-center text-xs font-semibold text-ink">
               {moment.title}
             </span>
-          </button>
+          </Link>
         );
       })}
     </div>
@@ -277,12 +271,10 @@ function RecentMoments({
 }
 
 export function HomePage({ couple }: { couple: Couple }) {
-  const state = useCoupleData(couple.id);
-  const viewer = usePhotoViewer(state.status === 'ready' ? state.data : null);
+  const state = useCoupleData();
   if (state.status !== 'ready') return <StatusView state={state} />;
   return (
     <div className="flex flex-col gap-4">
-      {viewer.element}
       <FadeIn>
         <Hero couple={couple} data={state.data} />
       </FadeIn>
@@ -290,7 +282,7 @@ export function HomePage({ couple }: { couple: Couple }) {
         <NextDate data={state.data} />
       </FadeIn>
       <FadeIn delay={0.2}>
-        <RecentMoments moments={state.data.moments} onOpen={viewer.open} />
+        <RecentMoments moments={state.data.moments} />
       </FadeIn>
     </div>
   );

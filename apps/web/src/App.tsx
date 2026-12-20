@@ -4,10 +4,15 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
 import { Layout } from '@/components/Layout';
+import { CoupleDataProvider } from '@/data/useCoupleData';
 import { supabase } from '@/lib/supabase';
 import { AuthCallback } from '@/pages/AuthCallback';
+import { ChapterFormPage } from '@/pages/ChapterFormPage';
+import { MilestonePage, MomentPage } from '@/pages/EntryPage';
 import { GalleryPage } from '@/pages/GalleryPage';
 import { HomePage } from '@/pages/HomePage';
+import { MilestoneFormPage } from '@/pages/MilestoneFormPage';
+import { MomentFormPage } from '@/pages/MomentFormPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 import { SignInPage } from '@/pages/SignInPage';
 import { StoryPage } from '@/pages/StoryPage';
@@ -78,16 +83,27 @@ function AppRoutes() {
 
   const couple = auth.couple;
   return (
-    <Routes>
-      <Route element={<Layout />}>
-        <Route index element={<HomePage couple={couple} />} />
-        <Route path="story" element={<StoryPage couple={couple} />} />
-        <Route path="photos" element={<GalleryPage couple={couple} />} />
-        <Route path="settings" element={<SettingsPage couple={couple} />} />
-        <Route path="app" element={<Navigate to="/settings" replace />} />
-      </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <CoupleDataProvider key={couple.id} coupleId={couple.id}>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<HomePage couple={couple} />} />
+          <Route path="story" element={<StoryPage />} />
+          <Route path="photos" element={<GalleryPage couple={couple} />} />
+          <Route path="settings" element={<SettingsPage couple={couple} />} />
+          <Route path="app" element={<Navigate to="/settings" replace />} />
+        </Route>
+        {/* Forms and entry screens show over the tabs, with a Back button. */}
+        <Route path="story/chapters/new" element={<ChapterFormPage couple={couple} />} />
+        <Route path="story/chapters/:id" element={<ChapterFormPage couple={couple} />} />
+        <Route path="milestones/new" element={<MilestoneFormPage couple={couple} />} />
+        <Route path="milestones/:id" element={<MilestonePage />} />
+        <Route path="milestones/:id/edit" element={<MilestoneFormPage couple={couple} />} />
+        <Route path="moments/new" element={<MomentFormPage couple={couple} />} />
+        <Route path="moments/:id" element={<MomentPage />} />
+        <Route path="moments/:id/edit" element={<MomentFormPage couple={couple} />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </CoupleDataProvider>
   );
 }
 

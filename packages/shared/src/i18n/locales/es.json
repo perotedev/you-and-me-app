@@ -594,12 +594,12 @@
       "inDays_one": "en {{count}} día",
       "inDays_other": "en {{count}} días",
       "today": "hoy",
-      "noChapters": "Agreguen su primer capítulo en la app para empezar a contar sus días juntos."
+      "noChapters": "Agreguen su primer capítulo en la Historia para empezar a contar sus días juntos."
     },
     "story": {
-      "empty": "Todavía no hay capítulos.",
       "photos_one": "{{count}} foto",
-      "photos_other": "{{count}} fotos"
+      "photos_other": "{{count}} fotos",
+      "editChapter": "Editar el capítulo {{name}}"
     },
     "gallery": {
       "empty": "Aún no hay fotos. Las fotos se agregan en la app.",
@@ -607,7 +607,8 @@
     },
     "viewer": {
       "label": "Visor de fotos",
-      "position": "{{index}} de {{total}}"
+      "position": "{{index}} de {{total}}",
+      "openMilestone": "Abrir el hito"
     },
     "settings": {
       "inApp": {
@@ -658,6 +659,12 @@
     "pushTest": {
       "title": "You & Me",
       "body": "Llegó tu notificación de prueba. Tócala para abrir la app."
+    },
+    "entry": {
+      "milestoneNotFound": "Este hito ya no existe.",
+      "backToStory": "Volver a la historia",
+      "saving": "Guardando…",
+      "deleting": "Eliminando…"
     }
   }
 }

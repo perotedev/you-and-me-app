@@ -1,4 +1,4 @@
-import type { ChapterKind, MilestoneKind } from 'shared';
+import type { AppLocale, ChapterKind, MilestoneKind } from 'shared';
 
 import { supabase } from '@/lib/supabase';
 
@@ -41,6 +41,7 @@ export interface Moment {
   endedOn: string | null;
   place: string | null;
   description: string | null;
+  language: AppLocale;
   createdAt: string;
   photos: Photo[];
 }
@@ -87,7 +88,9 @@ export async function fetchCoupleData(coupleId: string): Promise<CoupleData> {
       .eq('couple_id', coupleId),
     supabase
       .from('moments')
-      .select(`id, title, happened_on, ended_on, place, description, created_at, media (${MEDIA})`)
+      .select(
+        `id, title, happened_on, ended_on, place, description, language, created_at, media (${MEDIA})`,
+      )
       .eq('couple_id', coupleId),
   ]);
   if (chapters.error || milestones.error || moments.error) throw new Error('load failed');
@@ -115,6 +118,8 @@ export async function fetchCoupleData(coupleId: string): Promise<CoupleData> {
       endedOn: row.ended_on,
       place: row.place,
       description: row.description,
+      // The database only accepts the supported locales (check constraint).
+      language: row.language as AppLocale,
       createdAt: row.created_at,
       photos: photos(row.media as MediaRow[], { kind: 'moment', id: row.id }),
     })),

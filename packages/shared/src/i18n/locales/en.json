@@ -594,12 +594,12 @@
       "inDays_one": "in {{count}} day",
       "inDays_other": "in {{count}} days",
       "today": "today",
-      "noChapters": "Add your first chapter in the app to start counting your days together."
+      "noChapters": "Add your first chapter in the Story to start counting your days together."
     },
     "story": {
-      "empty": "No chapters yet.",
       "photos_one": "{{count}} photo",
-      "photos_other": "{{count}} photos"
+      "photos_other": "{{count}} photos",
+      "editChapter": "Edit the chapter {{name}}"
     },
     "gallery": {
       "empty": "No photos yet. Photos are added in the app.",
@@ -607,7 +607,8 @@
     },
     "viewer": {
       "label": "Photo viewer",
-      "position": "{{index}} of {{total}}"
+      "position": "{{index}} of {{total}}",
+      "openMilestone": "Open the milestone"
     },
     "settings": {
       "inApp": {
@@ -658,6 +659,12 @@
     "pushTest": {
       "title": "You & Me",
       "body": "Your test notification arrived. Tap to open the app."
+    },
+    "entry": {
+      "milestoneNotFound": "This milestone no longer exists.",
+      "backToStory": "Back to the story",
+      "saving": "Saving…",
+      "deleting": "Deleting…"
     }
   }
 }

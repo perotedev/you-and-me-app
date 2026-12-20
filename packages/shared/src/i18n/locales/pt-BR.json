@@ -594,12 +594,12 @@
       "inDays_one": "em {{count}} dia",
       "inDays_other": "em {{count}} dias",
       "today": "hoje",
-      "noChapters": "Adicione o primeiro capítulo no app para começar a contar os dias juntos."
+      "noChapters": "Adicione o primeiro capítulo na História para começar a contar os dias juntos."
     },
     "story": {
-      "empty": "Ainda não há capítulos.",
       "photos_one": "{{count}} foto",
-      "photos_other": "{{count}} fotos"
+      "photos_other": "{{count}} fotos",
+      "editChapter": "Editar o capítulo {{name}}"
     },
     "gallery": {
       "empty": "Ainda não há fotos. As fotos são adicionadas no app.",
@@ -607,7 +607,8 @@
     },
     "viewer": {
       "label": "Visualizador de fotos",
-      "position": "{{index}} de {{total}}"
+      "position": "{{index}} de {{total}}",
+      "openMilestone": "Abrir o marco"
     },
     "settings": {
       "inApp": {
@@ -658,6 +659,12 @@
     "pushTest": {
       "title": "You & Me",
       "body": "Sua notificação de teste chegou. Toque para abrir o app."
+    },
+    "entry": {
+      "milestoneNotFound": "Este marco não existe mais.",
+      "backToStory": "Voltar para a história",
+      "saving": "Salvando…",
+      "deleting": "Excluindo…"
     }
   }
 }

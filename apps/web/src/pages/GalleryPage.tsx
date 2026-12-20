@@ -5,7 +5,7 @@ import type { Couple } from '@/auth/AuthProvider';
 import { Photo } from '@/components/Photo';
 import { usePhotoViewer } from '@/components/PhotoViewer';
 import { fetchGalleryPage, GALLERY_PAGE_SIZE, type GalleryPhoto } from '@/data/gallery';
-import { useCoupleData } from '@/data/useCoupleData';
+import { useCoupleData, useCoupleReload } from '@/data/useCoupleData';
 import { supabase } from '@/lib/supabase';
 import { dateFromIso } from '@/lib/dates';
 import { numberLocale } from '@/i18n';
@@ -49,50 +49,79 @@ async function thumbLinks(photos: GalleryPhoto[]): Promise<Map<string, string>> 
   return links;
 }
 
-/** The couple's photos, newest first, a page at a time, as in the app's gallery. */
-function useGallery(coupleId: string) {
+/**
+ * The couple's photos, newest first, a page at a time, as in the app's gallery. When the
+ * couple's entries change (`version`), the first page loads again and replaces the grid.
+ */
+function useGallery(coupleId: string, version: number) {
   const [state, setState] = useState<GalleryState>(INITIAL);
   const stateRef = useRef(state);
   const busy = useRef(false);
+  // Pages from before a reset are dropped when they arrive.
+  const generation = useRef(0);
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
 
-  const loadMore = useCallback(async () => {
-    const current = stateRef.current;
-    if (busy.current || current.done) return;
-    busy.current = true;
-    try {
-      const page = await fetchGalleryPage(coupleId, current.photos.at(-1) ?? null);
-      // The grid shows the new photos (with skeletons) before their links arrive.
-      setState((previous) => ({
-        ...previous,
-        status: 'ready',
-        photos: [...previous.photos, ...page],
-        done: page.length < GALLERY_PAGE_SIZE,
-      }));
-      const links = await thumbLinks(page);
-      setState((previous) => ({
-        ...previous,
-        thumbs: new Map([...previous.thumbs, ...links]),
-        linked: new Set([...previous.linked, ...page.map((photo) => photo.thumbKey)]),
-      }));
-    } catch {
-      setState((previous) => ({ ...previous, status: previous.photos.length ? 'ready' : 'error' }));
-    } finally {
-      busy.current = false;
-    }
-  }, [coupleId]);
+  const load = useCallback(
+    async (fresh: boolean) => {
+      const current = stateRef.current;
+      if (!fresh && (busy.current || current.done)) return;
+      const run = fresh ? ++generation.current : generation.current;
+      busy.current = true;
+      try {
+        const page = await fetchGalleryPage(
+          coupleId,
+          fresh ? null : (current.photos.at(-1) ?? null),
+        );
+        if (run !== generation.current) return;
+        // The grid shows the new photos (with skeletons) before their links arrive.
+        setState((previous) => ({
+          ...previous,
+          status: 'ready',
+          photos: fresh ? page : [...previous.photos, ...page],
+          done: page.length < GALLERY_PAGE_SIZE,
+        }));
+        const links = await thumbLinks(page);
+        if (run !== generation.current) return;
+        setState((previous) => ({
+          ...previous,
+          thumbs: new Map([...previous.thumbs, ...links]),
+          linked: new Set([...previous.linked, ...page.map((photo) => photo.thumbKey)]),
+        }));
+      } catch {
+        if (run === generation.current) {
+          setState((previous) => ({
+            ...previous,
+            status: previous.photos.length ? 'ready' : 'error',
+          }));
+        }
+      } finally {
+        if (run === generation.current) busy.current = false;
+      }
+    },
+    [coupleId],
+  );
+
+  const loadMore = useCallback(() => load(false), [load]);
 
   const retry = useCallback(() => {
     setState(INITIAL);
     stateRef.current = INITIAL;
-    void loadMore();
-  }, [loadMore]);
+    void load(true);
+  }, [load]);
 
   useEffect(() => {
-    void loadMore();
-  }, [loadMore]);
+    void load(true);
+  }, [load]);
+
+  // The store's first load (version 0 to 1) is not a change; later versions are.
+  const seen = useRef(version);
+  useEffect(() => {
+    const previous = seen.current;
+    seen.current = version;
+    if (previous !== 0 && previous !== version) void load(true);
+  }, [version, load]);
 
   return { ...state, loadMore, retry };
 }
@@ -111,9 +140,10 @@ function byMonth(photos: GalleryPhoto[]): { month: string; items: number[] }[] {
 
 export function GalleryPage({ couple }: { couple: Couple }) {
   const { t } = useTranslation();
-  const gallery = useGallery(couple.id);
+  const { version } = useCoupleReload();
+  const gallery = useGallery(couple.id, version);
   // The entries behind the photos, for the viewer's info; the grid does not wait for them.
-  const entries = useCoupleData(couple.id);
+  const entries = useCoupleData();
   const viewer = usePhotoViewer(entries.status === 'ready' ? entries.data : null);
   const end = useRef<HTMLDivElement>(null);
   const { loadMore, done, status } = gallery;

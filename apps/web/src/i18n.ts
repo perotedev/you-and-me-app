@@ -9,6 +9,7 @@ import {
   resolveLocale,
   resources,
   saveLocaleChoice,
+  type AppLocale,
   type KeyValueStorage,
   type LocaleChoice,
 } from 'shared';
@@ -72,4 +73,10 @@ document.documentElement.lang = i18n.language;
 /** The locale for dates and numbers: the browser's region when it speaks the app language. */
 export function numberLocale(): string {
   return formattingLocale(i18n.language as Parameters<typeof formattingLocale>[0], browserLocales);
+}
+
+/** The app language now in use, as one of the supported locales. */
+export function appLocale(): AppLocale {
+  const parsed = localeSchema.safeParse(i18n.language);
+  return parsed.success ? parsed.data : FALLBACK_LOCALE;
 }

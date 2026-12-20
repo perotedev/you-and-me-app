@@ -20,17 +20,24 @@ export interface PhotoInfo {
   takenOn: string | null;
 }
 
-/** The info line for a photo, or null when its entry is not in the loaded data. */
-export function photoInfo(
-  photo: Photo,
+/** What the screens show about a moment or milestone; null when it is not in the data. */
+export interface EntryInfo {
+  title: string;
+  when: string;
+  description: string | null;
+  chapter: string;
+}
+
+export function entryInfo(
+  entry: Photo['entry'],
   data: CoupleData,
   t: TFunction,
   locale: string,
-): PhotoInfo | null {
+): EntryInfo | null {
   const date = (iso: string) => formatDate(dateFromIso(iso), LONG, locale);
   let base: { title: string; when: string; day: string; description: string | null } | null = null;
-  if (photo.entry.kind === 'moment') {
-    const moment = data.moments.find((item) => item.id === photo.entry.id);
+  if (entry.kind === 'moment') {
+    const moment = data.moments.find((item) => item.id === entry.id);
     if (moment) {
       base = {
         title: moment.title,
@@ -43,7 +50,7 @@ export function photoInfo(
       };
     }
   } else {
-    const milestone = data.milestones.find((item) => item.id === photo.entry.id);
+    const milestone = data.milestones.find((item) => item.id === entry.id);
     if (milestone) {
       base = {
         title: milestone.title ?? t(milestoneKindKey(milestone.kind)),
@@ -55,7 +62,6 @@ export function photoInfo(
   }
   if (!base) return null;
   const chapter = chapterFor(data.chapters, base.day);
-  const taken = photoDay(photo.takenAt);
   return {
     title: base.title,
     when: base.when,
@@ -63,6 +69,23 @@ export function photoInfo(
     chapter: chapter
       ? t('story.inChapter', { name: chapter.title ?? t(chapterKindKey(chapter.kind)) })
       : t('story.before'),
-    takenOn: taken ? t('gallery.takenOn', { date: date(taken) }) : null,
+  };
+}
+
+/** The info line for a photo, or null when its entry is not in the loaded data. */
+export function photoInfo(
+  photo: Photo,
+  data: CoupleData,
+  t: TFunction,
+  locale: string,
+): PhotoInfo | null {
+  const info = entryInfo(photo.entry, data, t, locale);
+  if (!info) return null;
+  const taken = photoDay(photo.takenAt);
+  return {
+    ...info,
+    takenOn: taken
+      ? t('gallery.takenOn', { date: formatDate(dateFromIso(taken), LONG, locale) })
+      : null,
   };
 }
