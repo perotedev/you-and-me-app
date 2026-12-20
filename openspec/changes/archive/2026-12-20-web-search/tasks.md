@@ -21,4 +21,4 @@
 ## 4. Checks and release
 
 - [x] 4.1 Run `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm format:check`, `pnpm --filter web build`, `pnpm supabase test db` and `node scripts/check-secrets.mjs --all`, and confirm they pass.
-- [ ] 4.2 With the user's approval: commit and push to `main` and verify the Cloudflare Pages deploy. The user searches their real story on the web (text, a filter, open and come back).
+- [x] 4.2 With the user's approval: commit and push to `main` and verify the Cloudflare Pages deploy. The user searches their real story on the web (text, a filter, open and come back).
