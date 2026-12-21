@@ -5,7 +5,10 @@
       "subject_other": "Today in your story: {{first}} and more",
       "heading": "Today you have something to celebrate",
       "intro": "Here is what today means in your story:",
-      "footer": "You get this e-mail because daily celebration e-mails are on. To stop them, open You & Me and go to Settings → Celebrations."
+      "footer": "You get this e-mail because daily celebration e-mails are on. To stop them, open You & Me and go to Settings → Celebrations.",
+      "push": {
+        "title": "Today in your story"
+      }
     },
     "lines": {
       "anniversary_one": "{{name}} · {{count}} year",
@@ -45,7 +48,10 @@
       "subject_other": "Hoje na história de vocês: {{first}} e mais",
       "heading": "Hoje vocês têm algo para celebrar",
       "intro": "Veja o que hoje significa na história de vocês:",
-      "footer": "Você recebe este e-mail porque os e-mails diários de celebrações estão ligados. Para parar, abra o You & Me e vá em Configurações → Celebrações."
+      "footer": "Você recebe este e-mail porque os e-mails diários de celebrações estão ligados. Para parar, abra o You & Me e vá em Configurações → Celebrações.",
+      "push": {
+        "title": "Hoje na história de vocês"
+      }
     },
     "lines": {
       "anniversary_one": "{{name}} · {{count}} ano",
@@ -85,7 +91,10 @@
       "subject_other": "Hoy en su historia: {{first}} y más",
       "heading": "Hoy tienen algo que celebrar",
       "intro": "Esto es lo que hoy significa en su historia:",
-      "footer": "Recibes este correo porque los correos diarios de celebraciones están activados. Para dejar de recibirlos, abre You & Me y ve a Ajustes → Celebraciones."
+      "footer": "Recibes este correo porque los correos diarios de celebraciones están activados. Para dejar de recibirlos, abre You & Me y ve a Ajustes → Celebraciones.",
+      "push": {
+        "title": "Hoy en su historia"
+      }
     },
     "lines": {
       "anniversary_one": "{{name}} · {{count}} año",

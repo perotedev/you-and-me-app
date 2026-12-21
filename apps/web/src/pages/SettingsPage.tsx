@@ -107,7 +107,8 @@ function testMessage(result: TestResult, t: ReturnType<typeof useTranslation>['t
   return t('web.push.sent', { count: result.sent });
 }
 
-function PushCard({ couple }: { couple: Couple }) {
+/** "Notifications on this device": the celebration reminders and the test, in Celebrations. */
+function DeviceNotifications({ couple }: { couple: Couple }) {
   const { t } = useTranslation();
   const support = pushSupport();
   const [state, setState] = useState<PushState>('checking');
@@ -180,16 +181,22 @@ function PushCard({ couple }: { couple: Couple }) {
   }
 
   return (
-    <section className="card flex flex-col gap-3 p-5">
-      <h2 className="font-display text-2xl font-bold text-ink">{t('web.push.title')}</h2>
-      <p className="text-muted">{t('web.push.intro')}</p>
+    <div className="flex flex-col gap-3">
+      <span>
+        <span className="block font-semibold text-ink">
+          {t('settings.celebrations.notifications')}
+        </span>
+        <span className="block text-sm text-muted">
+          {t('settings.celebrations.notificationsHint')}
+        </span>
+      </span>
       {body}
       {message && (
         <p role="status" className="rounded-2xl bg-tint px-4 py-3 text-sm text-accent">
           {message}
         </p>
       )}
-    </section>
+    </div>
   );
 }
 
@@ -730,7 +737,7 @@ function Toggle({
   );
 }
 
-function CelebrationsSection() {
+function CelebrationsSection({ couple }: { couple: Couple }) {
   const { t } = useTranslation();
   const auth = useAuth();
   const { save, busy } = useSaveProfile();
@@ -752,6 +759,7 @@ function CelebrationsSection() {
         disabled={busy}
         onChange={(value) => change({ celebration_email: value })}
       />
+      <DeviceNotifications couple={couple} />
       {failed ? (
         <p className="text-sm text-accent">{t('settings.celebrations.saveError')}</p>
       ) : null}
@@ -851,7 +859,7 @@ function AccountSection({ couple }: { couple: Couple }) {
   );
 }
 
-/** The simple settings, install help, the push test, the photo check and sign-out. */
+/** The member's settings: profile, space, storage, celebrations, install help and account. */
 export function SettingsPage({ couple }: { couple: Couple }) {
   const { t } = useTranslation();
   const sections = [
@@ -863,12 +871,8 @@ export function SettingsPage({ couple }: { couple: Couple }) {
     <CounterSection key="counter" couple={couple} />,
     <LanguageSection key="language" />,
     <AppearanceSection key="appearance" />,
-    <CelebrationsSection key="celebrations" />,
+    <CelebrationsSection key="celebrations" couple={couple} />,
     <InstallCard key="install" />,
-    <PushCard key="push" couple={couple} />,
-    <Section key="in-app" title={t('web.settings.inApp.title')}>
-      <p className="text-muted">{t('web.settings.inApp.items')}</p>
-    </Section>,
     <AccountSection key="account" couple={couple} />,
   ];
   return (

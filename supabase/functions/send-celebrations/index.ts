@@ -1,14 +1,20 @@
-// send-celebrations: the daily celebration e-mail. Called hourly by pg_cron (see migration
-// 20261218120000_celebrations.sql), not by users.
+// send-celebrations: the daily celebration e-mail and the web push reminders. Called hourly
+// by pg_cron (see migration 20261218120000_celebrations.sql), not by users.
 //
 // Exception to "Edge Functions verify the user's JWT": there is no user. The function is
 // deployed with verify_jwt = false and accepts only the bearer token CELEBRATION_SECRET. It
-// takes no input. Never log names, addresses, dates or ids: only counts.
+// takes no input. Never log names, addresses, device addresses, keys, dates or ids: only
+// counts.
 //
 // For each recipient whose local time is 9:00 or later and who has not had today's e-mail,
 // it computes the day's celebrations with the shared module (the same the app uses) and,
 // when there are any, records the e-mail and sends it. A failed send removes the record so
 // the next hour retries.
+//
+// The same is done for web push (migration 20261221120000_celebration_pushes.sql): each
+// member with a device registered for the couple gets one reminder per local day on all
+// those devices. Devices the push service no longer knows are deleted; when no device took
+// the reminder and some failed for another reason, the record is removed to retry.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 import {
@@ -18,21 +24,29 @@ import {
 } from '../_shared/celebrations.ts';
 import catalog from '../_shared/celebrations-email.json' with { type: 'json' };
 import { deliver, type Email, escapeHtml, interpolate, sameSecret } from '../_shared/email.ts';
+import { configurePush, type PushRow, sendToSubscriptions } from '../_shared/push.ts';
 
 type Locale = keyof typeof catalog;
 type Strings = (typeof catalog)['en'];
 
 const SEND_FROM_HOUR = 9;
 const KEEP_LOG_DAYS = 60;
+/** A reminder still matters later that day: a phone that is off until noon gets it. */
+const PUSH_TTL_SECONDS = 12 * 60 * 60;
+const PUSH_BODY_MAX = 180;
+const PUSH_URL = '/celebrations';
 
-interface Recipient {
+interface Member {
   user_id: string;
-  email: string;
   locale: string;
   time_zone: string;
   country: string | null;
   celebrate_monthiversary: boolean;
   couple_id: string;
+}
+
+interface Recipient extends Member {
+  email: string;
 }
 
 type CoupleData = Pick<CelebrationInput, 'chapters' | 'milestones' | 'moments'>;
@@ -135,6 +149,14 @@ function renderEmail(lines: string[], strings: Strings, locale: string): Email {
   };
 }
 
+/** The push text: a title and the day's lines, cut to fit a notification. */
+function pushPayload(lines: string[], strings: Strings) {
+  const joined = lines.join(' · ');
+  const body =
+    joined.length > PUSH_BODY_MAX ? `${joined.slice(0, PUSH_BODY_MAX - 1).trimEnd()}…` : joined;
+  return { title: strings.email.push.title, body, url: PUSH_URL };
+}
+
 Deno.serve(async (request) => {
   if (request.method !== 'POST') return reply(405, { error: 'method_not_allowed' });
   const expected = Deno.env.get('CELEBRATION_SECRET');
@@ -161,50 +183,63 @@ Deno.serve(async (request) => {
   const recipients = (data ?? []) as Recipient[];
 
   const couples = new Map<string, Promise<CoupleData>>();
+  function coupleOf(coupleId: string): Promise<CoupleData> {
+    let couple = couples.get(coupleId);
+    if (!couple) {
+      couple = loadCouple(admin, coupleId);
+      couples.set(coupleId, couple);
+    }
+    return couple;
+  }
+  /** The member's local day when it is time to remind them, else null. */
+  function dueDay(member: Member): string | null {
+    const local = localNow(now, member.time_zone);
+    return local && local.hour >= SEND_FROM_HOUR ? local.date : null;
+  }
+  /** The member's celebrations of that day, as lines in their language. */
+  async function linesFor(member: Member, date: string) {
+    const locale: Locale = member.locale in catalog ? (member.locale as Locale) : 'en';
+    const celebrations = celebrationsOn(date, {
+      ...(await coupleOf(member.couple_id)),
+      monthiversary: member.celebrate_monthiversary,
+      country: member.country,
+      locale,
+    });
+    const strings = catalog[locale];
+    return { strings, locale, lines: celebrations.map((item) => lineOf(item, strings, locale)) };
+  }
+
   let checked = 0;
   let sent = 0;
   let failed = 0;
   for (const recipient of recipients) {
     checked++;
     try {
-      const local = localNow(now, recipient.time_zone);
-      if (!local || local.hour < SEND_FROM_HOUR) continue;
+      const date = dueDay(recipient);
+      if (!date) continue;
 
       const { data: already } = await admin
         .from('celebration_emails')
         .select('user_id')
         .eq('user_id', recipient.user_id)
-        .eq('local_date', local.date)
+        .eq('local_date', date)
         .maybeSingle();
       if (already) continue;
 
-      let couple = couples.get(recipient.couple_id);
-      if (!couple) {
-        couple = loadCouple(admin, recipient.couple_id);
-        couples.set(recipient.couple_id, couple);
-      }
-      const locale: Locale = recipient.locale in catalog ? (recipient.locale as Locale) : 'en';
-      const celebrations = celebrationsOn(local.date, {
-        ...(await couple),
-        monthiversary: recipient.celebrate_monthiversary,
-        country: recipient.country,
-        locale,
-      });
-      if (celebrations.length === 0) continue;
+      const { strings, locale, lines } = await linesFor(recipient, date);
+      if (lines.length === 0) continue;
 
       // Record first: if another run already took this person and day, nothing is inserted.
       const { data: claimed, error: claimError } = await admin
         .from('celebration_emails')
         .upsert(
-          { user_id: recipient.user_id, couple_id: recipient.couple_id, local_date: local.date },
+          { user_id: recipient.user_id, couple_id: recipient.couple_id, local_date: date },
           { onConflict: 'user_id,local_date', ignoreDuplicates: true },
         )
         .select('user_id');
       if (claimError) throw new Error('claim');
       if (!claimed || claimed.length === 0) continue;
 
-      const strings = catalog[locale];
-      const lines = celebrations.map((item) => lineOf(item, strings, locale));
       const delivered = await deliver(recipient.email, renderEmail(lines, strings, locale));
       if (delivered) {
         sent++;
@@ -214,12 +249,89 @@ Deno.serve(async (request) => {
           .from('celebration_emails')
           .delete()
           .eq('user_id', recipient.user_id)
-          .eq('local_date', local.date);
+          .eq('local_date', date);
       }
     } catch {
       failed++;
     }
   }
 
-  return reply(200, { checked, sent, failed });
+  const push = await sendReminders();
+  console.log(
+    `send-celebrations: e-mail ${sent} sent, ${failed} failed, ${checked} checked; ` +
+      `push ${push.pushSent} sent, ${push.pushFailed} failed, ${push.pushChecked} checked`,
+  );
+  return reply(200, { checked, sent, failed, ...push });
+
+  /** The web push reminders, with the same rules as the e-mail. */
+  async function sendReminders() {
+    const counts: {
+      pushChecked: number;
+      pushSent: number;
+      pushFailed: number;
+      pushSkipped?: 'not_configured' | 'list_failed';
+    } = { pushChecked: 0, pushSent: 0, pushFailed: 0 };
+    if (!configurePush()) return { ...counts, pushSkipped: 'not_configured' as const };
+    await admin.from('celebration_pushes').delete().lt('local_date', keepFrom);
+    const { data, error } = await admin.rpc('celebration_push_recipients');
+    if (error) return { ...counts, pushSkipped: 'list_failed' as const };
+    for (const member of (data ?? []) as Member[]) {
+      counts.pushChecked++;
+      try {
+        const date = dueDay(member);
+        if (!date) continue;
+
+        const { data: already } = await admin
+          .from('celebration_pushes')
+          .select('user_id')
+          .eq('user_id', member.user_id)
+          .eq('local_date', date)
+          .maybeSingle();
+        if (already) continue;
+
+        const { strings, lines } = await linesFor(member, date);
+        if (lines.length === 0) continue;
+
+        // Record first: if another run already took this person and day, nothing is inserted.
+        const { data: claimed, error: claimError } = await admin
+          .from('celebration_pushes')
+          .upsert(
+            { user_id: member.user_id, couple_id: member.couple_id, local_date: date },
+            { onConflict: 'user_id,local_date', ignoreDuplicates: true },
+          )
+          .select('user_id');
+        if (claimError) throw new Error('claim');
+        if (!claimed || claimed.length === 0) continue;
+
+        const rows = await admin
+          .from('push_subscriptions')
+          .select('id, endpoint, p256dh, auth')
+          .eq('user_id', member.user_id)
+          .eq('couple_id', member.couple_id);
+        if (rows.error) throw new Error('devices');
+        const result = await sendToSubscriptions(
+          (rows.data ?? []) as PushRow[],
+          pushPayload(lines, strings),
+          PUSH_TTL_SECONDS,
+        );
+        if (result.gone.length > 0) {
+          await admin.from('push_subscriptions').delete().in('id', result.gone);
+        }
+        if (result.sent > 0) {
+          counts.pushSent++;
+        } else if (result.failed > 0) {
+          // No device took it: release the day so the next hour retries.
+          counts.pushFailed++;
+          await admin
+            .from('celebration_pushes')
+            .delete()
+            .eq('user_id', member.user_id)
+            .eq('local_date', date);
+        }
+      } catch {
+        counts.pushFailed++;
+      }
+    }
+    return counts;
+  }
 });

@@ -43,6 +43,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"celebration_pushes": {
+                  Row: {
+                    "couple_id": string,"local_date": string,"sent_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "couple_id": string,"local_date": string,"sent_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "couple_id"?: string,"local_date"?: string,"sent_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "celebration_pushes_couple_id_fkey"
+      columns: ["couple_id"]
+isOneToOne: false
+      referencedRelation: "couples"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"chapters": {
                   Row: {
                     "couple_id": string,"created_at": string,"created_by": string | null,"id": string,"kind": string,"started_on": string,"title": string | null,"updated_at": string
@@ -283,6 +303,11 @@ isOneToOne: false
                            },
 "cancel_invite":
 { Args: { "couple_id": string }; Returns: undefined
+                           },
+"celebration_push_recipients":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "celebrate_monthiversary": boolean,"country": string,"couple_id": string,"locale": string,"time_zone": string,"user_id": string
+            }[]
                            },
 "celebration_recipients":
 { Args: Record<PropertyKey, never>; Returns: {

@@ -17,6 +17,8 @@ import {
   OnboardingPage,
 } from '@/onboarding/OnboardingPages';
 import { AuthCallback } from '@/pages/AuthCallback';
+import { CelebrationsPage } from '@/pages/CelebrationsPage';
+import { useRegionSync } from '@/profile/regionSync';
 import { ChapterFormPage } from '@/pages/ChapterFormPage';
 import { MilestonePage, MomentPage } from '@/pages/EntryPage';
 import { GalleryPage } from '@/pages/GalleryPage';
@@ -64,6 +66,8 @@ function AppRoutes() {
   useEffect(() => {
     applyPalette(gender);
   }, [gender]);
+  // The browser's time zone and region, for the celebration e-mail and notifications.
+  useRegionSync();
 
   if (!auth) return <Splash />;
 
@@ -118,6 +122,7 @@ function AppRoutes() {
         <Route path="milestones/new" element={<MilestoneFormPage couple={couple} />} />
         <Route path="milestones/:id" element={<MilestonePage />} />
         <Route path="milestones/:id/edit" element={<MilestoneFormPage couple={couple} />} />
+        <Route path="celebrations" element={<CelebrationsPage />} />
         <Route path="add" element={<QuickAddPage couple={couple} />} />
         <Route path="moments/new" element={<MomentFormPage couple={couple} />} />
         <Route path="moments/:id" element={<MomentPage />} />

@@ -6,31 +6,37 @@ import { Icon } from './icons';
 
 export const STORY_PATH = '/story';
 
-/** Back to where the member came from, or to the Story when the screen was opened directly. */
-export function useBack(): () => void {
+/**
+ * Back to where the member came from, or to `fallback` (the Story by default) when the screen
+ * was opened directly.
+ */
+export function useBack(fallback: string = STORY_PATH): () => void {
   const navigate = useNavigate();
   return useCallback(() => {
     // React Router numbers its history entries; 0 is the first page of this visit.
     const index = (window.history.state as { idx?: number } | null)?.idx ?? 0;
     if (index > 0) void navigate(-1);
-    else void navigate(STORY_PATH, { replace: true });
-  }, [navigate]);
+    else void navigate(fallback, { replace: true });
+  }, [navigate, fallback]);
 }
 
 /** A screen opened over the tabs: a Back button, the title and the content, no tab bar. */
 export function Screen({
   title,
   actions,
+  backTo,
   children,
 }: {
   /** Empty while the entry loads. */
   title: string;
   /** Buttons at the top right, such as Edit. */
   actions?: React.ReactNode;
+  /** Where Back goes when the screen was opened directly; the Story by default. */
+  backTo?: string;
   children: React.ReactNode;
 }) {
   const { t } = useTranslation();
-  const back = useBack();
+  const back = useBack(backTo);
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col gap-5 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))]">
       <div className="flex items-center justify-between gap-3">

@@ -28,7 +28,7 @@
       "monthiversary": "Monthiversary",
       "monthiversaryHint": "Celebrate every month on the day your dating chapter started.",
       "notifications": "Notifications on this device",
-      "notificationsHint": "At 9:00 on days with something to celebrate.",
+      "notificationsHint": "At about 9:00 on days with something to celebrate.",
       "email": "Daily e-mail",
       "emailHint": "At about 9:00, only on days with something to celebrate.",
       "permissionTitle": "Notifications are not allowed",
@@ -213,7 +213,10 @@
       "subject_other": "Today in your story: {{first}} and more",
       "heading": "Today you have something to celebrate",
       "intro": "Here is what today means in your story:",
-      "footer": "You get this e-mail because daily celebration e-mails are on. To stop them, open You & Me and go to Settings → Celebrations."
+      "footer": "You get this e-mail because daily celebration e-mails are on. To stop them, open You & Me and go to Settings → Celebrations.",
+      "push": {
+        "title": "Today in your story"
+      }
     }
   },
   "story": {
@@ -598,10 +601,8 @@
       "days_one": "day",
       "days_other": "days",
       "since": "Since {{date}}",
-      "next": "Next special date",
       "inDays_one": "in {{count}} day",
-      "inDays_other": "in {{count}} days",
-      "today": "today"
+      "inDays_other": "in {{count}} days"
     },
     "story": {
       "photos_one": "{{count}} photo",
@@ -618,10 +619,6 @@
       "openMilestone": "Open the milestone"
     },
     "settings": {
-      "inApp": {
-        "title": "Coming soon to the web",
-        "items": "Celebration reminders on the device."
-      },
       "saved": "Saved.",
       "photoCheckNote": "A temporary test for this preview.",
       "counter": {
@@ -646,8 +643,6 @@
       "otherBrowser": "Use your browser's menu to install it or add it to the home screen."
     },
     "push": {
-      "title": "Notifications",
-      "intro": "Test notifications on this device.",
       "turnOn": "Turn on notifications",
       "turnOff": "Turn off notifications",
       "on": "Notifications are on for this device.",

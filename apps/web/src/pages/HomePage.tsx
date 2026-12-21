@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Avatar } from '@/components/Avatar';
 import { QuickAddButton } from '@/quickAdd/QuickAddButton';
 import { useTranslation } from 'react-i18next';
@@ -11,16 +11,16 @@ import { FadeIn } from '@/components/bits/FadeIn';
 import { FloatingHearts } from '@/components/bits/FloatingHearts';
 import BlurText from '@/components/bits/react-bits/BlurText';
 import CountUp from '@/components/bits/react-bits/CountUp';
-import { Icon } from '@/components/icons';
 import { Photo } from '@/components/Photo';
 import { counterStart } from '@/couple/counterStart';
 import { InvitePanel } from '@/couple/InvitePanel';
 import { StatusView } from '@/components/StatusView';
-import { celebrationText, nextCelebration } from '@/data/celebrations';
+import { TodayCard } from '@/celebrations/TodayCard';
+import { celebrationsView } from '@/data/celebrations';
 import type { CoupleData, Moment } from '@/data/story';
 import { useCoupleData } from '@/data/useCoupleData';
 import { useSignedUrls } from '@/data/useSignedUrls';
-import { dateFromIso, daysBetween } from '@/lib/dates';
+import { dateFromIso } from '@/lib/dates';
 import { numberLocale } from '@/i18n';
 
 const MEDIA_BUCKET = 'media';
@@ -28,7 +28,6 @@ const RECENT_COUNT = 3;
 
 /** Hours, minutes and seconds of today so far, ticking while the page is visible. */
 const UNITS = ['years', 'months', 'days'] as const;
-const LONG = 'long';
 
 function useClock(): string {
   const [now, setNow] = useState(() => new Date());
@@ -150,34 +149,15 @@ function Hero({ couple, data }: { couple: Couple; data: CoupleData }) {
   );
 }
 
-function NextDate({ data }: { data: CoupleData }) {
-  const { t, i18n } = useTranslation();
+function Today({ data }: { data: CoupleData }) {
+  const { i18n } = useTranslation();
   const auth = useAuth();
   const today = localToday();
-  const next = nextCelebration(data, auth?.profile ?? null, i18n.language, today);
-  if (!next) return null;
-  const days = daysBetween(today, next.date);
-  return (
-    <div className="card flex items-center gap-4 p-4">
-      <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-tint text-accent">
-        <Icon name="calendar" className="h-6 w-6" />
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="text-xs font-bold tracking-[0.15em] text-muted uppercase">
-          {t('web.hero.next')}
-        </p>
-        <p className="truncate font-semibold text-ink">
-          {celebrationText(next, t, numberLocale())}
-        </p>
-        <p className="text-sm text-muted">
-          {formatDate(dateFromIso(next.date), LONG, numberLocale())}
-        </p>
-      </div>
-      <span className="pill shrink-0">
-        {days === 0 ? t('web.hero.today') : t('web.hero.inDays', { count: days })}
-      </span>
-    </div>
+  const view = useMemo(
+    () => celebrationsView(data, auth?.profile ?? null, i18n.language, today),
+    [data, auth?.profile, i18n.language, today],
   );
+  return <TodayCard view={view} today={today} />;
 }
 
 /** The latest moments with photos, as small prints; each opens its moment. */
@@ -233,7 +213,7 @@ export function HomePage({ couple }: { couple: Couple }) {
         </FadeIn>
       ) : null}
       <FadeIn delay={0.1}>
-        <NextDate data={state.data} />
+        <Today data={state.data} />
       </FadeIn>
       <FadeIn delay={0.2}>
         <RecentMoments moments={state.data.moments} />

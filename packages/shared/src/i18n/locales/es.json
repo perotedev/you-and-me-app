@@ -28,7 +28,7 @@
       "monthiversary": "Mesiversario",
       "monthiversaryHint": "Celebrar cada mes el día en que empezó el capítulo de noviazgo.",
       "notifications": "Notificaciones en este dispositivo",
-      "notificationsHint": "A las 9:00 los días con algo que celebrar.",
+      "notificationsHint": "Hacia las 9:00 los días con algo que celebrar.",
       "email": "Correo diario",
       "emailHint": "Hacia las 9:00, solo los días con algo que celebrar.",
       "permissionTitle": "Notificaciones no permitidas",
@@ -213,7 +213,10 @@
       "subject_other": "Hoy en su historia: {{first}} y más",
       "heading": "Hoy tienen algo que celebrar",
       "intro": "Esto es lo que hoy significa en su historia:",
-      "footer": "Recibes este correo porque los correos diarios de celebraciones están activados. Para dejar de recibirlos, abre You & Me y ve a Ajustes → Celebraciones."
+      "footer": "Recibes este correo porque los correos diarios de celebraciones están activados. Para dejar de recibirlos, abre You & Me y ve a Ajustes → Celebraciones.",
+      "push": {
+        "title": "Hoy en su historia"
+      }
     }
   },
   "story": {
@@ -598,10 +601,8 @@
       "days_one": "día",
       "days_other": "días",
       "since": "Desde el {{date}}",
-      "next": "Próxima fecha especial",
       "inDays_one": "en {{count}} día",
-      "inDays_other": "en {{count}} días",
-      "today": "hoy"
+      "inDays_other": "en {{count}} días"
     },
     "story": {
       "photos_one": "{{count}} foto",
@@ -618,10 +619,6 @@
       "openMilestone": "Abrir el hito"
     },
     "settings": {
-      "inApp": {
-        "title": "Próximamente en la web",
-        "items": "Recordatorios de celebraciones en el dispositivo."
-      },
       "saved": "Guardado.",
       "photoCheckNote": "Una prueba temporal de esta vista previa.",
       "counter": {
@@ -646,8 +643,6 @@
       "otherBrowser": "Usa el menú del navegador para instalarla o agregarla a la pantalla de inicio."
     },
     "push": {
-      "title": "Notificaciones",
-      "intro": "Prueba las notificaciones en este dispositivo.",
       "turnOn": "Activar notificaciones",
       "turnOff": "Desactivar notificaciones",
       "on": "Las notificaciones están activas en este dispositivo.",
