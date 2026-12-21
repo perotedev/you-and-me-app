@@ -59,11 +59,12 @@ person who is not a member of a couple SHALL see a message to finish setting up 
 ### Requirement: Together hero on the Home
 
 The Home SHALL show the couple's names and photos (next requirement), how long the couple
-has been together as years, months and days, a clock of the hours, minutes and seconds
-that keeps running, and the next special date with how many days are left. The counter
-SHALL count from the space's counter start (next requirement): the "Together since" date by
-default, or the start of the chapter chosen in Settings. Dates SHALL be shown in the
-member's language. While a photo loads, its place SHALL show a skeleton.
+has been together as years, months and days, and a clock of the hours, minutes and seconds
+that keeps running. The counter SHALL count from the space's counter start (next
+requirement): the "Together since" date by default, or the start of the chapter chosen in
+Settings. Below the hero, the Home SHALL show the "Today" card of the couple's
+celebrations, which lists the next special dates with how many days are left. Dates SHALL
+be shown in the member's language. While a photo loads, its place SHALL show a skeleton.
 
 #### Scenario: Together counter
 - **GIVEN** a couple together since 18 November 2025, counting from "Together since"
@@ -73,7 +74,8 @@ member's language. While a photo loads, its place SHALL show a skeleton.
 #### Scenario: Next special date
 - **GIVEN** a couple whose next celebration is their mesversário in 5 days
 - **WHEN** a member opens the Home
-- **THEN** the hero shows the mesversário and "in 5 days"
+- **THEN** the Today card lists the mesversário and "in 5 days", and there is no separate
+  "Next date" card
 
 #### Scenario: No chapters yet
 - **GIVEN** a couple together since 10 March 2021, without chapters
@@ -177,11 +179,11 @@ its date and description, the chapter, the day taken) and SHALL offer sharing th
 ### Requirement: Settings
 
 The Settings tab SHALL start with the member's profile and SHALL let the member change
-their name, profile photo, language, appearance and celebration reminders (monthiversary
-and e-mail), edit the space's name and "Together since" date, see and change where photos are kept
-(storage), leave the couple, and delete their account, with the same rules as the app. It
-SHALL hold the install help, the push test and sign-out, and SHALL list what is not on the
-web yet: reminders on the device.
+their name, profile photo, language, appearance and celebration reminders (monthiversary,
+e-mail and notifications on this device, with the test notification), edit the space's
+name and "Together since" date, see and change where photos are kept (storage), leave the
+couple, and delete their account, with the same rules as the app. It SHALL hold the
+install help and sign-out. It SHALL NOT have a "Coming soon to the web" list.
 
 #### Scenario: Change the name
 - **GIVEN** a member in Settings
@@ -254,8 +256,9 @@ web yet: reminders on the device.
 #### Scenario: Coming soon to the web
 - **GIVEN** a member in Settings
 - **WHEN** the tab opens
-- **THEN** "Coming soon to the web" lists reminders on the device, and neither leaving the
-  couple nor Google Drive
+- **THEN** there is no "Coming soon to the web" section, and the Celebrations section has
+  "Notifications on this device" with the test notification, and no separate
+  "Notifications" card
 
 #### Scenario: Leave with a partner
 - **GIVEN** Ana and Bia in a space, Bia in "Our space"
@@ -455,3 +458,28 @@ and no other Google scope SHALL be asked for.
 - **GIVEN** Cid, signed in and a member of another couple
 - **WHEN** he asks the server for Drive space
 - **THEN** he gets only his own couple's Drives, never Ana and Bia's
+
+### Requirement: Celebrations page
+
+The web app SHALL have a Celebrations page, with the couple's celebrations as the
+`couple-celebrations` capability describes them. It SHALL open from the Today card's "See
+all" link and from a celebration notification, and SHALL go back to where the member came
+from, or to the Home when opened from a notification. Its rows SHALL open their entry, the
+Story or the Gallery as the Today card's rows do. While a photo loads, its place SHALL show
+a skeleton. A signed-out visitor SHALL be sent to sign-in.
+
+#### Scenario: See all
+- **GIVEN** a member on the Home with the Today card
+- **WHEN** they choose "See all"
+- **THEN** the Celebrations page lists the next twelve months grouped by month, and going
+  back returns to the Home
+
+#### Scenario: From a notification
+- **GIVEN** a celebration notification on the member's device
+- **WHEN** they tap it
+- **THEN** the web app opens on the Celebrations page
+
+#### Scenario: Signed out
+- **GIVEN** a signed-out visitor
+- **WHEN** they open the Celebrations page's address
+- **THEN** they are sent to sign-in and see no celebrations

@@ -49,5 +49,5 @@
 ## 4. Release
 
 - [x] 4.1 Run `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm format:check`, `pnpm --filter web build`, `pnpm supabase test db`, `pnpm functions:shared` (no diff) and `node scripts/check-secrets.mjs --all`, and confirm they pass.
-- [ ] 4.2 With the user's approval: push the migration to the cloud, deploy `send-celebrations` and `send-test-push`, commit and push the web, and verify the Cloudflare Pages deploy.
-- [ ] 4.3 The user checks on their phone: the Today card and the Celebrations page, and turns on notifications in the installed app (test notification); the first real reminder arrives at about 9:00 on the next celebration day.
+- [x] 4.2 With the user's approval: push the migration to the cloud, deploy `send-celebrations` and `send-test-push`, commit and push the web, and verify the Cloudflare Pages deploy.
+- [x] 4.3 The user checks on their phone: the Today card and the Celebrations page, and turns on notifications in the installed app (test notification); the first real reminder arrives at about 9:00 on the next celebration day.
