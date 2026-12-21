@@ -11,9 +11,9 @@ Google, so every later feature knows who is acting.
 The app SHALL sign a person in with only their e-mail address: it sends an e-mail with a sign-in link and a 6-digit code, and either one signs them in. An address with no account MUST get an account created on first use. The app MUST give the same answer for any valid address, so it never reveals whether an address has an account. A link or code MUST work only once and only for 1 hour, and a new e-mail MAY be requested after 60 seconds.
 
 #### Scenario: Existing account by link
-- **GIVEN** a person with an account, on the sign-in screen of the app on their phone
-- **WHEN** they enter their e-mail and open the link from the e-mail on the same phone
-- **THEN** the app opens signed in on the home screen
+- **GIVEN** a person with an account, on the sign-in screen of the app
+- **WHEN** they enter their e-mail and open the link from the e-mail in the same browser
+- **THEN** the app opens signed in on the Home
 
 #### Scenario: New address creates the account
 - **GIVEN** an e-mail address with no account
@@ -21,7 +21,7 @@ The app SHALL sign a person in with only their e-mail address: it sends an e-mai
 - **THEN** an account is created for that address and the app opens signed in
 
 #### Scenario: Code typed on the app's device
-- **GIVEN** a person who asked for a sign-in e-mail in the app on their phone but reads e-mail on a computer
+- **GIVEN** a person who asked for a sign-in e-mail in the installed app on their phone but reads e-mail on a computer
 - **WHEN** they type the 6-digit code from the e-mail into the app
 - **THEN** the app opens signed in
 
@@ -33,7 +33,7 @@ The app SHALL sign a person in with only their e-mail address: it sends an e-mai
 #### Scenario: Expired or used link or code
 - **GIVEN** a link or code that is older than 1 hour or was already used
 - **WHEN** the person opens the link or types the code
-- **THEN** the app says it is no longer valid and offers to send a new e-mail
+- **THEN** the app says it is no longer valid and offers to go back and send a new e-mail
 
 #### Scenario: Wrong code
 - **GIVEN** a person waiting for a code
@@ -79,73 +79,41 @@ After signing in, a person whose account has no name or no gender SHALL see the 
 - **THEN** they see the step once, and after choosing they return to their space
 
 ### Requirement: Sign-in with Google
-The app SHALL let a person sign in with their Google account through the browser, on Android and iPhone (including Expo Go) and on web, requesting only the profile and e-mail scopes. The first Google sign-in creates the account with no separate confirmation step.
+The app SHALL let a person sign in with their Google account through the browser's redirect to Google, requesting only the profile and e-mail scopes. The first Google sign-in creates the account with no separate confirmation step.
 
 #### Scenario: First Google sign-in
-- **GIVEN** a signed-out person on a phone or in the browser
+- **GIVEN** a signed-out person in the app on a phone or a computer
 - **WHEN** they choose "Continue with Google" and approve in the Google page
 - **THEN** they return to the app signed in, and an account with their Google name and e-mail exists
 
 #### Scenario: Cancelled Google sign-in
 - **GIVEN** the Google page is open
-- **WHEN** the person closes it without approving
-- **THEN** they return to the sign-in screen still signed out, with no error shown
+- **WHEN** the person cancels without approving
+- **THEN** they return to the sign-in screen still signed out
 
 #### Scenario: Only basic scopes
 - **GIVEN** the Google consent page opened by the app
 - **WHEN** the person reads what the app asks for
 - **THEN** it asks only for name, e-mail and profile picture, not for Drive or other data
 
-### Requirement: Session lifetime and sign-out
-A signed-in session SHALL survive closing and reopening the app and SHALL renew itself while the app is in use. "Sign out" SHALL be in Settings, and every signed-in screen SHALL lead to Settings. Signing out SHALL ask for confirmation once, saying that unsaved changes on the screen are lost; after confirming, it MUST end the session on that device even if a form is unsaved or a save is still running, and cancelling MUST leave the screen as it was.
-
-#### Scenario: Reopening the app
-- **GIVEN** a signed-in person
-- **WHEN** they close the app completely and open it again
-- **THEN** it opens signed in, without asking for credentials
-
-#### Scenario: Signing out
-- **GIVEN** a signed-in person
-- **WHEN** they choose "Sign out" in Settings and confirm
-- **THEN** the app returns to the sign-in screen, and reopening it still shows the sign-in screen
-
-#### Scenario: Signing out from any screen
-- **GIVEN** a signed-in person on the first-access step, in onboarding, on home, in the story, in the moments or in one of their forms
-- **WHEN** they go to Settings, choose "Sign out" and confirm
-- **THEN** the app returns to the sign-in screen
-
-#### Scenario: Stuck before joining a space
-- **GIVEN** a signed-in person on the "create or join a space" screen who does not want to do either
-- **WHEN** they choose "Settings" there, then "Sign out", and confirm
-- **THEN** the app returns to the sign-in screen
-
-#### Scenario: Unsaved changes are lost
-- **GIVEN** a person halfway through a new chapter whose form is not saved
-- **WHEN** they leave it for Settings, choose "Sign out" and confirm
-- **THEN** they are signed out and the chapter is not created
-
-#### Scenario: Cancelling sign-out
-- **GIVEN** a signed-in person in Settings
-- **WHEN** they choose "Sign out" and then cancel
-- **THEN** they stay signed in, in Settings
-
 ### Requirement: Access by sign-in state
-Signed-out people SHALL only reach the sign-in screens (e-mail, code) and language Settings. Signed-in people SHALL NOT see the sign-in screens. Nothing private to an account MUST be reachable without signing in.
+Signed-out people SHALL only reach the sign-in screens (e-mail, code, and the return from a sign-in link or from Google). Signed-in people SHALL NOT see the sign-in screens. Nothing private to an account MUST be reachable without signing in.
 
 #### Scenario: Signed-out person opens a private screen
 - **GIVEN** a signed-out person
-- **WHEN** they open the app or a link to the home screen
-- **THEN** the sign-in screen is shown instead
+- **WHEN** they open the app or a link to the Home, a moment or Settings
+- **THEN** the sign-in screen is shown instead and nothing of the couple is loaded
 
 #### Scenario: Signed-in person opens the sign-in screen
 - **GIVEN** a signed-in person
 - **WHEN** they open a link to the sign-in screen
-- **THEN** the home screen is shown instead
+- **THEN** the screen for their state is shown instead: the first-access step, onboarding
+  or the Home
 
 #### Scenario: Language before signing in
-- **GIVEN** a signed-out person
-- **WHEN** they open Settings from the sign-in screen
-- **THEN** they can change the app language, and the sign-in screen follows it
+- **GIVEN** a signed-out person who chose Spanish earlier on that device
+- **WHEN** they open the sign-in screen
+- **THEN** it is in Spanish; with no earlier choice it follows the browser's language
 
 ### Requirement: Deleting the account
 A signed-in person SHALL be able to delete their own account from Settings. Before deleting, the app MUST show what will be deleted and MUST enable the delete button only after the person types the confirmation word of the active language (`DELETE` in en, `EXCLUIR` in pt-BR, `ELIMINAR` in es), ignoring case and surrounding spaces. Deletion MUST remove at once the account, the profile and the profile photo files. When the person is the last member of their couple space, the space and everything in it (rows and files) MUST be deleted at once, with no restore window; a space they deleted earlier that is still restorable MUST be deleted too. When the partner is still in the space, the space MUST stay with the partner with all its content, and items the person created MUST stay without an author. A person MUST be able to delete only their own account. After deletion the app MUST sign out and show the sign-in screen with a dialog saying the account was deleted, which the person closes with "OK"; the dialog MUST appear only once, right after the deletion.
@@ -204,3 +172,27 @@ A signed-in person SHALL be able to delete their own account from Settings. Befo
 - **GIVEN** the sign-in screen showing the dialog that the account was deleted
 - **WHEN** the person chooses "OK"
 - **THEN** the dialog closes, the sign-in form is ready to use, and reloading the page does not show the dialog again
+
+### Requirement: Session and sign-out
+A signed-in session SHALL survive closing and reopening the app on that device and SHALL renew itself while the app is in use. "Sign out" SHALL be in the account section of Settings, and on the first-access step and onboarding. Signing out SHALL end the session on that device at once, turn off that device's notifications and clear a kept invite code, and SHALL show the sign-in screen.
+
+#### Scenario: Reopening the app
+- **GIVEN** a signed-in person
+- **WHEN** they close the app completely and open it again
+- **THEN** it opens signed in, without asking for credentials
+
+#### Scenario: Signing out
+- **GIVEN** a signed-in member with notifications on for this device
+- **WHEN** they choose "Sign out" in Settings
+- **THEN** the app returns to the sign-in screen, this device no longer receives
+  notifications, and reopening the app still shows the sign-in screen
+
+#### Scenario: Signing out before joining a space
+- **GIVEN** a signed-in person on the first-access step or onboarding
+- **WHEN** they choose "Sign out" there
+- **THEN** the app returns to the sign-in screen
+
+#### Scenario: Unsaved form
+- **GIVEN** a member halfway through a new chapter whose form is not saved
+- **WHEN** they leave it for the Settings tab and choose "Sign out"
+- **THEN** they are signed out and the chapter is not created

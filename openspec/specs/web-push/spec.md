@@ -40,7 +40,7 @@ the installed app, the web app SHALL say to install it first.
 
 A member with at least one registered device SHALL be able to send a test notification,
 which SHALL arrive only on that member's own registered devices, in their language, and
-SHALL open the preview's Home when tapped. A device whose registration the push service
+SHALL open the app's Home when tapped. A device whose registration the push service
 reports as gone SHALL be removed.
 
 #### Scenario: Test arrives

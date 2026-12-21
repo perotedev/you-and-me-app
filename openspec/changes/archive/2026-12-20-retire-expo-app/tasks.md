@@ -61,9 +61,9 @@
   --filter web build`, `pnpm supabase test db` and `node scripts/check-secrets.mjs --all`,
   and confirm they pass. Then check in the browser that the local web app still signs in
   and opens Home, Story, Photos and Settings.
-- [ ] 5.2 With the user's approval: commit, push `main` and the `expo-app-final` tag, check
+- [x] 5.2 With the user's approval: commit, push `main` and the `expo-app-final` tag, check
   that CI passes, and check that the Cloudflare Pages deploy still serves the app.
-- [ ] 5.3 The user, in the Supabase dashboard (Authentication → URL Configuration):
+- [x] 5.3 The user, in the Supabase dashboard (Authentication → URL Configuration):
   - set the Site URL to the Pages address;
   - remove `youandme://**` (and any `exp://` or `localhost:8081` entry);
   - keep the Pages callback.

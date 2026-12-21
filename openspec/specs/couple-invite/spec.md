@@ -98,12 +98,17 @@ A signed-in person who has a name and belongs to no couple SHALL be able to acce
 - **THEN** Bia becomes the couple's second member, sees the couple's home, and the invite no longer works
 
 ### Requirement: Invite link before sign-in
-Opening an invite link while signed out SHALL keep the invite through sign-in and the name step, and then offer to join with it.
+Opening an invite link SHALL keep the invite code in that browser through sign-in and the first-access step, and then open "Join" with the code filled in. A person who already belongs to a couple SHALL go to their Home, and the code SHALL be discarded. The kept code SHALL be cleared after a join attempt and on sign-out.
 
 #### Scenario: Link opened while signed out
 - **GIVEN** Bia is signed out and opens the invite link
-- **WHEN** she signs in and completes the name step
-- **THEN** the onboarding step offers to join Ana's couple with that invite, without typing the code
+- **WHEN** she signs in and completes the first-access step
+- **THEN** "Join" opens with the invite code filled in, without typing it
+
+#### Scenario: Link while in a couple
+- **GIVEN** a member of a couple
+- **WHEN** they open an invite link
+- **THEN** their Home opens and nothing is joined
 
 ### Requirement: Refusing unusable invites
 An invite that was used, cancelled or replaced, or that expired, MUST be refused with a message that it is no longer valid. A person who already belongs to a couple, including a member of the inviting couple, MUST NOT accept an invite, and a refused attempt leaves the invite usable when it still is.
@@ -143,3 +148,43 @@ An invite of a couple whose partner left MUST be accepted only by that former pa
 - **GIVEN** Bia left Ana's couple and Ana created a new invite
 - **WHEN** Cid, who was never in that couple, tries to accept it
 - **THEN** Cid is told the invite is meant for someone else, does not join, and Bia can still use the invite
+
+### Requirement: Invite panel
+
+While the space has no partner and can still invite one, the Home and Settings SHALL show
+the invite panel. In it a member SHALL be able to:
+- create a code, shown once with its link and expiry;
+- share it, or copy it where sharing is not available;
+- send it by e-mail;
+- see the pending invite without its code;
+- create a new one that replaces it;
+- cancel it.
+
+When a partner left, the panel SHALL say the invite is only for that person. Errors SHALL
+show in the member's language.
+
+#### Scenario: Create and share a code
+- **GIVEN** a member alone in their space
+- **WHEN** they create an invite
+- **THEN** the code, its link and its expiry show once, with a share or copy button
+
+#### Scenario: Invite by e-mail from the panel
+- **GIVEN** a member alone in their space
+- **WHEN** they send an invite to bia@example.com
+- **THEN** the panel says it was sent, and Bia gets an e-mail in the member's language
+  with a link to the app
+
+#### Scenario: Pending invite after reload
+- **GIVEN** a member who created an invite earlier
+- **WHEN** they open Settings again
+- **THEN** the panel shows the pending invite and its expiry, not its code
+
+#### Scenario: Partner joined
+- **GIVEN** a couple with two members
+- **WHEN** a member opens the Home or Settings
+- **THEN** no invite panel shows
+
+#### Scenario: Invite for another couple
+- **GIVEN** a signed-in member of another couple
+- **WHEN** they ask the server to create or send an invite for this couple
+- **THEN** the request is refused and no invite is made

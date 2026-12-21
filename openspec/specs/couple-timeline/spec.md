@@ -49,12 +49,12 @@ Inside each chapter and in the group before the first chapter, entries SHALL be 
 - **THEN** "wedding" is shown above "Wedding party"
 
 ### Requirement: Timeline entries
-A moment on the timeline SHALL show its title, its date or period in the app language, its number of photos, and the thumbnail of its first photo. While the thumbnail loads, it SHALL show the loading placeholder, and a moment without photos SHALL show a moment icon instead. A milestone SHALL show its name, date and note with a milestone icon. Choosing a moment SHALL open it, and its "Back" SHALL return to the Story tab. Choosing a milestone SHALL open its form, as before.
+A moment on the timeline SHALL show its title, its date or period in the app language, its number of photos, and the thumbnail of its first photo. While the thumbnail loads, it SHALL show the loading placeholder, and a moment without photos SHALL show a moment icon instead. A milestone SHALL show its name, date and note, with its cover or the milestone icon as `couple-milestones` describes. Choosing a moment or a milestone SHALL open its screen, and its "Back" SHALL return to the Story tab where it was.
 
 #### Scenario: Opening a moment
 - **GIVEN** a member on the Story tab
 - **WHEN** they choose the moment "Trip to Chile"
-- **THEN** the moment opens, and "Back" returns to the Story tab with the tab bar
+- **THEN** the moment's screen opens, and "Back" returns to the Story tab with the tab bar
 
 #### Scenario: Photo still loading
 - **GIVEN** a moment with photos on a slow connection
@@ -65,6 +65,11 @@ A moment on the timeline SHALL show its title, its date or period in the app lan
 - **GIVEN** a couple whose Drive was disconnected
 - **WHEN** a member opens the Story tab
 - **THEN** each moment still shows its thumbnail, which is kept in the app's storage
+
+#### Scenario: Opening a milestone
+- **GIVEN** a member on the Story tab
+- **WHEN** they choose the milestone "Wedding"
+- **THEN** the milestone's screen opens, not its form
 
 ### Requirement: Adding inside a chapter
 Each chapter on the timeline SHALL offer "Add milestone" and "Add moment". Each SHALL open its form with the date set to the chapter's start date, which the member MAY change; the saved entry SHALL appear in the chapter its date falls in.
@@ -80,7 +85,7 @@ Each chapter on the timeline SHALL offer "Add milestone" and "Add moment". Each 
 - **THEN** the milestone appears in dating
 
 ### Requirement: Timeline follows changes
-The timeline SHALL reflect adding, editing or deleting a chapter, milestone or moment the next time the Story tab is shown, including changes the partner made, and SHALL regroup entries by their dates without changing them.
+After a member saves or deletes a chapter, milestone or moment, the timeline, the Home and the gallery SHALL show the change without reloading the page. Changes the partner made SHALL show when the app is opened again or comes back to the front. Entries SHALL be regrouped by their dates without changing them.
 
 #### Scenario: Moment date changed
 - **GIVEN** the moment "First dinner" on 2021-03-10 in dating
@@ -88,8 +93,8 @@ The timeline SHALL reflect adding, editing or deleting a chapter, milestone or m
 - **THEN** "First dinner" appears in engaged
 
 #### Scenario: Partner adds a moment
-- **GIVEN** Ana on the Gallery tab while Bia creates "Picnic" on her phone
-- **WHEN** Ana opens the Story tab
+- **GIVEN** Ana with the app open in the background while Bia creates "Picnic" on her phone
+- **WHEN** Ana brings the app back to the front and opens the Story tab
 - **THEN** "Picnic" appears in its chapter
 
 #### Scenario: Another couple does not see the change
@@ -118,10 +123,10 @@ The timeline SHALL show only the chapters, milestones and moments of the person'
 ### Requirement: One add button on the Story tab
 
 The Story tab SHALL offer adding a chapter or a milestone through one floating button at the
-bottom end of the screen, the same button used on Home and Gallery, and SHALL NOT show
-separate add buttons at the top. Tapping it SHALL open a menu above it with "Chapter" and
-"Milestone"; choosing one SHALL close the menu and open that form. The timeline SHALL keep
-its last entry visible above the button.
+bottom end of the screen, labelled "Add to the story", in the same place as the "+" on Home
+and Photos, and SHALL NOT show separate add buttons at the top. Tapping it SHALL open a
+menu above it with "Chapter" and "Milestone"; choosing one SHALL close the menu and open
+that form. The timeline SHALL keep its last entry visible above the button.
 
 #### Scenario: Add a chapter from the menu
 - **GIVEN** a member on the Story tab
@@ -135,7 +140,7 @@ its last entry visible above the button.
 
 #### Scenario: Close without choosing
 - **GIVEN** the menu is open
-- **WHEN** the member taps the button again, taps outside the menu, or presses Back
+- **WHEN** the member taps the button again, taps outside the menu, or presses Esc
 - **THEN** the menu closes, no form opens, and the timeline stays where it was
 
 #### Scenario: Read by a screen reader
@@ -151,4 +156,4 @@ its last entry visible above the button.
 #### Scenario: Person without a couple
 - **GIVEN** a signed-in person who is not a member of any couple
 - **WHEN** they try to open the Story tab
-- **THEN** they are sent to the couple setup and no add menu is offered
+- **THEN** they are sent to onboarding and no add menu is offered
