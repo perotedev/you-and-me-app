@@ -16,9 +16,11 @@ context: |
   captions, chat, Wrapped) and general celebration dates, which vary by country.
 
   Stack:
-  - Universal Expo app (React Native + Expo Router + TypeScript) for iOS, Android and web.
+  - Installable web app (PWA): Vite + React + TypeScript + Tailwind, hosted on Cloudflare
+    Pages and installed from the browser on Android, iPhone and computers. The Expo app was
+    retired in change retire-expo-app (git tag expo-app-final).
   - Supabase: Postgres, Auth, Storage, Edge Functions (Deno), pgvector, pg_cron, pgmq.
-  - pnpm + Turborepo monorepo: apps/app, packages/shared (types, Zod schemas,
+  - pnpm + Turborepo monorepo: apps/web, packages/shared (types, Zod schemas,
     Supabase client), supabase/ (migrations, functions, seed).
   - E-mail: Resend as the custom SMTP for Supabase Auth and for app e-mails.
 
@@ -50,11 +52,10 @@ context: |
     it (uploaded_by) separately from where it is stored.
   - Sign-in: Google (profile and e-mail only) or a passwordless e-mail link that also carries
     a 6-digit code (for e-mails read on another device). No passwords.
-    Google sign-in uses the browser OAuth flow (supabase signInWithOAuth with PKCE, opened
-    with expo-web-browser, returning through the app's deep link), never a native Google
-    SDK, so it works in Expo Go on Android and iPhone without a development build or an
-    Apple Developer account. Only the Google "Web application" OAuth client is needed.
-    Native sign-in may come later only through its own proposal.
+    Google sign-in uses the browser OAuth redirect (supabase signInWithOAuth with PKCE,
+    returning to the web app's /auth/callback), never a native Google SDK. Only the Google
+    "Web application" OAuth client is needed. Native sign-in may come later only through
+    its own proposal.
   - AI: asynchronous processing through a queue. The AI receives only thumbnails or frames,
     never the original. EXIF, thumbnails and video frames are generated on the device.
   - AI-suggested fields store source = ai | user. What the user edited is never

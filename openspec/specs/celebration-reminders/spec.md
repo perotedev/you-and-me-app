@@ -2,8 +2,8 @@
 
 ## Purpose
 
-Reminds each partner of the couple's celebrations on the day: through notifications
-scheduled on their phone and through a daily e-mail, each optional and chosen per person.
+Reminds each partner of the couple's celebrations on the day: through web push
+notifications on their devices and through a daily e-mail, each optional and chosen per person.
 
 ## Requirements
 

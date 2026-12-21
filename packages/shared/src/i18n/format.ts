@@ -27,8 +27,3 @@ export function formatDateTime(date: Date, locale: string, timeZone?: string): s
     timeZone,
   }).format(date);
 }
-
-/** Formats a number with the formatting locale's separators. */
-export function formatNumber(value: number, locale: string): string {
-  return new Intl.NumberFormat(locale).format(value);
-}

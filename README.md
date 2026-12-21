@@ -1,11 +1,13 @@
 # You & Me
 
-A smart drive where a couple keeps the moments of their relationship. Universal Expo app
-(iOS, Android and web) on top of Supabase.
+A smart drive where a couple keeps the moments of their relationship. An installable web
+app (PWA) on top of Supabase, hosted on Cloudflare Pages and installed from the browser on
+Android, iPhone and computers. The earlier Expo app was retired; its last version is the git
+tag `expo-app-final`.
 
 Planning lives in [`openspec/`](openspec): every change starts as a proposal there.
 Project rules for coding agents are in [`CLAUDE.md`](CLAUDE.md). Setup of external services
-(GitHub, Supabase cloud, Expo, Google Cloud, Resend…) is in
+(GitHub, Supabase cloud, Google Cloud, Resend, Cloudflare…) is in
 [`docs/external-services.md`](docs/external-services.md).
 
 ## Prerequisites
@@ -13,16 +15,15 @@ Project rules for coding agents are in [`CLAUDE.md`](CLAUDE.md). Setup of extern
 - Node.js 22 (see `.nvmrc`)
 - pnpm 10 (`corepack enable` picks the version from `package.json`)
 - Docker Desktop, running, for the local Supabase backend
-- Expo Go on a phone, to run the app on Android or iOS
 
 ## Getting started
 
 ```sh
 pnpm install
 pnpm supabase start              # local backend (first run downloads Docker images)
-cp apps/app/.env.example apps/app/.env
-pnpm supabase status -o env      # copy API_URL and PUBLISHABLE_KEY into apps/app/.env
-pnpm dev                         # Expo dev server: press w for web, or scan the QR code with Expo Go
+cp apps/web/.env.example apps/web/.env
+pnpm supabase status -o env      # copy API_URL and PUBLISHABLE_KEY into apps/web/.env
+pnpm dev                         # web dev server on http://localhost:5173
 ```
 
 ## Environments: local and cloud
@@ -30,32 +31,27 @@ pnpm dev                         # Expo dev server: press w for web, or scan the
 The app talks to one Supabase project at a time. These files decide which one, and give the
 local stack its Google credentials:
 
-| File                  | Points to            | Use it for                               |
-| --------------------- | -------------------- | ---------------------------------------- |
-| `apps/app/.env`       | Local stack (Docker) | Web development and database tests       |
-| `apps/app/.env.local` | Cloud project        | Phone (Expo Go) and Google sign-in tests |
-| `supabase/.env`       | Google OAuth client  | Google sign-in on the local stack        |
+| File                  | Points to            | Use it for                          |
+| --------------------- | -------------------- | ----------------------------------- |
+| `apps/web/.env`       | Local stack (Docker) | Development and database tests      |
+| `apps/web/.env.local` | Cloud project        | Trying the dev server on cloud data |
+| `supabase/.env`       | Google OAuth client  | Google sign-in on the local stack   |
 
-All three are ignored by git. Expo loads `.env.local` with priority over `.env`, so while
-`.env.local` exists the app uses the cloud project; delete or rename it to go back to local,
-then restart `pnpm dev`.
+All three are ignored by git. Vite loads `.env.local` with priority over `.env`, so while
+`.env.local` exists the dev server uses the cloud project; delete or rename it to go back to
+local, then restart `pnpm dev`. The deployed app gets its values from the Cloudflare Pages
+build settings.
 
 **Local stack.** Sign-in e-mails are not sent: they land in Mailpit at
 <http://127.0.0.1:54324>, where you can open the link or copy the 6-digit code. Open the
-app on web at <http://localhost:8081>. For Google sign-in, copy `supabase/.env.example` to
+app at <http://localhost:5173>. For Google sign-in, copy `supabase/.env.example` to
 `supabase/.env`, fill in the Web OAuth client ID and secret (see
 [`docs/external-services.md`](docs/external-services.md)), then run
 `pnpm supabase stop && pnpm supabase start`.
 
-**Phone tests use the cloud project.** A phone cannot reach `127.0.0.1` on your computer,
-and Google does not accept a LAN address as a redirect URL. Create `apps/app/.env.local`
-with the cloud values from the dashboard (Project Settings → API Keys; both are public and
-bundled into the app):
-
-```sh
-EXPO_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
-EXPO_PUBLIC_SUPABASE_ANON_KEY=<publishable key>
-```
+**Phone tests use the deployed app.** A phone cannot reach `127.0.0.1` on your computer,
+and Google does not accept a LAN address as a redirect URL, so phones test the Cloudflare
+Pages deploy of `main` (installed from the browser), which uses the cloud project.
 
 **Applying migrations to the cloud.** Link the project once (it asks for the database
 password), then push the migrations that are not there yet:
@@ -83,13 +79,13 @@ while the copies are stale).
 
 `send-invite` e-mails a couple invite. It reads these variables:
 
-| Variable              | Local                                     | Cloud             |
-| --------------------- | ----------------------------------------- | ----------------- |
-| `INVITE_LINK_ORIGINS` | Web dev origin and app schemes            | Same, as a secret |
-| `INVITE_FROM`         | Any sender                                | Verified sender   |
-| `MAILPIT_URL`         | Mailpit inside Docker (no real e-mail)    | Not set           |
-| `INVITE_DRY_RUN`      | `1` returns the e-mail instead of sending | Not set           |
-| `RESEND_API_KEY`      | Not set                                   | Resend API key    |
+| Variable              | Local                                     | Cloud           |
+| --------------------- | ----------------------------------------- | --------------- |
+| `INVITE_LINK_ORIGINS` | Web dev origin                            | Web app origins |
+| `INVITE_FROM`         | Any sender                                | Verified sender |
+| `MAILPIT_URL`         | Mailpit inside Docker (no real e-mail)    | Not set         |
+| `INVITE_DRY_RUN`      | `1` returns the e-mail instead of sending | Not set         |
+| `RESEND_API_KEY`      | Not set                                   | Resend API key  |
 
 **Local.** Copy the example (it holds variable names and local values only) and serve the
 functions while the local stack runs:
@@ -102,7 +98,7 @@ pnpm supabase functions serve --env-file supabase/functions/.env
 Invite e-mails then land in Mailpit at <http://127.0.0.1:54324>, like sign-in e-mails. The
 example's `MAILPIT_URL` uses the Mailpit container name of this project
 (`supabase_inbucket_you-and-me-app`); `docker ps` shows it if it differs. If you run the web
-app on a port other than 8081, add that origin to `INVITE_LINK_ORIGINS`.
+app on a port other than 5173, add that origin to `INVITE_LINK_ORIGINS`.
 
 **Cloud.** Put the secrets in a git-ignored file, set them, delete the file and deploy:
 
@@ -110,7 +106,7 @@ app on a port other than 8081, add that origin to `INVITE_LINK_ORIGINS`.
 # supabase/functions/.env.cloud (ignored by git, blocked by the secret scan)
 RESEND_API_KEY=<Resend API key with sending access>
 INVITE_FROM=You & Me <no-reply@mail.your-domain>
-INVITE_LINK_ORIGINS=http://localhost:8081,youandme://,exp://
+INVITE_LINK_ORIGINS=https://<pages-domain>,http://localhost:5173
 ```
 
 ```sh
@@ -126,33 +122,32 @@ pnpm supabase functions deploy send-invite
 
 | Path              | What it is                                                    |
 | ----------------- | ------------------------------------------------------------- |
-| `apps/app`        | Expo app (Expo Router, routes in `src/app`)                   |
-| `apps/web`        | PWA preview (Vite, React, Tailwind); see below                |
+| `apps/web`        | The app: PWA (Vite, React, Tailwind, React Router); see below |
 | `packages/shared` | Zod schemas, generated database types, Supabase client, i18n  |
 | `supabase`        | Local Supabase project: migrations, functions, seed, DB tests |
 | `openspec`        | Specs and planned changes                                     |
 
-## Web preview (PWA)
+## Web app (PWA)
 
-`apps/web` is a proof of concept of the app as an installable web app, on the same
-backend (change `web-pwa-proof-of-concept`). It has sign-in, the Home hero, a read-only
-Story, a photo metadata check and a push test.
+`apps/web` is the app, installable from the browser.
 
 1. Copy `apps/web/.env.example` to `apps/web/.env` and fill in the local URL and anon key
    (`pnpm supabase status`) and the VAPID public key.
-2. For the push test, put the VAPID pair and subject in `supabase/functions/.env` (see
+2. For notifications, put the VAPID pair and subject in `supabase/functions/.env` (see
    `supabase/functions/env.example`) and run `pnpm supabase functions serve --env-file supabase/functions/.env`.
-3. `pnpm --filter web dev` serves it on http://localhost:5173 (`build` and `preview` for
-   the production bundle and the service worker).
+   Real web push needs HTTPS, so it is checked on the deployed app.
+3. `pnpm dev` serves it on http://localhost:5173 (`pnpm --filter web build` and `preview`
+   for the production bundle and the service worker).
 
-Hosting on Cloudflare Pages and the VAPID keys are described in
+Cloudflare Pages builds and deploys `main` on every push. Hosting and the VAPID keys are
+described in
 [docs/external-services.md](docs/external-services.md#11-cloudflare-pages-web-preview).
 
 ## Commands
 
 | Command                 | What it does                                                    |
 | ----------------------- | --------------------------------------------------------------- |
-| `pnpm dev`              | Starts the Expo dev server                                      |
+| `pnpm dev`              | Starts the web dev server (http://localhost:5173)               |
 | `pnpm typecheck`        | Type-checks every package                                       |
 | `pnpm lint`             | Lints every package                                             |
 | `pnpm test`             | Runs the Vitest suites                                          |
@@ -175,8 +170,8 @@ English is the source language and the fallback.
 - Catalogs: `packages/shared/src/i18n/locales/{en,pt-BR,es}.json`, grouped by area
   (`common`, `home`, `settings`, ...). Each new feature adds its own group.
 - Keys are typed from `en.json`: `t('home.tagline')` type-checks, a misspelled key does not.
-- Screens read text with `const { t } = useTranslation()`; dates and numbers go through
-  `formatDate` and `formatNumber` from `shared` with `useLocale().formattingLocale`.
+- Screens read text with `const { t } = useTranslation()`; dates go through `formatDate`
+  from `shared` with the active language.
 - Lint rejects literal text in JSX (`i18next/no-literal-string`).
 
 To add a string:
@@ -237,7 +232,7 @@ The local stack has no Vault entries, so the hourly job does nothing there.
 Every hour `pg_cron` runs `public.request_celebrations()`, which calls the
 `send-celebrations` function. For each member with the daily e-mail on, once their local
 time is 9:00 or later, it sends one e-mail listing the day's celebrations (computed by
-`packages/shared/src/celebrations`, the same code the app uses), at most once per person
+`packages/shared/src/celebrations`, the same code the web app uses), at most once per person
 per local day (`celebration_emails`). Like the purge, it has no user: it is deployed without
 JWT verification and accepts only the bearer token `CELEBRATION_SECRET` (at least 32
 characters). It sends from `INVITE_FROM`, through Resend in the cloud.

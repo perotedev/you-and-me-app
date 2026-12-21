@@ -1,13 +1,11 @@
 node_modules
 dist
-.expo
 .turbo
 coverage
 pnpm-lock.yaml
 packages/shared/src/database.types.ts
 supabase/.temp
 openspec
-apps/app/expo-env.d.ts
 
 # Go-template e-mails, pasted as-is into the Supabase dashboard
 supabase/templates/

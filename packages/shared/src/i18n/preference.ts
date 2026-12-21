@@ -1,4 +1,4 @@
-import { localeSchema, type AppLocale } from './locales';
+import type { AppLocale } from './locales';
 
 /** Device storage key for the manual language choice. Absent means "use device language". */
 export const LOCALE_STORAGE_KEY = 'settings.locale';
@@ -11,19 +11,6 @@ export interface KeyValueStorage {
   getItem(key: string): Promise<string | null>;
   setItem(key: string, value: string): Promise<void>;
   removeItem(key: string): Promise<void>;
-}
-
-/**
- * Reads the saved choice. A missing, invalid or unreadable value means "use device
- * language", so a corrupted preference never blocks the app from starting.
- */
-export async function loadLocaleChoice(storage: KeyValueStorage): Promise<LocaleChoice> {
-  try {
-    const saved = localeSchema.safeParse(await storage.getItem(LOCALE_STORAGE_KEY));
-    return saved.success ? saved.data : 'device';
-  } catch {
-    return 'device';
-  }
 }
 
 /** Saves a manual choice, or clears it when the user goes back to the device language. */

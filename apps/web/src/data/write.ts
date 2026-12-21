@@ -11,9 +11,8 @@ import {
 import { supabase } from '@/lib/supabase';
 
 /**
- * The story's writes, the same calls as the Expo app (`apps/app/src/story/data.ts` and
- * `apps/app/src/moments/data.ts`). Errors come back as translation keys; server messages
- * are never shown.
+ * The story's writes. Errors come back as translation keys; server messages are never
+ * shown.
  */
 
 const STORY_GENERIC: StoryErrorKey = 'story.errors.generic';

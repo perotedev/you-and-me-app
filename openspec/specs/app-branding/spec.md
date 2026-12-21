@@ -2,8 +2,9 @@
 
 ## Purpose
 
-The You & Me brand in the app: the app icon, favicon and splash, the logo on the sign-in
-screen, and the icon pack kept in the repository as their source.
+The You & Me brand in the app: the installable app's icons and favicon, the title font, the
+hearts background, the logo and subtitle on the sign-in screen, and the icon pack kept in the
+repository as their source.
 
 ## Requirements
 

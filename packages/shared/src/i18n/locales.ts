@@ -17,8 +17,7 @@ export const LOCALE_NAMES: Readonly<Record<AppLocale, string>> = {
 };
 
 /**
- * One entry of the device or browser language preference list. Structurally compatible
- * with `expo-localization`'s `Locale`, so `getLocales()` can be passed in directly.
+ * One entry of the browser language preference list.
  */
 export interface DeviceLocale {
   languageTag: string;

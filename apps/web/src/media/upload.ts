@@ -53,7 +53,7 @@ function put(upload: PhotoUpload, file: Blob, onProgress: (loaded: number) => vo
   });
 }
 
-/** The media functions, as the Expo app calls them. */
+/** The media functions. */
 export const mediaUploads: UploadProvider = {
   async createUploadSessions(target, files) {
     const data = await invoke<MediaUploadResponse>('media-upload', { ...target, files });

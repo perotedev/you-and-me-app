@@ -91,9 +91,6 @@ export const COUPLE_STAGES = [
   'golden_years',
 ] as const;
 export type CoupleStage = (typeof COUPLE_STAGES)[number];
-/** The stage the Expo app's form starts at; the web asks with no stage chosen. */
-export const DEFAULT_COUPLE_STAGE: CoupleStage = 'dating';
-
 /**
  * Creating a space: the couple's details and, only when the person chooses one, the stage
  * that starts its first chapter. Without a stage no chapter is created.
@@ -123,7 +120,7 @@ export const INVITE_LOCALES = ['en', 'pt-BR', 'es'] as const;
 export const sendInviteSchema = z.object({
   coupleId: z.uuid(),
   email: inviteEmailSchema.shape.email,
-  /** The app's invite link without the code, e.g. `youandme://invite/`; the code is appended. */
+  /** The app's invite link without the code, e.g. `https://app.example/invite/`; the code is appended. */
   linkBase: z.string().min(1).max(200),
   locale: z.enum(INVITE_LOCALES),
   /** The inviter's IANA time zone, for the expiry shown in the e-mail; UTC when absent. */

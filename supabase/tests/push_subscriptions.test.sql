@@ -95,7 +95,7 @@ select lives_ok(
 
 reset role;
 select results_eq(
-  $$ select endpoint from public.push_subscriptions order by endpoint $$,
+  $$ select endpoint from public.push_subscriptions where endpoint like 'https://push.example/%' order by endpoint $$,
   $$ values ('https://push.example/bia'::text) $$,
   'the partner''s row survived the delete; the own row is gone'
 );

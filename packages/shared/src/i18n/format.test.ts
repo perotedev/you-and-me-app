@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatDate, formatDateTime, formatNumber } from './format';
+import { formatDate, formatDateTime } from './format';
 
 // February 14, 2026, as a local calendar date.
 const valentines = new Date(2026, 1, 14);
@@ -39,12 +39,5 @@ describe('formatDateTime', () => {
     expect(text).toContain('15');
     expect(text).toContain(month);
     expect(text).toContain(time);
-  });
-});
-
-describe('formatNumber', () => {
-  it('uses the language separators', () => {
-    expect(formatNumber(1000.5, 'pt-BR')).toBe('1.000,5');
-    expect(formatNumber(1000.5, 'en-US')).toBe('1,000.5');
   });
 });

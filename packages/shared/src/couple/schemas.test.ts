@@ -187,7 +187,7 @@ describe('sendInviteSchema', () => {
   const valid = {
     coupleId: '0b6c4a52-6f43-4d6c-9b8e-3a4f6c2d1e0f',
     email: 'bia@example.com',
-    linkBase: 'youandme://invite/',
+    linkBase: 'https://app.example/invite/',
     locale: 'pt-BR',
   };
 

@@ -8,20 +8,17 @@ change often: if a menu name differs, search the linked page for the field name.
 
 ## Summary
 
-| Service                        | Needed for                                            | Cost                       | Do it                                                        |
-| ------------------------------ | ----------------------------------------------------- | -------------------------- | ------------------------------------------------------------ |
-| GitHub                         | CI, backup of the code                                | Free                       | Now                                                          |
-| Supabase (cloud)               | Real backend for the pilot                            | Free plan                  | Before testing on a phone with real data (change 2)          |
-| Expo / EAS                     | Store builds, push credentials                        | Free plan                  | Before publishing or change 12 (development runs in Expo Go) |
-| Google Cloud: sign-in          | "Sign in with Google"                                 | Free                       | Change 2                                                     |
-| Domain name                    | Sender address for e-mails                            | ~US$10–15/year             | Change 2                                                     |
-| Resend                         | Auth and app e-mails                                  | Free plan (limited volume) | Change 2                                                     |
-| Google Cloud: Drive and Picker | Couple storage in Google Drive                        | Free                       | Change 6                                                     |
-| AI provider                    | Media analysis, embeddings, chat                      | Pay per use                | Change 8 (provider still to decide)                          |
-| Push notifications (APNs, FCM) | Reminders                                             | Free                       | Change 12                                                    |
-| Apple Developer Program        | iOS builds on real devices outside Expo Go, App Store | US$99/year                 | When testing iOS development builds                          |
-| Google Play Console            | Play Store                                            | US$25 once                 | Before publishing on Android                                 |
-| Cloudflare Pages               | Hosting the PWA preview                               | Free                       | Web preview (`web-pwa-proof-of-concept`)                     |
+| Service                        | Needed for                       | Cost                       | Do it                                               |
+| ------------------------------ | -------------------------------- | -------------------------- | --------------------------------------------------- |
+| GitHub                         | CI, backup of the code           | Free                       | Now                                                 |
+| Supabase (cloud)               | Real backend for the pilot       | Free plan                  | Before testing on a phone with real data (change 2) |
+| Google Cloud: sign-in          | "Sign in with Google"            | Free                       | Change 2                                            |
+| Domain name                    | Sender address for e-mails       | ~US$10–15/year             | Change 2                                            |
+| Resend                         | Auth and app e-mails             | Free plan (limited volume) | Change 2                                            |
+| Google Cloud: Drive and Picker | Couple storage in Google Drive   | Free                       | Change 6                                            |
+| AI provider                    | Media analysis, embeddings, chat | Pay per use                | Change 8 (provider still to decide)                 |
+| Web push (VAPID keys)          | Celebration reminders on devices | Free                       | With Cloudflare Pages (section 11)                  |
+| Cloudflare Pages               | Hosting the app (PWA)            | Free                       | Now                                                 |
 
 ## Where secrets live
 
@@ -30,8 +27,8 @@ rule comes first.
 
 | Secret                                         | Where it goes                                                               |
 | ---------------------------------------------- | --------------------------------------------------------------------------- |
-| Local Supabase URL and publishable key         | `apps/app/.env` (ignored by git)                                            |
-| Cloud Supabase URL and publishable key         | `apps/app/.env` locally; EAS environment variables for builds               |
+| Local Supabase URL and publishable key         | `apps/web/.env` (ignored by git)                                            |
+| Cloud Supabase URL and publishable key         | Cloudflare Pages build variables; `apps/web/.env.local` to try them locally |
 | Supabase secret/service key, database password | Password manager; GitHub Actions secrets only if CI needs them              |
 | Supabase personal access token                 | GitHub Actions secret `SUPABASE_ACCESS_TOKEN`                               |
 | Google OAuth client secret (web client)        | Supabase dashboard, Google provider settings                                |
@@ -72,7 +69,7 @@ https://supabase.com/docs/guides/platform/free-project-pausing
      shown again.
    - Plan: Free.
 2. **Project Settings → API keys**: note the project URL, the **publishable** key and the
-   **secret** key. Only the URL and publishable key go into `apps/app/.env`.
+   **secret** key. Only the URL and publishable key go into the web app's env.
 3. **Project Settings → General**: note the **project ref** (the `xxxx` in
    `https://xxxx.supabase.co`).
 4. Link the local CLI (asks for the database password):
@@ -98,34 +95,15 @@ https://supabase.com/docs/guides/platform/free-project-pausing
   loss, but the app is offline until then). If this becomes a problem, the options are a
   scheduled ping or the Pro plan.
 
-## 3. Expo / EAS (before publishing or change 12)
+## 3. Expo / EAS (retired)
 
-Docs: https://docs.expo.dev/develop/development-builds/introduction/
-
-Development runs in **Expo Go** on Android and iPhone: Google sign-in uses the browser OAuth
-flow (decision in `openspec/config.yaml`), so no development build and no Apple Developer
-account are needed for it. EAS becomes necessary only for store builds, push notification
-credentials (change 12) or a future feature that needs a native module outside Expo Go.
-
-When that time comes:
-
-1. Create an account at https://expo.dev/signup.
-2. Log in and link the project:
-   ```sh
-   pnpm dlx eas-cli@latest login
-   cd apps/app && pnpm dlx eas-cli@latest init
-   ```
-   `eas init` writes the EAS `projectId` into `app.json` (not a secret).
-3. Android builds are free and install directly on the phone:
-   `pnpm dlx eas-cli@latest build --profile development --platform android`.
-4. iOS builds for a real iPhone require the **Apple Developer Program** (US$99/year).
-5. Environment variables for builds: **expo.dev → project → Environment variables**, add
-   `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` with the cloud values.
+The app was an Expo app until change `retire-expo-app`, which replaced it with the web app
+(`apps/web`). Its last version is the git tag `expo-app-final`. No Expo or EAS account is
+needed; a native app would come back only through its own proposal.
 
 ## 4. Google Cloud: sign-in (change 2)
 
-Docs: https://supabase.com/docs/guides/auth/social-login/auth-google ,
-https://supabase.com/docs/guides/auth/quickstarts/with-expo-react-native-social-sign-in
+Docs: https://supabase.com/docs/guides/auth/social-login/auth-google
 
 1. Create a project at https://console.cloud.google.com (name `you-and-me`).
 2. **Google Auth Platform → Branding**: app name "You & Me", support e-mail, logo optional.
@@ -140,23 +118,20 @@ https://supabase.com/docs/guides/auth/quickstarts/with-expo-react-native-social-
    e-mail only").
 5. **Clients → Create client**, type **Web application** only (the browser OAuth flow needs no
    iOS or Android client and no SHA-1 fingerprint):
-   | Type            | Fields                                                                                                                                                                                                                                                                                               |
-   | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-   | Web application | **Authorized JavaScript origins**: `http://localhost:8081` (dev) and the production web URL later. **Authorized redirect URIs**: `https://<project-ref>.supabase.co/auth/v1/callback` and, for local tests, `http://127.0.0.1:54321/auth/v1/callback`. Save the **Client ID** and **Client secret**. |
+   | Type            | Fields                                                                                                                                                                                                                                                                                |
+   | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | Web application | **Authorized JavaScript origins**: `http://localhost:5173` (dev) and the Pages URL. **Authorized redirect URIs**: `https://<project-ref>.supabase.co/auth/v1/callback` and, for local tests, `http://127.0.0.1:54321/auth/v1/callback`. Save the **Client ID** and **Client secret**. |
 6. In **Supabase → Authentication → Sign In / Providers → Google**:
    - Enable it, paste the **web** Client ID and Client secret.
    - Leave **Client IDs** and **Skip nonce check** alone: they are only for native sign-in.
 7. **Supabase → Authentication → URL Configuration**:
-   - **Site URL**: the production web URL once it exists (keep the default until then).
-   - **Redirect URLs**: add `youandme://**` (the app scheme from `app.json`, used by
-     builds), `http://localhost:8081/**` (web development) and `exp://**` (Expo Go during
-     development). Remove `exp://**` before the pilot uses production data: only the app's
-     own scheme and web URL should remain.
+   - **Site URL**: the Pages URL (`https://<project>.pages.dev`).
+   - **Redirect URLs**: `https://<project>.pages.dev/**` (see section 11). Nothing else is
+     needed; the local stack's `http://localhost:5173/**` lives in `supabase/config.jsonc`.
 
-How it works (implemented in change 2): the app calls `signInWithOAuth` with PKCE,
-`expo-web-browser` opens Google's page in the system's secure sign-in sheet, Google returns
-to the Supabase callback, Supabase redirects to the app's deep link, and the app exchanges
-the code for a session. The same code runs in Expo Go, store builds and on web.
+How it works: the web app calls `signInWithOAuth` with PKCE, the browser goes to Google's
+page, Google returns to the Supabase callback, Supabase redirects to the web app's
+`/auth/callback`, and the app exchanges the code for a session.
 
 ## 5. Domain name (change 2)
 
@@ -208,7 +183,7 @@ Same Google Cloud project as section 4.
    logo, this does not require a lengthy review.
 4. **APIs & Services → Credentials → Create credentials → API key** for the Picker. Restrict
    it: **API restrictions** = Google Picker API only; **Application restrictions** =
-   websites (your web domain and `http://localhost:8081`). Picker API keys ship in the client
+   websites (the Pages URL and `http://localhost:5173`). Picker API keys ship in the client
    by design; the restrictions are what protect them.
 5. The Drive refresh token is captured by an Edge Function in change 6 and stored in
    Supabase Vault. There is nothing to configure by hand.
@@ -224,24 +199,19 @@ Open decision: vision model, embeddings model and monthly spending cap. When dec
 
 ## 9. Push notifications (change 12)
 
-Open decision: Expo Notifications or another provider. With Expo Notifications:
+Reminders reach devices by web push, with the VAPID keys of section 11. No Firebase, APNs
+or Expo account is needed. On iPhone, web push works only in the app installed to the home
+screen.
 
-- Android: a Firebase project with **Cloud Messaging**, and the FCM V1 service account key
-  uploaded with `eas credentials` (the JSON file must never enter the repository; the
-  `.gitignore` already blocks `service-account*.json` and `credentials*.json`).
-- iOS: an APNs key, created and managed by `eas credentials` (needs the Apple Developer
-  Program).
+## 10. Store accounts (not needed)
 
-## 10. Store accounts (before publishing)
-
-- **Apple Developer Program**: https://developer.apple.com/programs/ (US$99/year).
-- **Google Play Console**: https://play.google.com/console (US$25 once). New personal
-  accounts must run a closed test with testers for a period before production access, so
-  start early if Android publishing is planned.
+The app is installed from the browser, so no Apple Developer or Google Play account is
+needed. They would matter only if a native app came back through its own proposal.
 
 ## 11. Cloudflare Pages (web preview)
 
-The PWA preview (`apps/web`) is a static site on Cloudflare Pages, built from GitHub.
+The app (`apps/web`) is a static site on Cloudflare Pages, built from GitHub on every push
+to `main`.
 
 1. **VAPID keys** (web push): generate one pair, for example with
    `npx web-push generate-vapid-keys`. Keep the private key out of the repository.
@@ -262,14 +232,12 @@ The PWA preview (`apps/web`) is a static site on Cloudflare Pages, built from Gi
 ## Checklist
 
 - [ ] GitHub repository created, first push done, CI green
-- [ ] Web preview: VAPID secrets set, Cloudflare Pages project built, Pages URL in Auth redirect URLs
+- [ ] Web app: VAPID secrets set, Cloudflare Pages project built, Pages URL as Site URL and in Auth redirect URLs
 - [ ] Supabase cloud project created (São Paulo), keys saved, CLI linked
 - [ ] Google Cloud project, branding, audience with test users, sign-in scopes
 - [ ] Google OAuth web client and Supabase Google provider configured
-- [ ] Supabase redirect URLs (`youandme://**`, localhost, `exp://**` for development)
+- [ ] Supabase Site URL and redirect URLs (the Pages URL only)
 - [ ] Domain purchased
 - [ ] Resend domain verified, API key created, Supabase custom SMTP on and tested
 - [ ] (change 6) Drive API, Picker API, `drive.file` scope, app published, restricted Picker key
 - [ ] (change 8) AI provider chosen, key with spending limit stored as Supabase secret
-- [ ] (change 12 or publishing) Expo account, `eas init`, push credentials
-- [ ] (publishing) Apple Developer and Google Play accounts

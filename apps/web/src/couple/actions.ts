@@ -9,8 +9,7 @@ import {
 import { supabase } from '@/lib/supabase';
 
 /**
- * The couple's onboarding and invite calls, the same as the Expo app
- * (`apps/app/src/couple/actions.ts`). Errors come back as translation keys.
+ * The couple's onboarding and invite calls. Errors come back as translation keys.
  */
 
 /** Result of an action: an error key to show, or the data. */

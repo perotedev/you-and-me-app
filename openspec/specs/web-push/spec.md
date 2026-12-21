@@ -2,8 +2,8 @@
 
 ## Purpose
 
-Lets a member turn on web push notifications on a device and receive a test notification,
-to check that push works in the installed web app on Android and iPhone.
+Lets a member turn on web push notifications on each of their devices, in the installed app
+on Android and iPhone and in the browser on computers, and send a test notification.
 
 ## Requirements
 

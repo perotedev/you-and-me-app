@@ -37,7 +37,7 @@
 
 See the Commands table in README.md. The ones used most:
 
-- `pnpm dev`: Expo dev server
+- `pnpm dev`: web dev server (http://localhost:5173)
 - `pnpm typecheck`, `pnpm lint`, `pnpm test`: run all three before marking a task done
 - `pnpm supabase start`: local backend (needs Docker running)
 - `pnpm supabase test db`: pgTAP database tests

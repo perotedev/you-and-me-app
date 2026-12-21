@@ -2,7 +2,8 @@
 
 ## Purpose
 
-TBD - created by archiving change timeline. Update Purpose after archive.
+The couple's story on the Story tab: chapters, milestones and moments in date order, kept up
+to date as either partner changes them, with one button to add to it.
 
 ## Requirements
 
